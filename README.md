@@ -1,10 +1,50 @@
-# RAUM Builder Skills (Public Beta)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png">
+    <img alt="RAUM Builder Skills: guided workflows and checks for AI agents that build RAUM content in Unity and ship it as AssetBundles" src=".github/assets/banner-light.png" width="100%">
+  </picture>
+</p>
 
-> **Status:** Public Beta · **Companion:** RAUM Creator Kit (`raum-creator-kit`)
+<p align="center">
+  <a href="https://github.com/raum-virtual-collaboration/raum-builder-skills/tags"><img alt="Version" src="https://img.shields.io/github/v/tag/raum-virtual-collaboration/raum-builder-skills?label=version&amp;color=C49A82&amp;style=flat-square"></a>
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-2E2C34?style=flat-square"></a>
+  <img alt="Platforms: Windows and Android required" src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20Android-6FA088?style=flat-square">
+  <img alt="Agents: Claude Code, Codex, Cursor" src="https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-8FB6D8?style=flat-square">
+</p>
 
-Guided authoring workflows, quality checklists, and automated validation scripts for building **RAUM** Locations, Location Add-ons, Spawnable Objects (3D Model / 3D Symbol) and Display Scenes (3D Scene), including their interactions, with AI coding assistants.
+<p align="center">
+  <a href="#installation"><b>Install</b></a> &nbsp;&middot;&nbsp;
+  <a href="#what-you-can-build"><b>What you can build</b></a> &nbsp;&middot;&nbsp;
+  <a href="https://beta.raum.app/academy/help"><b>RAUM Help Center</b></a> &nbsp;&middot;&nbsp;
+  <a href="CHANGELOG.md"><b>Changelog</b></a>
+</p>
 
-> **Language note:** This repository's setup guide and the companion **RAUM Creator Kit** documentation are in English. The skill instructions and checklist reports inside `skill/` are currently authored in German; both English and German completion phrases are supported by the validation gates.
+# RAUM Builder Skills
+
+Guided authoring workflows, quality checklists, and automated validation scripts for building **RAUM** content with AI coding assistants and the **RAUM Creator Kit** (`raum-creator-kit`).
+
+> **Status:** Public Beta. The setup guide is in English; the skill instructions inside `skill/` are currently authored in German. English and German completion phrases are both supported by the validation gates.
+
+---
+
+## What you can build
+
+| Content | What it is | Delivered as |
+|---|---|---|
+| **Location** | A whole world people meet in: floors, walls, light, RAUM tool places, voice and audio zones | its own AssetBundle |
+| **Location Add-on** | A scene or prefab added to a location, e.g. extra furniture or an exhibition stand | its own AssetBundle, loads with the location |
+| **Display Scene** | A scene shown on the 3D Stage (the RAUM 3D Display) | its own AssetBundle |
+| **3D Model** | A prefab people place from the media library, optionally interactive | its own AssetBundle |
+| **3D Symbol** | A prefab people place from the media library as a symbol | its own AssetBundle |
+
+One content kind per bundle. **Android (Quest)** and **Windows (Pixel Stream)** are required platforms; all platforms are recommended.
+
+## Quick start
+
+1. Install the plugin (see [Installation](#installation)) and open your RAUM Creator Kit project.
+2. Ask your agent to start with **`raum`** and describe what you want to build.
+3. The skill asks for the content kind and mode, guides the build, runs the checks, and prepares the AssetBundles.
+4. Upload in RAUM as described in the [RAUM Help Center](https://beta.raum.app/academy/help).
 
 ---
 

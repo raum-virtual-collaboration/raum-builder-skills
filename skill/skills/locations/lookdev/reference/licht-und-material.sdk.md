@@ -2,7 +2,7 @@
 
 - **Wofür:** Welche Licht- und Materialfunktionen auf Quest und Windows laufen und wie eine Location mit gebackenem Licht aufgebaut wird.
 - **Wer liest das:** Wer eine Location oder ein Objekt im Creator-SDK-Projekt beleuchtet und für Quest und Windows baut.
-- **README-Stand:** 07fadc025 (API-Level 8), Quelle README §8.5 `quest-lighting`
+- **README-Stand:** f3e1d7260 (API-Level 8), ursprüngliche Quelle README (seit f3e1d7260 nicht mehr dort, diese Datei ist maßgeblich) §8.5 `quest-lighting`
 
 <a id="quest-lighting"></a>
 

@@ -5,8 +5,18 @@
   "files": [
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "ed8557a3b224450f4594800ead6a42a20b0324726efad78294011bd5e53ed3d5",
+      "sha256": "9ae650579262235b41503360cb55fba8c503330a3171e532c4eef26d2bdd61c4",
       "bytes": 517
+    },
+    {
+      "path": ".github/assets/banner-dark.png",
+      "sha256": "8bb5307f4623f85a96b4ae19946ceb3d37330375fa26862f043ebf2af5b74992",
+      "bytes": 93670
+    },
+    {
+      "path": ".github/assets/banner-light.png",
+      "sha256": "35d28dc51e77474025563bbc21de12fa876041cd6b83d6f378fdde1b991a0ef0",
+      "bytes": 93856
     },
     {
       "path": "AGENTS.md",
@@ -15,8 +25,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "7aa3ef7cd37b6834a885ab3998dfdf4005587508a694db6a376785268f30ae9a",
-      "bytes": 1430
+      "sha256": "f5e53b655d5802627ef778bd85e12b692e2cf67828c2ac8e63a761cb7c441851",
+      "bytes": 2100
     },
     {
       "path": "LICENSE",
@@ -25,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "74f0a75ceb3b08a8a4a2b7fc4ecffa1c7002e6b6d81221f025154ba4afdbf0b7",
-      "bytes": 4871
+      "sha256": "2208022e61ad3a80c989a30a6be40ca437b876c653be0266dd49337ed31bdcba",
+      "bytes": 7210
     },
     {
       "path": "build/package_scope.py",
@@ -55,7 +65,7 @@
     },
     {
       "path": "skill/.claude-plugin/plugin.json",
-      "sha256": "878b2664593aefdf9a4fbab0dd913029fee2eb2ac803266aad2e1cadd36c8b05",
+      "sha256": "d422fca7dccdb4ab2997a24d09d3144934ab0bd6d12655588c8227d1c9307e23",
       "bytes": 497
     },
     {
@@ -150,28 +160,28 @@
     },
     {
       "path": "skill/sdk/README.md",
-      "sha256": "6b8c3fd0ac4406198fe9536cecb4f0a5e823a5d5bbb5417e1be965da013e7936",
-      "bytes": 869440
+      "sha256": "b1080f38662612710e36dec0c683bd73636f80422f2b794a75080c6c1785743a",
+      "bytes": 628234
     },
     {
       "path": "skill/skills/interactive-assets/interactions/reference/absicht-zu-baustein.sdk.md",
-      "sha256": "5a7d9bc5e6bb98175b57809ee7d9e4fb3ec7c9f7d3f5ff36644e9bbe4e0a9acf",
-      "bytes": 53212
+      "sha256": "56cce9d6f815e352591ca1fb5ff343bbef79732209d8ca7ce5c374f15b46de24",
+      "bytes": 53296
     },
     {
       "path": "skill/skills/interactive-assets/interactions/reference/anwendungsfaelle.sdk.md",
-      "sha256": "728ae9a75756814255ed746c0c434cd7305b26b26e56eb8c833313c2ca1506c5",
-      "bytes": 69861
+      "sha256": "f1c054307c4597e72d2b88b5b34dc58b583774dc7908b125bdedbddf5b05ca9f",
+      "bytes": 69938
     },
     {
       "path": "skill/skills/interactive-assets/interactions/reference/bot-body-praxis.sdk.md",
-      "sha256": "430820744c46fef888db58f704e06732288cef0ca6b6d4e182935cb7740f5f78",
+      "sha256": "0bbeae85c822f2353240496429e67eacf8d2ce5605bf664c8f50a88449e805a8",
       "bytes": 6885
     },
     {
       "path": "skill/skills/interactive-assets/interactions/reference/erstes-interaktives-objekt.sdk.md",
-      "sha256": "a4b7f7cfec629793033d80deb64f4e7ffc1f9caeb6dd9a42a26c8d5ddba7da0c",
-      "bytes": 2212
+      "sha256": "46670b425a76baf0dde9ff64e6282f859fbb0563cc337a3681b02aefe80f4ebc",
+      "bytes": 2289
     },
     {
       "path": "skill/skills/interactive-assets/interactions/reference/interaction-components.sdk.md",
@@ -185,38 +195,38 @@
     },
     {
       "path": "skill/skills/interactive-assets/interactions/reference/rezepte/ablaeufe.sdk.md",
-      "sha256": "37849eb099b95fd3b6e7682629b8a690ad77d2455d1e9fd3823faaab48f38bce",
-      "bytes": 28290
+      "sha256": "d296a72d68852fb9e1969813785ce05dd0208e0053dbe603e4f3ef798175407b",
+      "bytes": 28367
     },
     {
       "path": "skill/skills/interactive-assets/interactions/reference/rezepte/index.sdk.md",
-      "sha256": "034422c4242af717fb927fd39a93976895c8cc86edd9ec6fef2ba71d56485252",
-      "bytes": 6778
+      "sha256": "33bff3a106b2c4428e095ff1c55283ab4e98a0b97145d6c999057f2b4b1f084d",
+      "bytes": 6855
     },
     {
       "path": "skill/skills/interactive-assets/interactions/reference/rezepte/punkte-und-teams.sdk.md",
-      "sha256": "ab46a0f556a8546417ea8ecbb05a02c50ea7f8b3546aa049e434f835589e591a",
-      "bytes": 42522
+      "sha256": "01a212e8c207d49926e9318e6cca5bb2562d0d543f0d21e413b2146df16459d6",
+      "bytes": 42599
     },
     {
       "path": "skill/skills/interactive-assets/interactions/reference/rezepte/quiz-und-abfragen.sdk.md",
-      "sha256": "210ff42d90fefd8bbdbaeb2e784db83272b5a112ec24d32ce7515db1ec90a650",
-      "bytes": 17631
+      "sha256": "82d2a8395b9eaf713de7ba46ab8f6bafe59dce98186c1d113a328f01847e3ff3",
+      "bytes": 17708
     },
     {
       "path": "skill/skills/interactive-assets/interactions/reference/rezepte/raum-ton-anzeige.sdk.md",
-      "sha256": "ae61040582936dd3d1692c25f06954f5d54660e03818d5b354d673c2ea2abec4",
-      "bytes": 11342
+      "sha256": "db4e2d1fdbcc2ef2e750c08d00846f826605e039ba923f5c220e28e19316f78b",
+      "bytes": 11419
     },
     {
       "path": "skill/skills/interactive-assets/interactions/reference/rezepte/steuerung.sdk.md",
-      "sha256": "30b402482cabb89aad6759c506c456189445b3ed1b14daba26b51e4e92473e58",
-      "bytes": 28569
+      "sha256": "ab64189ad7862c8589231f168e6e4673d7aff3a72e3b304044fc0d202efa9c00",
+      "bytes": 28646
     },
     {
       "path": "skill/skills/layers.json",
-      "sha256": "c3870cf0a853a6af366bf23496d1944e3f3675db09eba46f5b96242168c2f779",
-      "bytes": 13673
+      "sha256": "f47766c7856975f0c2e56608a98d457bb42ed5e2e3cf3d24ebfdf0955d04ddc3",
+      "bytes": 13614
     },
     {
       "path": "skill/skills/locations/architecture/content.md",
@@ -300,8 +310,8 @@
     },
     {
       "path": "skill/skills/locations/lookdev/reference/licht-und-material.sdk.md",
-      "sha256": "6a026a7482c53d5b2751f85f2e341ebe3f598874ed0b37d40cefddc7865bc064",
-      "bytes": 2736
+      "sha256": "0a32094352d7b9e3db7b5bc8be83635fb48a253d5c04ea71c9ea10db5a2606de",
+      "bytes": 2813
     },
     {
       "path": "skill/skills/locations/lookdev/reference/material-light-geometry-rules.md",
@@ -355,18 +365,18 @@
     },
     {
       "path": "skill/skills/locations/setup/reference/build-practice.sdk.md",
-      "sha256": "3585ef993b38b7acfdaab33a64662c51108687c51989cc3a40e0a139ce6dae1a",
-      "bytes": 10942
+      "sha256": "e929da98dd22ea0111fd4e94cf64f4cc690bd9c825efcdee7100430a7e18a79b",
+      "bytes": 11266
     },
     {
       "path": "skill/skills/locations/setup/reference/combining-blocks.sdk.md",
-      "sha256": "655a028fdef5658cfb6074d9066820d202e9b83b132d1677e8ada72f5df5378e",
-      "bytes": 33688
+      "sha256": "6a7c89572791f5e2b17028129fc4cd1884dbe3beab318c23f00b6cf1c3caf6d5",
+      "bytes": 33765
     },
     {
       "path": "skill/skills/locations/setup/reference/components-experience.sdk.md",
-      "sha256": "41c132e9f323fbf2c37f4bfeaf1e247fdf2a4128965f13a88e9da79a3fd42175",
-      "bytes": 18207
+      "sha256": "d7fa95feb0afea9c5336ff1a69d5f9300206bbe4a4f674cd52f2b65322bf78b5",
+      "bytes": 18170
     },
     {
       "path": "skill/skills/locations/setup/reference/editor-audit-snippets.md",
@@ -380,8 +390,8 @@
     },
     {
       "path": "skill/skills/locations/setup/reference/limits.sdk.md",
-      "sha256": "c51404bfa96fd032142fe28665db9b2ca6fdb371f4a22e451e9be7af834e07ce",
-      "bytes": 9645
+      "sha256": "215a4767503ea0d539d6c63b77436933cf160d1cd29caf518f082dcb0df89fd7",
+      "bytes": 9722
     },
     {
       "path": "skill/skills/locations/setup/reference/model-import.sdk.md",
@@ -390,13 +400,13 @@
     },
     {
       "path": "skill/skills/locations/setup/reference/object-assetbundle.sdk.md",
-      "sha256": "0ab1997ef05ca90094d32b4ac22537d34c4d93b4f8e9993a46998e225a7c2676",
-      "bytes": 10400
+      "sha256": "c66c6325e13395f22941314b58b4a54a8e46512a27a22308ef702597235f88ff",
+      "bytes": 10380
     },
     {
       "path": "skill/skills/locations/setup/reference/placeholders-and-zones.sdk.md",
-      "sha256": "9ff9fae6d96c6adde45b169c7ccbc242f8de9db9a3ccc45cfce9f2805191a734",
-      "bytes": 4161
+      "sha256": "23d90f0f8cc5799aa37079ffc0c25b8ff1acb055d6bfe1b7862082627dd17adf",
+      "bytes": 4893
     },
     {
       "path": "skill/skills/locations/setup/reference/placement-decision-rules.md",
@@ -410,13 +420,13 @@
     },
     {
       "path": "skill/skills/locations/setup/reference/recipes-hits.sdk.md",
-      "sha256": "8915fa079fb6f2a205e51973c0582a280201b1845932076dd79e815822f6d658",
-      "bytes": 10401
+      "sha256": "a07a5e88d335a5285fedca9d41e493d3ed8924bb955145a7ab3a4e344811e754",
+      "bytes": 10418
     },
     {
       "path": "skill/skills/locations/setup/reference/recipes-per-person.sdk.md",
-      "sha256": "8e0c4a93c0af4261fcd54147145eff43ff8c5347dacaad26e84c212e7dcd70c6",
-      "bytes": 17871
+      "sha256": "a4d8088c5fdd41fcfafa8bb83311a1dc1bb2117001828bfdf5977c63e99572e3",
+      "bytes": 17897
     },
     {
       "path": "skill/skills/locations/setup/reference/recipes-persistence-teleport-snap-tags.sdk.md",
@@ -430,13 +440,13 @@
     },
     {
       "path": "skill/skills/locations/setup/reference/sdk-beispielszene.sdk.md",
-      "sha256": "52eccfe9c5cd658951ff92acf313f73554c1379a2f71fd810f3aa3851ee4cc9e",
-      "bytes": 3396
+      "sha256": "cd556aeadaf2860a6489ca0ca20ecc0e7396f35fed991f72a1355e95de3b102c",
+      "bytes": 1750
     },
     {
       "path": "skill/skills/locations/setup/reference/sdk-doctor.sdk.md",
-      "sha256": "13a7dacbe0d42a5baf83f74ffde3b63767bd6aa1343b67194e230aebed0c299b",
-      "bytes": 7376
+      "sha256": "2a0035cfbce204943457634ae90f2c6b59694e86731d7a547d7cd4d49439057c",
+      "bytes": 7410
     },
     {
       "path": "skill/skills/locations/setup/reference/sdk-reference-index.sdk.md",

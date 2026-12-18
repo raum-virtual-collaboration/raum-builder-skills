@@ -1,6 +1,6 @@
 # RAUM Creator Kit
 
-*SDK stand: API level 8, built 2026-12-15 from RAUM source 07fadc025.*
+*SDK stand: API level 8, built 2026-12-18 from RAUM source f3e1d7260.*
 
 Build your own content for RAUM: whole locations, add-ons for locations, objects people place from the media
 library, and scenes shown on a 3D display — with interactive things like buttons, doors, grabbable objects,
@@ -10,25 +10,25 @@ loads them for everyone in a session.
 Where this document says *SDK*, it means the part of the RAUM Creator Kit in your Unity project: the folder
 `Assets/_RAUM/SDK` with its components, prefabs and editor tools.
 
-This document is written for people building RAUM content **and** for AI agents assisting them. Every
-component is described with the same parts in the same order: *Use it for · Put it on · Important · Settings ·
-Events · Methods · Multiplayer · Saving · Use cases · Pitfalls* ([how to read the tables](#table-columns)). Rules
-are numbered (R1…) so they can be referenced.
+This document is the function reference of the SDK: what exists, its fields, events and methods, its limits, the
+Check codes and the script API. It is written for people building RAUM content **and** for AI agents assisting them.
+Every component is described with the same parts in the same order: *Use it for · Put it on · Important · Settings ·
+Events · Methods · Multiplayer · Saving · Pitfalls* ([how to read the tables](#table-columns)). Rules are numbered
+(R1…) so they can be referenced.
 
-- New here? Read [§1](#how-content-works) and [§2](#quick-start), then find your goal
-  in [3.1 I want to…](#i-want-to).
 - Readable values, script-only methods and data layouts for tools and AI agents:
   [Appendix A](#for-developers). Your content itself never needs a script.
 - Words like *session*, *saved state* or *late joiner* are explained in the [Glossary](#glossary).
+- Section numbers are kept as they were, so references from other documents stay valid; some numbers are not used
+  (1.1, 2.1, 3.1, 3.4, 3.6, 3.7, 3.10, §7, 8.3, 8.5). Refer to sections by anchor.
 
-**For AI agents and tools.** This file is long — read it by section, not whole:
+**Anchors and references.**
 - Every chapter and component section starts with a **stable anchor** `<a id="…"></a>` that never changes or
   disappears. A component's section is its name in kebab case (`Raum.Sdk.RideArea` → `ride-area`), its generated
-  field table is `ref-` plus that name (`ref-ride-area`), its examples and traps are `ride-area-use-cases` and
-  `ride-area-pitfalls`. Key terms of §1 have their own anchors (`set-or-step`, `late-joiners`, `saved-state` …), the
-  paragraphs of Appendix B start with `script-` (`script-wiring-events`, `script-checking` …). A section ends at the
-  next heading of the same or a higher level; an inline anchor (use cases, pitfalls, a paragraph) ends at the next
-  bold lead or heading.
+  field table is `ref-` plus that name (`ref-ride-area`), its traps are `ride-area-pitfalls`. Key terms of §1 have
+  their own anchors (`set-or-step`, `late-joiners`, `saved-state` …), the paragraphs of Appendix B start with
+  `script-` (`script-wiring-events`, `script-checking` …). A section ends at the next heading of the same or a higher
+  level; an inline anchor (a pitfalls list, a paragraph) ends at the next bold lead or heading.
 - Refer to sections by anchor, not by number: section numbers (§4.22) shift when components are added.
 - Exact field names, types, defaults and enum numbers are only in [B.1](#component-reference); how to build, wire,
   check and export by script is in [Appendix B](#building-by-script). Rules keep their numbers R1… ([§9](#rules)).
@@ -37,15 +37,12 @@ are numbered (R1…) so they can be referenced.
 
 **Contents**
 - [0. What you can build](#what-you-can-build) · [Display Scenes and the 3D Stage](#display-scenes) ·
-  [What the SDK does not do (yet)](#what-the-sdk-does-not-do) ·
-  [Hitting a limit: Unity built-ins first](#unity-built-ins)
-- [1. How RAUM content works](#how-content-works) · [1.1 Testing and acceptance](#testing-and-acceptance)
-- [2. Quick start](#quick-start) · [2.1 Your first interactive object](#first-interactive-object)
-- [3. Component index](#component-index): [3.1 I want to…](#i-want-to) · [3.2 All components](#all-components) ·
-  [3.3 What works where](#what-works-where) · [3.4 Which one?](#which-one) · [3.5 Roles](#roles) ·
-  [3.6 Prefabs and variants](#prefabs) · [3.7 The SDK Showroom](#showroom) ·
-  [3.8 How the parts fit together](#how-the-parts-fit-together) · [3.9 People come and go](#people-come-and-go) ·
-  [3.10 Which component for which intent](#decision-table)
+  [What the SDK does not do (yet)](#what-the-sdk-does-not-do)
+- [1. How RAUM content works](#how-content-works)
+- [2. Quick start](#quick-start)
+- [3. Component index](#component-index): [3.2 All components](#all-components) ·
+  [3.3 What works where](#what-works-where) · [3.5 Roles](#roles) ·
+  [3.8 How the parts fit together](#how-the-parts-fit-together) · [3.9 People come and go](#people-come-and-go)
 - [4. Interactive components](#interactive-components): one section per component, in the order of the Add Component
   groups (Interact, Logic & Values, People & Zones, Stations, Platforms, Bot, Audio; Step Sequence, Group Value, Attach To Player,
   Hit Target, Value Formula, Feedback and Group Ranking, added later, are [4.37](#step-sequence), [4.38](#group-value),
@@ -55,24 +52,8 @@ are numbered (R1…) so they can be referenced.
 - [5. Helper components](#helper-components)
 - [6. Placeholders for RAUM tools](#placeholders): [6.1 Snap Drop Zone](#snap-drop-zone) ·
   [6.2 Teleport Destination](#teleport-destination) · [6.3 Tool selection panel](#tool-selection-panel)
-- [7. Recipes](#recipes): [7.1 Training station](#recipe-training-station) ·
-  [7.2 Operator controls](#recipe-operator-controls) · [7.3 Hold to confirm](#recipe-hold-to-confirm) ·
-  [7.4 Quiz](#recipe-quiz) · [7.5 Puzzle run](#recipe-puzzle-run) · [7.6 Two rooms with music](#recipe-two-rooms-music) ·
-  [7.7 Fader](#recipe-fader) · [7.8 Once-only reveal](#recipe-once-only-reveal) · [7.9 Team game](#recipe-team-game) ·
-  [7.10 Trigger tool](#recipe-trigger-tool) · [7.11 Load from an object](#recipe-load-from-object) ·
-  [7.12 Out of reach](#recipe-out-of-reach) · [7.13 Escape room](#recipe-escape-room) · [7.14 Poll](#recipe-poll) ·
-  [7.15 Laser tag light](#recipe-laser-tag) · [7.16 Configurator with price](#recipe-configurator-price) ·
-  [7.17 Damage per person](#recipe-damage-per-person) · [7.18 Score evaluation](#recipe-record-score) ·
-  [7.19 Sorting with feedback](#recipe-sorting) · [7.20 Team race](#recipe-team-race) ·
-  [7.21 Quiz with teams](#recipe-quiz-teams) · [7.22 Tournament in rounds](#recipe-tournament-rounds) ·
-  [7.23 Crown for the leader](#recipe-leader-crown) · [7.24 Top shooters](#recipe-shooting-top) ·
-  [7.25 Everyone ready?](#recipe-ready-check) · [7.26 Progress bar](#recipe-progress-bar) ·
-  [7.27 Theremin](#recipe-theremin) · [7.28 Timed quiz](#recipe-timed-quiz) · [7.29 Key door](#recipe-key-door) ·
-  [7.30 People count](#recipe-people-count) · [7.31 Shuttle with levers](#recipe-shuttle-levers) ·
-  [7.32 Team points that stay](#recipe-team-points-stay) · [7.33 Colour variants](#recipe-colour-variants)
 - [8. Building and delivering](#building-and-delivering): [8.1 When nothing happens](#when-nothing-happens) ·
-  [8.2 Check findings](#check-findings) · [8.3 Performance budget for Quest](#quest-budget) ·
-  [8.4 Scene audit](#scene-audit) · [8.5 Light and materials](#quest-lighting)
+  [8.2 Check findings](#check-findings) · [8.4 Scene audit](#scene-audit)
 - [9. Rules](#rules) · [10. Glossary](#glossary)
 - [A. For developers and AI agents](#for-developers) · [B. Building content by script](#building-by-script) ·
   [B.1 Component reference](#component-reference)
@@ -93,8 +74,8 @@ are numbered (R1…) so they can be referenced.
 Which component works in which kind: see [3.3 What works where](#what-works-where).
 
 **The parts combine:** inputs change state, stores keep numbers and attempts, a Value Formula or an Event Gate derives
-from them, and texts, lamps and doors show the result. Find a goal in [3.1 I want to…](#i-want-to); how the parts
-connect is in [3.8 How the parts fit together](#how-the-parts-fit-together).
+from them, and texts, lamps and doors show the result. How the parts connect is in
+[3.8 How the parts fit together](#how-the-parts-fit-together).
 
 Pitfall: the same scene shown on two displays at the same time mirrors its interactive state between them.
 
@@ -119,7 +100,7 @@ The RAUM 3D Display is the tool **3D Stage**: the entry `Stage3d` of a floor
 - **People** can walk onto the stage and stand in your content. For a floor, steps or a podium of your own add colliders.
 - **RAUM tools** (Spawner_… prefabs) and Grabbable Spawners are not supported in a Display Scene: put them into the
   location.
-- **Delivery.** A bundle of its own with the scene, like a location ([§8](#building-and-delivering)); upload it as a scene.
+- **Delivery.** A bundle of its own with the scene, like a location ([§8](#building-and-delivering)); upload: see the [RAUM Help Center](https://beta.raum.app/academy/help#hc-07-asset-management-upload-download-3d-media-assets).
 
 <a id="what-the-sdk-does-not-do"></a>
 
@@ -131,7 +112,7 @@ brackets are the SDK items that track the limit.
 | Not possible today | Use instead | Read |
 |---|---|---|
 | **Calls to outside systems.** Content cannot call a web address, an API, a REST service or a webhook (a CRM, your own server), and cannot send data out of RAUM: no SDK component does it, and your own scripts do not run in RAUM (R1). | Prepare the data in Unity before you build and put it into the content (texts, values, selector options) | [Rules](#rules), [Appendix A](#for-developers) |
-| **Exporting what people made in RAUM.** There is no exporter of your own for content created in RAUM: placed objects, a changed location, a whole workspace or scene cannot be exported by your content. | Keep your Unity sources and change them there; show results in RAUM on a Record Table; ask helpdesk@raum.app about exports of a workspace | [4.26](#record-table) |
+| **Exporting what people made in RAUM.** There is no exporter of your own for content created in RAUM: placed objects, a changed location, a whole workspace or scene cannot be exported by your content. | Keep your Unity sources and change them there; show results in RAUM on a Record Table; for exports of a workspace see the [RAUM Help Center](https://beta.raum.app/academy/help) | [4.26](#record-table) |
 | **Groups of your own as roles.** Roles are the fixed workspace roles (guest, user, host, admin, owner, support, superadmin, billinguser); there is no "sales team" role. [SDK-170] | A Player Badge for your group, handed out by a button only staff may press, and Badge Visibility on what the group sees | [3.5](#roles), [4.23](#player-badge), [4.24](#badge-visibility) |
 | **Physics between two thrown objects.** A Grabbable Spawner object with *Physics* falls, rolls, bounces off the location and can be thrown; what it hits is decided on the thrower's device and trusted by everyone, so two physics objects of two people (a ball against a pin another person just threw) meet differently on each device. | One physics object at a time in a contest; targets as Hit Targets or fixed geometry; a thrown ball judged by the thrower | [4.4](#grabbable-spawner), [4.40](#hit-target-known-limits) |
 | **Names of the people present.** A Bot speaks the texts you wrote. A Presence Zone counts people; it does not name them. A Player Badge names its holders while they are in the session (On Holder Names Changed, [4.23](#player-badge)). [SDK-170] | A count on a sign, a seat label from a Player Badge, or fixed texts per case | [4.18](#presence-zone), [4.23](#player-badge), [4.32](#bot) |
@@ -139,47 +120,11 @@ brackets are the SDK items that track the limit.
 | **Chance.** A Value Formula has no `random()`. | A Synced Selector `SelectRandom()` (with *Networked* on one result for everyone) | [4.10](#synced-selector), [4.41](#value-formula-grammar) |
 | **Different music per room in a session.** A speaker's *Station* link takes effect offline only. [SDK-144] | One music station per location | [4.35](#music-speaker-group-pitfalls) |
 | **A character people talk to.** Bot Conversation is not in this release. | A Bot with prepared texts, answers on buttons (`GoTo(i)`) | [4.34](#bot-conversation), [4.32](#bot) |
-| **Coming back and keeping what was yours.** A person who leaves or loses the connection is gone from the room a few seconds later ([3.9](#people-come-and-go)), so coming back, on purpose or after a drop, is always a new visit. Only what the room keeps under their account counts again (a Group Value value); a badge, a held object or grip and a running Record Store attempt belong to the visit and are gone. | Give badges again on entry (a Presence Zone at the entrance → `GiveToMe()`) or keep the join buttons reachable; keep points in a Group Value, and what must last with *Save With Session* | [3.9](#people-come-and-go), [1.1](#testing-and-acceptance) |
+| **Coming back and keeping what was yours.** A person who leaves or loses the connection is gone from the room a few seconds later ([3.9](#people-come-and-go)), so coming back, on purpose or after a drop, is always a new visit. Only what the room keeps under their account counts again (a Group Value value); a badge, a held object or grip and a running Record Store attempt belong to the visit and are gone. | Give badges again on entry (a Presence Zone at the entrance → `GiveToMe()`) or keep the join buttons reachable; keep points in a Group Value, and what must last with *Save With Session* | [3.9](#people-come-and-go) |
 | **Names after people have left.** A Record Table and a Group Ranking show a person's name only while they are in the session; a saved record keeps a short key, never the name, so a list read the next day shows placeholders. [SDK-170] | Read or photograph the sign while the people are present; a ranking that must carry names over days is not possible | [4.26](#record-table-pitfalls), [4.43](#group-ranking-pitfalls) |
 | **One row per person across sessions without a RAUM account.** Saved records of a guest without an account, or of attempts made before the person's RAUM id was known, are never merged into one row. | For a training that spans sessions, let people log in with their account | [4.25](#record-store-known-limits) |
 | **A team name on a record, and typed text.** Records have no team dimension, and nothing in the SDK lets a person type a text. | Store the team as a number (a Synced Selector with the team names as options → `RecordValue`) and show a legend next to the table; name teams on signs | [3.8](#persons-teams-everyone), [4.25](#record-store) |
 | **A placed model goes back by itself.** A Reset Area returns only what is below it in its own content; a model placed from the library (a ball, a flag, a tool) stays where it was left. | Anything that must return for the next group is a Grabbable Spawner in the location or add-on (*Start Snapped* in a Snap Drop Zone, or `ResetPosition()`); placed models are for people to put away by hand | [4.29](#reset-area), [4.4](#grabbable-spawner) |
-
-<a id="unity-built-ins"></a>
-
-### Hitting a limit: try Unity built-ins first
-
-Some things have no SDK component: a distance value, vibration that follows something. Before
-you call it a limit, check whether plain Unity components can do it. Colliders, Rigidbodies, Joints, the Animator,
-particle systems, Trail Renderers and AudioSources all work in bundles, without a script. A limit is often only a
-missing *value*, and built-ins can supply it in steps.
-
-| Need | Built from (no script) | Example |
-|---|---|---|
-| A distance in steps | Tagged trigger capsules of several radii around the target, plus a non-networked Interactive Button (Hold) per radius on the moving part, with Trigger Tags | Hot Wire ring: calm, warn and danger zones around the wire |
-| A value that follows those steps | An Animator with one bool per sensor (Animator Set Bool), states with mutually exclusive conditions, short crossfades. Clips can animate any serialized field: AudioSource volume and pitch, [Tool Vibration](#tool-vibration) `strength`, Trail Renderer `emitting`, object active | A buzz that gets louder and higher, and a vibration that gets stronger, the closer the ring gets |
-| A sound or bar that follows a number directly | Any float event (e.g. an [Interactive Slide](#interactive-slide)'s On Normalized Changed) → a Unity property under *Dynamic float*: AudioSource `pitch` / `volume`, UI Image `fillAmount`. The value goes straight in (0…1 from Normalized), no Animator; for another range use [Value Formula](#value-formula) or an Animator Set Float clip | Showroom *Two faders that play a tone*: one fader sets the pitch, one the loudness |
-| A value that follows a hand or an object without steps | [Position Value](#position-value): a box or a distance around your object turns where a hand, head or object is into a number; wire it straight into an AudioSource `pitch` / `volume` or a UI Image `fillAmount` | Theremin ([7.27](#recipe-theremin)) |
-| A target that falls over when particles hit it | The particle system's Collision module *Collider Force* pushes a Rigidbody (a flap on a Hinge Joint); the flap swings into a sensor that reads its tag. To **count** particle hits use a [Hit Source](#hit-source) in *Particles* mode and a Hit Target instead | Knock-down targets for a dart gun |
-| A path or trace | A Trail Renderer whose `emitting` the Animator switches | The path of the ring, red where it came close |
-
-Rules for these solutions:
-- **Local physics is per device.** Rigidbodies, particles and Animators driven by local sensors run on every device on
-  their own and are not synced. Use them for feedback, or relay their result into a networked SDK component (a sensor's
-  On Clicked → a networked button's `Press()` / `Release()`). Then the result is shared, and a moment seen by two devices
-  counts twice. Use set calls for that, not step calls.
-- **An Interactive Button follows one collider at a time** (the press ends when that collider leaves, even if another
-  one is still inside). Trigger capsules that overlap need alternating tags, one sensor per tag.
-- **Keep it small.** If the built-in solution needs many extra parts per object, hides how the game works, or cannot
-  be tested in the editor, report the limit instead. Write the choice and its price down in the project.
-- **Animate all three components.** A clip that animates only `m_LocalScale.y` (or one axis of a position or
-  rotation) still makes the Animator write the whole vector: the missing components play as 1 for scale and 0 for
-  position and rotation. Add constant curves for the other two (a 2 mm bow string animated by its length alone
-  became 1 m thick).
-- **Particles that should hit things:** a Collision module (*World*, small *Bounce*, high *Dampen*) lets a jet spread
-  on floors and walls. Do not let the particles start inside a collider of their own object (a nozzle or spout mesh
-  with a collider): they stop there at once. Remove that collider or start the emitter outside it.
-- **Lines and trails on placed models** count in the model's size and centre (see [§3.3](#what-works-where)).
 
 ---
 
@@ -232,7 +177,7 @@ Rules for these solutions:
   selectors, slides, movers, animator values, timers, values, records, Ride Areas, Fire Once gates — and a Bot's current
   text or a Hold Action's progress when you turn that on) is written into the workspace's *saved state*; the next session starts where the last
   one was saved. It returns to your editor values only when the saved state is deleted in RAUM's web administration
-  — ask your RAUM contact.
+  — see the [RAUM Help Center](https://beta.raum.app/academy/help).
   - *When:* only in workspaces where saving is switched on in RAUM (or while the workspace is in Edit Mode). One
     device in the session saves — about every minute, and right away when the last person leaves, when someone
     leaves through a portal or wormhole, takes off the headset while alone, or presses the headset's menu button.
@@ -256,9 +201,8 @@ Rules for these solutions:
   animation clips do play). So Play mode is for your own models, animations and lights only. Check your build with
   the **Check** tab ([§8.2](#check-findings)), then test everything in RAUM with the uploaded bundle (see
   [§8](#building-and-delivering)) — alone first, then with a second device for multiplayer, late joining and saving.
-  Your workspace is the test workspace; in RAUM a location opened outside a session counts every role as allowed
-  and holds badges on this device only. What to test with a second device or a second person, and what stays open
-  without one: [1.1 Testing and acceptance](#testing-and-acceptance).
+  In RAUM a location opened outside a session counts every role as allowed
+  and holds badges on this device only.
 - <a id="desktop-and-phone"></a>**Desktop and phone.** Some people join RAUM from a computer or a phone instead of a headset. They see everything
   and can press buttons with the mouse ([§4.1](#interactive-button)). They have no tracked hands: a Motion
   Recorder records only their head ([§4.27](#motion-recorder)). Grabbing objects
@@ -266,49 +210,6 @@ Rules for these solutions:
   **Build for the headset first:** in VR people use their hands, so do not add a button next to everything that can be
   grabbed. Add one only for a central action that desktop and phone users must be able to do as well, when they are
   meant to take part actively (start the exercise, open the only door, board the shuttle).
-
-<a id="testing-and-acceptance"></a>
-
-### 1.1 Testing and acceptance
-
-Play mode shows only your own models, animations and lights ([Testing](#testing)). Everything that involves people is
-tested in RAUM, with the bundle you uploaded.
-
-- **Your workspace is the test workspace.** Every customer has a workspace in the RAUM app: upload your bundle there
-  ([§8](#building-and-delivering)) and join. For multiplayer, log in on a **second device** with the same account at
-  the same time — a headset and the desktop app, or two headsets. RAUM provides neither a second account nor
-  hardware.
-- **One account on two devices is one person.** Shared state, late joining, moments, coming back and saving are tested
-  with your two devices. Everything **per person** sees one person on both of them: Group Value *Mine*, Player
-  Badges, teams, Record Store *One Per Person* and a *Required Badge* ([Group Value](#group-value-multiplayer),
-  [Group Ranking](#group-ranking-multiplayer), [Hit Target](#hit-target-pitfalls),
-  [Record Store](#record-store-per-person)). To test those with two people, a colleague with their own RAUM account
-  joins your workspace; until then they stay open (below).
-- **Saved-state test** (saving must be switched on for the workspace, see [saved state](#saved-state)):
-  1. Alone first: the Check tab is clean, the bundle is built from the saved scene for Windows and Android and uploaded
-     again after the last change.
-  2. Change what should be kept (open the door, finish an attempt, pick a variant) and leave. The last person to
-     leave saves at once.
-  3. Join again. What has *Save With Session* on is as you left it. A timer continues from its saved time, a ride
-     counts as arrived, a running attempt comes back aborted. Player Badges, Presence Zone counts, positions of
-     grabbable objects, snap zones and motion paths start fresh by design.
-  4. **Late joiner:** person A changes something while person B is outside; B joins afterwards. B must see the
-     current state and nothing of the moments (sounds, effects) that happened before ([late joiners](#late-joiners)).
-  5. **Coming back after a lost connection:** B loses the connection (put the headset down, switch off Wi-Fi) for
-     longer than about 10 s: A sees B stand still, then B is gone a few seconds later. B enters again with the same
-     account and is a late joiner like anyone else. The component's *Multiplayer* paragraph says what B finds; all
-     components in one table: [3.9 People come and go](#people-come-and-go). Leaving the workspace on purpose and
-     entering again is the same new visit ([limits](#what-the-sdk-does-not-do)).
-  6. **The host leaves:** with three people, the host (the first person in the session) leaves. The
-     others carry on with everything shared; [3.9](#people-come-and-go) lists what a new host takes over.
-- **Evidence.** Say what ran and what stays open:
-  - the Check tab clean ([§8.2](#check-findings)), and a screenshot of the Building Blocks window (tab Check) as proof;
-  - the bundle built for Windows and Android without errors (`build-report.txt` lists each bundle);
-  - if your content is a copy of a [Showroom](#showroom) exhibit, name the exhibit: its board *Check by hand* lists
-    what only a person can judge;
-  - the steps above that ran with two devices (shared state, late joiner, coming back, saving, host leaves);
-  - everything **per person** stays **untested** until a second account ran it. Write it down as open, not as done.
-- **Nothing happens?** Go through [8.1 When nothing happens](#when-nothing-happens) before you report a failure.
 
 ---
 
@@ -324,42 +225,18 @@ zone groups are wired, with a warning badge on objects that have problems; *Chec
 *Fix* button where possible.
 
 1. Create a scene and delete its *Main Camera*: RAUM brings the camera. Model or import your environment; give floors a
-   collider so people can teleport onto them. Light and materials: [§8.5](#quest-lighting).
+   collider so people can teleport onto them.
 2. Add **Spawner_SpawnPoint** where people should appear: drag it from the Building Blocks *Location* tab, or
    search `Spawner_` in the Project window (all placeholders, see [§6](#placeholders)).
 3. Add a **Voice Zone** ([§4.19](#voice-zone)) that covers the whole walkable area, *Priority* = Low — otherwise
    nobody can hear anybody (R6).
-4. Add interactive components as needed ([§4](#interactive-components), [§5](#helper-components));
-   find them by goal in [3.1 I want to…](#i-want-to).
+4. Add interactive components as needed ([§4](#interactive-components), [§5](#helper-components)).
 5. **Save the scene** (R3), run **RAUM → Building Blocks, tab Check**, then build the AssetBundle
    ([§8](#building-and-delivering)).
 
 Using TextMeshPro for texts (Timer Display, Room Label, signs)? Once per project: **Window → TextMeshPro → Import TMP
 Essential Resources** — without them the first TextMeshPro object opens the importer and has no default font. The
 Check tab reports it.
-
-<a id="first-interactive-object"></a>
-
-### 2.1 Your first interactive object
-
-A lamp with a switch that everyone sees, also late joiners — and a click sound wired by hand.
-
-1. **The switch.** Create a small cube `LampSwitch` where the switch should be. Its Box Collider: tick *Is Trigger*.
-   **Add Component → RAUM → Interact → Interactive Button**, *Mode* = Toggle.
-2. **The lamp.** Create a Point Light `LampLight` (or use the light of your lamp model). In the switch's
-   *Active When On* list add `LampLight`. The light now follows the switch for everyone, also for late joiners, and
-   the state is kept in the workspace's saved state.
-3. **An event wired by hand.** Add an **Audio Source** with a click sound to `LampSwitch` (*Play On Awake* off,
-   *Spatial Blend* 1 and *Spatialize* on — see [Sounds](#sounds)).
-   In the button's **On Clicked** list press **+**, drag `LampSwitch` from the Hierarchy into the empty object slot,
-   then pick **AudioSource → Play ()** in the function menu. Everyone present hears the click; late joiners do not
-   (it is an event, not state).
-4. **Parameters.** A function with a parameter appears twice in the menu: under *Static Parameters* you type the
-   value in the Inspector (e.g. Synced Selector `Select` with 2); under *Dynamic …* the event hands over its own
-   value (e.g. a Synced Selector's On Selection Changed (int) → Animator Set Int → *Dynamic int* `SetValue`).
-5. **Check and try.** Save the scene, run **RAUM → Building Blocks, tab Check** and fix what it lists. Then build
-   it and try it in RAUM ([§8](#building-and-delivering)), alone first, then with others. Unity's Play mode does not
-   run the button or the lamp ([Testing](#testing)).
 
 ---
 
@@ -369,150 +246,6 @@ A lamp with a switch that everyone sees, also late joiners — and a click sound
 
 Every component of this SDK is in **Add Component → RAUM → *group*** (or type its name into Add Component's search
 field). The Building Blocks *Interaction* tab shows the same groups.
-
-<a id="i-want-to"></a>
-
-### 3.1 I want to…
-
-| Goal | Build | Read |
-|---|---|---|
-| A light switch everyone sees, also later | Interactive Button (Toggle), Active When On = `Lamp` | [4.1](#interactive-button), [2.1](#first-interactive-object) |
-| A control only presenters may use | Interactive Button, Allowed Roles = the Presenter preset (host, admin, owner, support, superadmin), When Role Not Allowed = Hide — or Role Visibility on the parent of all presenter controls | [4.1](#interactive-button), [4.22](#role-visibility) |
-| Lamps and test buttons only the team sees while testing | Debug Visibility on their parent; switch the workspace's debug setting on to test | [4.36](#debug-visibility) |
-| A model picked up only by its base or handle — sensors, corridors and decoration must not grab it | Ignore Grab Collider on the model, listing everything except the handle | [5](#ignore-grab-collider) |
-| Choose one of several variants or tabs | Synced Selector, one option per variant (buttons in Button mode, Active When Selected) | [4.10](#synced-selector) |
-| Colour or material variants of one model, without a copy of the mesh per variant | Synced Selector → Animator Set Int → an Animator whose clips swap the material | [7.33](#recipe-colour-variants) |
-| Tutorial steps with a Next button | Synced Selector, one option per step; Next button → On Clicked: `SelectNext()` | [4.10](#synced-selector) |
-| A door, flap or lid opened by hand | Interactive Hinge (pivot at the hinge, moving part as children) | [4.2](#interactive-hinge) |
-| A door opened by a button | Interactive Hinge, Operated By Button, Open/Close Button = a button next to it | [4.2](#interactive-hinge) |
-| A drawer, sliding tray or machine feed pulled by hand | Interactive Slide on the fixed guide, the moving part as children, the handle in Grab Colliders | [4.3](#interactive-slide) |
-| A height-adjustable table | Interactive Slide (Axis Y, e.g. Min −0.1 / Max 0.1) with the table top as children; up/down buttons → `SetPosition(…)` or `SetNormalized(0/1)` | [4.3](#interactive-slide) |
-| A drawer opened by a button, or an exploded view | Synced Mover, driven by a Toggle button (`MoveToDestination` / `MoveToRest`) or a selector option | [4.8](#synced-mover) |
-| An object people pick up and hand on | Grabbable Spawner with your model as children | [4.4](#grabbable-spawner) |
-| A product demo animation | Button (Toggle) → On Toggle On / Off: Animator Set Bool → Synced Animator on the product | [4.9](#synced-animator) |
-| Show a video or panel while a phone lies on a pad | Grabbable Spawner with a model named `Phone` + Interactive Button (Hold, Trigger Object Names = `Phone`): on while the phone lies on it, off when it is taken away (Toggle would switch on and off with every placing) | [4.4](#grabbable-spawner), [4.1](#interactive-button) |
-| A private meeting room | Voice Zone "whole location" (Low) + Voice Zone "room" (Medium, *Private Room* on) + Interactive Hinge door with Voice Zone When Closed = the room zone | [4.19](#voice-zone), [4.2](#interactive-hinge) |
-| A stage everyone hears | Voice Zone (High) around the stage + Speak Aloud Zone on the stage | [4.20](#speak-aloud-zone) |
-| A big location with floors: voices per floor, people on the stairs talk across | Voice Zones per voice level (*Voice Levels*): one over everything, one per floor, overlapping sectors; one stairs zone in *Floors Or Areas* + *Sectors* reaching 1 m into both floors; test with RAUM/Voice Check | [Voice Levels](#voice-levels) |
-| A door sign with the room's name | Room Label → TextMeshPro text | [4.21](#room-label) |
-| Start something when someone arrives | Presence Zone: On First Entered (a moment, each time the empty zone gets its first person) or On Count Reached / Dropped (state) | [4.18](#presence-zone) |
-| A countdown station ("60 seconds") | Synced Timer (Countdown 60) + Timer Display; start button → `StartTimer()`; On Completed → Synced Selector `Select(n)` ("time is up" panel) | [4.13](#synced-timer), [Timer Display](#timer-display) |
-| A round clock: every 60 s a new round by itself, bonus seconds from a button | Synced Timer (Countdown, *Auto Reset*); On Completed / On Started per round; a button → `AddTime(10)` | [4.13](#synced-timer) |
-| A blaster with a magazine: bursts, an empty click, reload | Hit Source (*Burst*, *Ammo* = a Synced Value, *Reload Seconds*); On Empty → a click; a reload button → `Reload()`; the magazine on a Value Display | [4.40](#hit-target) |
-| Show a time or a value as text | Timer Display (for a Synced Timer) or Value Display (for a Synced Value, or any int / float an event hands over, via `SetNumber`) → TextMeshPro text | [Timer Display](#timer-display), [4.12](#value-display) |
-| One button for pause and resume | Synced Timer; a button → On Clicked: `TogglePause()`; On Paused Changed → the button's "paused" look | [4.13](#synced-timer) |
-| "Do it for 5 seconds" (drill at a spot, hold a button, stand on a platform) | Hold Action: Source Tool / Button / Presence Zone, Required Seconds; On Progress Changed → a bar; On Completed → Record Store `MarkOnce(…)` | [4.15](#hold-action) |
-| A tool that buzzes in the hand while it works | Tool Vibration on the tool, Only While Running = the Hold Action | [Tool Vibration](#tool-vibration) |
-| A lever that springs back when let go | Interactive Hinge, Return On Release on; the step is marked at the end of the stroke (Event Gate Source = the hinge) | [4.2](#interactive-hinge) |
-| A dial, turntable or valve wheel people spin without limits | Interactive Hinge, *Endless* on (*Snap To Closed* off for a dial) | [4.2](#interactive-hinge-endless) |
-| Wait N seconds, then do something — the same moment for everyone | Synced Delay: an event → `StartDelay()`, On Elapsed → the call; one-shot until a reset | [4.46](#synced-delay) |
-| Hold a button for 1.5 s to confirm (reset, give up, delete) | Interactive Button (Hold mode) + Hold Action (Source Button, Start Over, Repeatable) → On Completed | [7.3](#recipe-hold-to-confirm), [4.15](#hold-action) |
-| Show the last attempt's time as mm:ss | Record Store On Last Duration Changed → Timer Display `SetSeconds` (*Dynamic float*) | [4.25](#record-store), [Timer Display](#timer-display) |
-| A score counter | Synced Value (Integer, Min 0); a button → On Clicked: `Increment()`; Value Display on the sign | [4.11](#synced-value), [4.12](#value-display) |
-| A holder or slot a certain part snaps into (a socket, a lock, a tool holder; not a plain surface to put things on) | Spawner_SnapDropZone (+ Tag Component on the objects, Allowed Tags) | [6.1](#snap-drop-zone) |
-| A model that sticks to floors, walls or other models by itself when placed | `_SNAP-Y` / `_SNAP-Z` … in the model's root name (no zone, no events); a Hold button with Trigger Object Names on the other model to react | [4.6](#model-snap) |
-| "All parts placed" | Snap Drop Zones + Snap Zone Group → On All Occupied | [4.17](#snap-zone-group), [6.1](#snap-drop-zone) |
-| "N of the parts placed" | Snap Zone Group with Required Count N → On Required Reached / On Required Lost | [4.17](#snap-zone-group) |
-| An assembly training | Spawner_SnapDropZone per slot (Allowed Tags) → On Snapped: the next step (Synced Mover, Selector `Select(n)`); Reset Area on the station + reset button → `ResetAll()` | [6.1](#snap-drop-zone), [4.29](#reset-area) |
-| A sound and a flash when something succeeds or fails | Feedback on the object; any event → `PlaySuccess()` / `PlayFail()` — no clip, no Audio Source needed | [4.42](#feedback) |
-| A sorting task: every part fits everywhere, but the place says whether it is right | Snap Drop Zones with *Allowed Tags* and *Accept Wrong Parts*; On Snapped → Feedback `PlaySuccess()`, On Snapped Wrong → `PlayFail()`; a Snap Zone Group for "all right" | [7.19](#recipe-sorting), [6.1](#snap-drop-zone-wrong-parts) |
-| Combine conditions ("all parts placed and the door closed") | Event Gate: each input follows a source (snap zone occupied, door open, badge held …) | [4.16](#event-gate), [Sources](#event-gate-sources) |
-| Parts assembled in a set order — a wrong order counted, a removed part sets it back | Step Sequence, Snap Drop Zone sources, Count Only | [4.37](#step-sequence) |
-| A code lock (keypad) | Step Sequence, one Id per digit, Reset All, Fire Once, keys → On Clicked `Step(id)` | [4.37](#step-sequence) |
-| Riddles solved one after the other, with an error count | Step Sequence, Synced Value for the errors, Record Store | [7.13](#recipe-escape-room) |
-| A buzz when a step is done in the wrong order | Step Sequence On Wrong Step → Feedback `PlayFail()` | [7.13](#recipe-escape-room), [4.42](#feedback) |
-| A checklist done in order | Step Sequence, toggle buttons → `SetStepDone(i)` | [4.37](#step-sequence) |
-| A vote: everyone a grade, the average and turnout on the wall | Group Value, Value Display | [7.14](#recipe-poll) |
-| A poll or a decision: one vote per person, the count per option and the winner on the wall, closed by the host or by itself | Vote; buttons → `VoteFor(n)`; option events → lamps and counts; `Close()` or *Close When* | [4.47](#vote) |
-| A quiz each person answers alone, judged when everyone has answered | Vote (*Secret*, *Correct Option*, *Close When* = Everyone Present); On My Vote Correct / Wrong per person, On Correct Count Changed for all | [4.47](#vote) |
-| A lamp that shows the team when a test session is not sharing or saving | Sync Status below a Debug Visibility | [4.48](#sync-status) |
-| Hit points per player, a team total | Group Value (*Everyone Present*, Badge = the team), an "I was hit" button | [4.38](#group-value-use-cases) |
-| Progress per person, "3 of 7 done" | Group Value, Count Threshold, Event Gate | [4.38](#group-value) |
-| A live high score without records | Group Value On Max Changed → Value Display | [4.38](#group-value) |
-| A team scoreboard, who leads, the first team to N wins | Group Value (points per person), Player Badges, Group Ranking, Event Gate *Leader is team N* + *Top value at least* | [7.20](#recipe-team-race), [4.43](#group-ranking) |
-| A top 5 of everyone, "You" on my own row | Group Ranking (*Persons*, *Hide Zero*) next to a Group Value | [4.43](#group-ranking) |
-| A quiz each person answers alone, with a team score and a ranking | Synced Selectors with *Networked* off per question, a Done button (*Networked* off) → On Call Value Formula `(a1 = 2) + …`, Target = a Group Value; Group Ranking (*Teams*); Record Store One Per Person | [7.21](#recipe-quiz-teams), [4.43](#group-ranking) |
-| A crown (or a marker) on whoever leads | Group Ranking (*Persons*, *Hide Zero*) → Value Formula `myplace = 1` → Event Gate → Player Badge `GiveToMe()` / `TakeFromMe()` → Attach To Player at Head with that badge | [7.23](#recipe-leader-crown), [4.39](#attach-to-player) |
-| "Red leads by 3" on a sign | Value Formula `team1 - team2` over a Group Ranking's *Team value* (Team 1, Team 2) → On Text Changed → the sign | [4.43](#group-ranking-use-cases), [4.41](#value-formula-sources) |
-| A shooting gallery with a top 5 of the shooters | Hit Targets on the plates, Hit Source (Ray) on the blasters, Hit Target On Hit → Group Value `IncrementMine()`, Group Ranking (*Persons*, Max Rows 5), a countdown | [7.24](#recipe-shooting-top), [4.40](#hit-target) |
-| Everyone ready? — start when all have pressed "Ready" | Group Value (*Everyone Present*, Count Threshold 1), Ready button → `SetMine(1)`; Event Gate *Everyone counted at the threshold*, *Fire Once* → door, timer, Feedback | [7.25](#recipe-ready-check), [4.38](#group-value) |
-| A price from chosen options (variant, length, quantity) | Value Formula (Continuous) reading a Synced Selector, a slide and a Synced Value; On Text Changed → the price sign | [7.16](#recipe-configurator-price), [4.41](#value-formula) |
-| A score from several values (points, errors, time) | Value Formula, e.g. `points * 10 - errors * 3 + max(0, 300 - seconds)`; On Integer Changed → a Synced Selector `Select` for the winner | [4.41](#value-formula-use-cases) |
-| Progress in percent from several steps | Value Formula `(s1 + s2 + s3 + s4) / 4 * 100` over the buttons' *On* (or a Step Sequence's *Current step*), Event Gate *Formula value is at least* 100 for "done" | [4.41](#value-formula-use-cases) |
-| A progress bar for a station (parts placed, steps done) | Value Formula over a Snap Zone Group's *Occupied zones* and a Step Sequence's *Current step* → Animator Set Float; Event Gates at 50 / 100 → Feedback | [7.26](#recipe-progress-bar), [4.41](#value-formula-use-cases) |
-| A code lock as one number (dials, keypad) | Value Formula `(a * 1000 + b * 100 + c * 10 + d) = 4711`, Event Gate *Formula value is at least* 1 with Fire Once → door | [4.41](#value-formula-use-cases) |
-| A lamp when a measured value is within a tolerance | Value Formula `abs(measured - target)` from a slide or hinge, Event Gate *Formula value is at most* the tolerance → lamp | [4.41](#value-formula-use-cases) |
-| A number only this person sees and changes (a self-assessment, a local counter) | Synced Value with *Networked* off | [4.11](#synced-value) |
-| A reset button for a station | Reset Area on the station's root; reset button → On Clicked: `ResetAll()` | [4.29](#reset-area) |
-| One person at a time at a station | Player Badge (Max Holders 1); Presence Zone On Local Exited → `TakeFromMe()`; Event Gate (All Of) with the inputs *Presence Zone: this person inside* and *Player Badge: held by anyone* (Invert) → On Satisfied → `GiveToMe()` — so the next person waiting inside gets it when the first one leaves; Badge Visibility on the controls | [4.23](#player-badge), [4.24](#badge-visibility) |
-| Teams or operator controls | Player Badge (`operator`, or badges in a `team` group) + Badge Visibility on the parent of what only holders see | [4.23](#player-badge), [4.24](#badge-visibility) |
-| Balanced teams on boarding | Player Badge `GiveBalancedToMe()` from a Presence Zone's On Local Entered or a button; the team badges share one *Group* | [4.23](#player-badge-balanced) |
-| Who sits here (the name at a seat) | Player Badge *Max Holders* 1, On Holder Names Changed (string) → the label's text | [4.23](#player-badge) |
-| A hat or helmet for a team | Attach To Player at Head, *Badge* = the team badge | [4.39](#attach-to-player) |
-| A name sign or team marker only others see | Attach To Player at Head, *Apply To* Others Only | [4.39](#attach-to-player) |
-| A torch in the hand | Attach To Player at Hand Right (for the left hand a second one with *Mirror For Left Hand*) | [4.39](#attach-to-player) |
-| A laser pointer from your eyes | Attach To Player at Gaze, *Apply To* Only Me | [4.39](#attach-to-player) |
-| A ring at the feet of every team member | Attach To Player at Root, *Badge* = the team badge | [4.39](#attach-to-player) |
-| Throw a ball into a basket, dice on a table, a crate that drops onto a seesaw | Grabbable Spawner with *Physics* After First Grab (the ball) or Always (the crate); the basket a Hit Target *From Above* with a Hit Source Contact on the ball; *Max Fall Distance* or a Reset brings the ball back | [4.4](#grabbable-spawner), [4.40](#hit-target-use-cases) |
-| A spotlight that follows a person | A Spot Light below an Attach To Player at Root, Offset Position y 3, *Badge* | [4.39](#attach-to-player) |
-| Play a tone with your hands (theremin) | Position Value on a rod (Distance, Hand Right) → AudioSource `pitch`, a second one over a ring (Box, Hand Left) → `volume` | [4.44](#position-value), [7.27](#recipe-theremin) |
-| Let a hand's height set the music level (conductor) | Position Value (Box, Hand Right, Y) → Music Speaker Group `SetLevel` (*Dynamic float*) | [4.44](#position-value), [4.35](#music-speaker-group) |
-| Turn a light or a dial with your hand in the air (air dial) | Position Value (Distance or Box) → Animator Set Float (*Dynamic float*) | [4.44](#position-value) |
-| React when someone raises a hand, or ducks | Position Value (Box, *Only Me*) → Value Formula (`hand > 0.7`) → Event Gate (formula at least 1) → a light | [4.44](#position-value), [4.41](#value-formula), [4.16](#event-gate) |
-| A shot hits a target and counts | Hit Source (Ray) on the tool, Hit Target on the target; knock-down after N hits = Event Gate *Hit at least N times* | [4.40](#hit-target) |
-| A shot hits a person: they lose hit points, I score | People Hit Target (On Local Hit → Group Value `AddMine(-1)`, On Hit → a score Group Value `IncrementMine()`) | [4.40](#hit-target), [4.38](#group-value) |
-| Damage per hit that depends on the body part | Hit Target (People) On Local Hit → On Call Value Formula (`pick` on *Last hit part*), Target = the person's Group Value | [7.17](#recipe-damage-per-person), [4.41](#value-formula) |
-| A ball through a hoop, only from above | Hit Source (Contact) on the ball, Hit Target with *Direction Check* From Above on the hoop | [4.40](#hit-target-use-cases) |
-| A melee hit with a sword | Hit Source (Contact, *Min Speed*) on the sword, Hit Target on the target | [4.40](#hit-target-use-cases) |
-| A water or dart gun | Hit Source (Particles) on the tool's particle system | [4.40](#hit-target-use-cases) |
-| Laser tag with teams | People Hit Targets per team, Group Values for hit points and scores, Player Badges, Teleport Destination `TeleportMe()` | [7.15](#recipe-laser-tag) |
-| Observers see the operator's controls but cannot press them | Player Badge `operator` + Interaction Scope (Badges = `operator`) on the parent of the controls | [4.7](#interaction-scope), [4.23](#player-badge) |
-| Controls usable only in one step | Synced Selector "step" + Interaction Scope with condition Selector Option = the step | [4.7](#interaction-scope), [4.10](#synced-selector) |
-| Timed attempts with results | Record Store (+ a Player Badge as Required Badge) | [4.25](#record-store) |
-| Each learner runs their own attempt at the same station | Record Store *Concurrent Attempts* One Per Person + On Local Attempt events | [4.25](#record-store), [7.1](#recipe-training-per-person) |
-| Each person sees only their own results | Record Table *Rows* Mine | [4.26](#record-table) |
-| Record which case / option was chosen | Record Store `RecordValue(Synced Selector)` (selector with Networked off for per-person choices) | [4.25](#record-store) |
-| A results table: the last attempts, or the best times | Record Store + Record Table (columns Attempt, Duration, a mark, a value) → TextMeshPro text | [4.25](#record-store), [4.26](#record-table) |
-| A step that counts once per attempt, from any event | Record Store `MarkOnce("step")` | [4.25](#record-store) |
-| Compute a score when the attempt ends (points, bonus, percent of a target) | Record Store *Computed At Complete* (formulas over the attempt's values and marks) | [4.25](#record-store-computed), [7.18](#recipe-record-score) |
-| Show each person's best result on a leaderboard | Record Table *Rows* Best Per Person (+ Sort, Sort Key, Completed Only) | [4.26](#record-table-best) |
-| Start a new round (heat, class, week) and show only it | Record Store `StartNewRound()` + On Round Changed; Record Table *Rounds* Current | [4.25](#record-store-rounds) |
-| Time's up — score everyone's attempt | Record Store One Per Person; the Synced Timer's On Completed → `RecordValue(…)` + `CompleteAll()` (each device completes its own person's attempt, the host the rest) | [7.22](#recipe-tournament-rounds), [4.25](#record-store-per-person) |
-| "Attempt 2 of 3", then the Start button locks | Value Formula with a Record Store *Query* (*Count of mine*, Rounds Current) → text; Event Gate *Formula value is at least* 3 → Interaction Scope (Invert) on Start | [7.18](#recipe-record-score), [4.25](#record-store-queries) |
-| A tournament in timed rounds: this round's table and the best of all rounds | Record Store One Per Person + `StartNewRound()`, a countdown Synced Timer, a Group Value for the points, Record Tables *Rounds* Current and *Best Per Person* | [7.22](#recipe-tournament-rounds), [4.25](#record-store-rounds) |
-| Mark my own row in a table | Record Table *Mine Row Prefix* / *Suffix* | [4.26](#record-table) |
-| A lamp when I finished 3 attempts / my last result is at least 80 % | Value Formula with a Record Store *Query* + Event Gate source *Formula value is at least* | [4.25](#record-store-queries), [7.18](#recipe-record-score) |
-| The best score of everyone as a number on the wall | Value Formula with a Record Store *Query* (Max, Value, Everyone) → Value Display | [4.25](#record-store-queries) |
-| A training station with motion paths (trainee's own view) | Player Badge `operator` + Record Store (Required Badge) + Motion Recorder + Motion Path Display (Show: Last) + a lamp on On Recording Started / Stopped | [4.27](#motion-recorder), [4.28](#motion-path-display) |
-| An info point with a talking character | Presence Zone + Bot (Autoplay = Presence Zone) + buttons in Button mode, On Clicked: Play/Pause → `TogglePause()`, Next → `Next()` and `Play()` | [4.32](#bot), [4.18](#presence-zone) |
-| A character visitors can ask questions | Not in this SDK release (Bot Conversation needs RAUM's speech relay, [4.34](#bot-conversation)); until then a Bot with prepared answers on buttons (`GoTo(i)`) | [4.32](#bot), [4.18](#presence-zone) |
-| A lift between floors | Ride Area (Stops: one per floor, Wrap Around off) + a call button per floor → `GoToStop(n)`; each floor's doors (Interactive Hinge, Operated By Button) on that stop's On Arrived → `Open()` / On Leaving → `Close()` | [4.31](#ride-area) |
-| A shuttle or ferry A ↔ B | Ride Area (Stops A, B with the same marker rotation) + a button on board → `Next()`; seats = Spawner_TeleportDestination below the Ride Area | [4.31](#ride-area) |
-| A pre-animated flight, or a ride on demand | Ride Area (motion Clip): Loop + Play On Start for a flight; Once + start button → `PlayClip()`, return button → `PlayClipBackward()` | [4.31](#ride-area) |
-| Music that follows the content | Music Speaker Group over the speaker placeholders, driven from shared state | [4.35](#music-speaker-group) |
-| Outside sounds quieter inside a building, louder again outside | Sound Group "Outside" over the ambience sources + a Sound Zone over the building (one or more trigger boxes) with Outside 0.2; a quiet room inside: a zone with a higher Priority | [4.45](#sound-zones) |
-| Seats | Spawner_TeleportDestination with Adjust To Seated, or Spawner_Chair | [§6](#placeholders) |
-| A timed training station with an operator, a timed step and a results list | Reset Area (Ordered Reset, Keep Record Stores, Keep Player Badges) with the Player Badge and Record Store inside, Interaction Scope for the operator, Hold Action for the timed step, Event Gate sources, Record Table | [7.1](#recipe-training-station) |
-| Controls only the operator may use, but everyone sees them move | Interaction Scope with the operator's badge | [7.2](#recipe-operator-controls) |
-| A quiz with several questions and a result | Synced Selector per question (answers as Button-mode options), Record Store `MarkOnce` per correct answer, Event Gate At Least N, Record Table | [7.4](#recipe-quiz) |
-| A puzzle run: collect parts, place them, a gate opens | Grabbable Spawners + Snap Drop Zones below a Snap Zone Group, Fire Once Event Gate → Interactive Hinge `Open()`, Reset Area with Ordered Reset, Record Store | [7.5](#recipe-puzzle-run) |
-| Two rooms with doors, voices and music per room | Voice Zones per room switched by one Event Gate over both doors, a music station per room, doorway speakers faded by the same gate | [7.6](#recipe-two-rooms-music) |
-| A fader or lever that dims the light and the music | Interactive Slide (or Hinge) → On Normalized Changed → Animator Set Float and Music Speaker Group `SetLevel` | [7.7](#recipe-fader) |
-| Something revealed once, and it stays revealed | Synced Selector `Select(1)` from On Snapped / On First Entered / a Fire Once gate, no back edge; the Reset Area hides it again | [7.8](#recipe-once-only-reveal) |
-| A team game with a scoreboard | Player Badges in a `team` group, an Interaction Scope per team, a Synced Value per team, Event Gate *Value at least* → the winner | [7.9](#recipe-team-game) |
-| A hand-held tool whose trigger shows its effect to everyone (a shot, a spray, a flash), with charges | Grab Events (or Grabbable Spawner) *Enable Use* → networked relay buttons `Press()` / `Release()` → On Clicked: particles `Emit(1)`, Synced Animator, Synced Value charges | [7.10](#recipe-trigger-tool) |
-| Load or refill something from another object (magazine, cartridge, bottle) | A sensor button pressed by a key on the source; between two placed models a transfer key the source shows only while it empties; in a well with a Snap Drop Zone the device's key switched on only after the snap | [7.11](#recipe-load-from-object) |
-| Put a part into something out of reach (a funnel, a high socket) and show it arriving there | A Snap Drop Zone at hand height below the target (snap point inside its box); On Snapped starts a Synced Timer that drives an animated copy up top | [7.12](#recipe-out-of-reach) |
-| A sound at an object (click, motor, chime) | A Unity Audio Source on the object (Spatial Blend 1, Spatialize on), `Play()` from an event | [Sounds](#sounds), [2.1](#first-interactive-object) |
-| A timed quiz: a countdown per question that moves on by itself, points per question | Synced Selector `Phase` and a Synced Timer per question, chained by On Completed; answers as Synced Selectors with *Networked* off; an *On Call* Value Formula per question (`Evaluate()` from the timer's On Completed) writes into a Group Value | [7.28](#recipe-timed-quiz) |
-| A door that a key opens, that locks again when the key comes out, with a way out from inside | Spawner_SnapDropZone (*Allowed Tags*) → Event Gate (*Occupied*) → Interactive Hinge (*Locked*) `Open()` / `Close()`; an exit button inside → `Open()` | [7.29](#recipe-key-door) |
-| The number of people in a room on a sign | Presence Zone On Count Changed (int) → Value Display `SetNumber`, *Value* empty → TextMeshPro text | [7.30](#recipe-people-count) |
-| A shuttle between two platforms with a hold lever on each platform | Ride Area (Stops, *Departure Delay* = boarding time); per platform an Interactive Button (Hold) + Hold Action → `GoToStop(n)`; a Synced Selector set by On Stop Reached blocks a lever by the shuttle's position | [7.31](#recipe-shuttle-levers) |
-| Team points that stay with the team when a person leaves | A Group Ranking *Teams* with *Keep When Left* (on the ranking and on its Group Value, no *Badge*); or one Group Value per team, fed by a team button or a Hit Target with *Ignore Shooter Badges* | [4.43](#group-ranking), [7.32](#recipe-team-points-stay) |
-| Capture the flag: carry the other team's flag to your base, the flags return, the board counts captures | Flags as Grabbable Spawners with a Tag Component, bases as Snap Drop Zones with *Allowed Tags*, On Object Entered → the team's Group Value `IncrementMine()` and a Synced Delay → a Reset Area over the flags; blasters from [7.15](#recipe-laser-tag) | [7.34](#recipe-capture-the-flag) |
-| What a late joiner, a person who comes back, the room and the host see when someone leaves | The table "People come and go" | [3.9](#people-come-and-go) |
-| The same station or part several times | Build it once, make it a prefab of your own, place instances | [3.6](#prefabs) |
-| See a use case working before building it | The SDK Showroom: every goal of this table as an exhibit with its wiring | [3.7](#showroom) |
 
 <a id="all-components"></a>
 
@@ -639,79 +372,6 @@ board) lives in one content, the location or an add-on.
   *Allowed Tags* — without them the placed object snaps into its own zone — and read the zone's
   [pitfalls](#snap-drop-zone-pitfalls) about the snap point and the [box size of placed models](#snap-drop-zone-placed-scale).
 
-<a id="which-one"></a>
-
-### 3.4 Which one?
-
-**A number, a choice, attempts or conditions?**
-
-| You need | Use |
-|---|---|
-| One shared number — score, counter, dimmer, progress (one for everyone) | [Synced Value](#synced-value) |
-| A number per person — everyone sees all values and their sum / average (votes, hit points) | [Group Value](#group-value) |
-| Teams or people of a Group Value compared — who leads, a tie, a scoreboard or top 5 | [Group Ranking](#group-ranking) |
-| A number **calculated** from other numbers — price, score, progress, damage | [Value Formula](#value-formula) |
-| A number only this person has and changes — a self-assessment, a local counter | [Synced Value](#synced-value) with *Networked* off |
-| One of several options — variant, tab, tutorial step, mode (a tour sets the step, nothing checks it) | [Synced Selector](#synced-selector) |
-| A history of attempts — who, how long, finished or aborted, marks | [Record Store](#record-store) |
-| The attempts as a table on a sign — history or best times | [Record Table](#record-table) |
-| "Several things are true at once" — all of, any of, at least N (all at once, any order) | [Event Gate](#event-gate) |
-| Things done in a set order — a wrong order noticed | [Step Sequence](#step-sequence) |
-| Something is hit / a tool that hits | [Hit Target](#hit-target) / [Hit Source](#hit-source) — never a relay button for scores |
-| A sound and a flash for success / fail | [Feedback](#feedback) |
-
-**Calculate = [Value Formula](#value-formula) · decide = [Event Gate](#event-gate) · set order =
-[Step Sequence](#step-sequence) · a value per person = [Group Value](#group-value)** — how they feed each other:
-[3.8 How the parts fit together](#how-the-parts-fit-together).
-
-**Which zone?**
-
-| You need | Use | Shape | Measures |
-|---|---|---|
-| Decide who hears whom (rooms, booths, the whole location) | [Voice Zone](#voice-zone) | a box set with *Size* / *Center* | — |
-| Let voices of people standing there carry across the location (stage, podium) | [Speak Aloud Zone](#speak-aloud-zone) | your own trigger colliders; no events | — |
-| Know where exactly a hand, head or object is, as a number | [Position Value](#position-value) | a box or a distance set in the component (pure maths, no collider) | a value |
-
-**Who may see or use something?**
-
-| You need | Use |
-|---|---|
-| One button that only some workspace roles may press | the button's *Allowed Roles* and *When Role Not Allowed* ([4.1](#interactive-button)) |
-| A whole area that only some workspace roles see and use | [Role Visibility](#role-visibility) |
-| Diagnostics and test controls only while the workspace's debug setting is on | [Debug Visibility](#debug-visibility) |
-| A whole area that only holders of a Player Badge (or only everyone else) see and use | [Badge Visibility](#badge-visibility) |
-| A group of controls everyone sees, but only some may use — or only during one step | [Interaction Scope](#interaction-scope) |
-
-**Something on people?**
-
-| You need | Use |
-|---|---|
-| A hat, torch or marker that follows each person | [Attach To Player](#attach-to-player) — never put content below an avatar |
-
-Roles come from the workspace; badges come from your content and last for one session. Use the
-[role presets](#roles) below: restricted role lists always include support and superadmin.
-
-<a id="which-one-intents"></a>**A number on a sign, a key, a poster, a greeting — which one?** "Shared" = the same for
-everyone and for late joiners; "this device" = differs per person, nothing is sent.
-
-| Intent | Use | Shared or local | Read |
-|---|---|---|---|
-| A score, counter or percent on a sign | Value Display on a Synced Value → On Text Changed → the TextMeshPro text | shared: one text for everyone | [4.12](#value-display) |
-| A time on a sign (time left, time taken) | Timer Display on a Synced Timer; a Record Store's On Last Duration Changed → Timer Display `SetSeconds` | shared | [4.14](#timer-display), [4.25](#record-store) |
-| A number worked out from other numbers (a price, "Red leads by 3") | Value Formula → On Text Changed → the text | shared when every source is shared; this device with one this-device source | [4.41](#value-formula) |
-| A number that an event hands over (people in a zone, finished attempts, my own points) | Presence Zone On Count Changed (int), Record Store On Record Count Changed (int) or Group Value On Mine Changed (float) → Value Display `SetNumber`, *Value* left empty | the zone count and the attempt count: the same text everywhere; *Mine*: this device | [4.12](#value-display), [4.18](#presence-zone), [4.38](#group-value) |
-| The attempts as lines (last five, best times) | Record Table | shared; "You" rows differ per person | [4.26](#record-table) |
-| People or teams ranked, a top 5 | Group Ranking On Text Changed → the text | shared board; "You" rows differ per person | [4.43](#group-ranking) |
-| A key that opens a lock and relocks when it is taken out | Spawner_SnapDropZone with *Allowed Tags* (a Tag Component on the key) → an Event Gate with the zone's *Occupied* as source → On Satisfied `Open()`, On Unsatisfied (gate without *Fire Once*) `Close()` on a hinge with *Locked* on (events still move it) and *Save With Session* off (snap zones are never saved) | shared | [6.1](#snap-drop-zone), [4.16](#event-gate-sources), [4.2](#interactive-hinge) |
-| A door that is closed for one person or one step | Interactive Hinge `SetLocked(bool)` (this person, not saved), or the hinge below an Interaction Scope with a condition | this person decides, the door itself is shared | [4.2](#interactive-hinge), [4.7](#interaction-scope) |
-| A poster or area for one workspace role | Role Visibility (the fixed roles) | this device | [4.22](#role-visibility), [3.5](#roles) |
-| A poster or area for your own group (a team, a sales staff) | a Player Badge for the group, Badge Visibility on the poster | this device | [4.23](#player-badge), [4.24](#badge-visibility) |
-| Greet every person who walks in | Presence Zone On Local Entered → Bot `PlayText(0)`, Bot *Autoplay* None: *Networked* on = everyone hears the greeting again for each entrant, off = only the entrant hears it; or → Feedback `PlaySuccess()` for a chime | this person's moment, the call for everyone (Bot *Networked* on) or for this device (off) | [4.18](#presence-zone), [4.32](#bot), [4.42](#feedback) |
-
-Greeting: Autoplay *Presence Zone* starts the Bot when the first person enters, not once per person. `PlayText(0)`
-from On Local Entered restarts the greeting for every entrant. At On Local Entered the zone's count does not include
-the person yet (it is the number of others). A Bot cannot say names ([SDK-170](#what-the-sdk-does-not-do)).
-
 <a id="roles"></a>
 
 ### 3.5 Roles
@@ -730,68 +390,12 @@ location. Controls others should not know about: hide them (the RAUM default), a
 button everyone sees but only some may press: *When Role Not Allowed* = Disable **plus** a visible lock or a label
 ("Host only") — a disabled button looks exactly like an enabled one and gives no feedback.
 
-<a id="prefabs"></a>
-
-### 3.6 Repeated parts: prefabs and variants
-
-When a location needs the same interactive part several times — five identical work stations, an altar on every
-island, a reset button per room — build it **once**, save it as a prefab of your own and place instances of it.
-Do not copy the finished part (Ctrl+D, or `Instantiate` in a script) and wire every copy by hand.
-
-- **Each instance has its own state.** Saving the scene gives every instance its own IDs (R3), so each station keeps
-  its own timer, snaps and records. Unsaved instances still share the prefab's IDs and mirror each other.
-- **Wiring stays inside the prefab.** Snap zone → lamp → Event Gate of one station is wired once, in the prefab; a fix
-  reaches every instance. Only what connects a station to the rest of the location (a Snap Zone Group over all altars,
-  a scoreboard) is set on the instance — references from a prefab to objects outside it exist only on instances in a
-  Location or scene Add-on (not in a prefab Add-on, a Spawnable Object, or between two scenes).
-- **Put inside the prefab:** the station root with its own [Reset Area](#reset-area), its controls and zones, the Event
-  Gates, Snap Zone Group and [Interaction Scope](#interaction-scope) that connect them — also the station's
-  [Record Store](#record-store) and [Player Badge](#player-badge): *Keep Record Stores* / *Keep Player Badges* on the
-  Reset Area, or a [Keep On Reset](#keep-on-reset), lets them survive the station's reset
-  ([Keep](#reset-area-keep)). **Outside:** only what all stations share (one operator badge, one scoreboard).
-- **Small differences** (a text, a tag, a position, a Synced Selector's start option) are overrides on the instance;
-  a structurally different station is a **prefab variant**.
-- **Override per instance**, or every instance gets the same: a tool selection panel's Id
-  (`tool-selector-duplicate-id`), a Room Label's Room Id, a Voice Zone's Voice Group (set on the prefab, all instances
-  are one voice room).
-- A prefab of your own reduces the work of keeping copies alike, not the number of instances that run: five placed
-  stations are still five stations. One station with repeated attempts — results in a [Record Table](#record-table) —
-  is often the better design.
-- The Check reads open scenes only: check a prefab through an instance in a scene, and save before checking.
-
-<a id="showroom"></a>
-
-### 3.7 The SDK Showroom: every use case, ready to try and copy
-
-**RAUM → SDK Showroom → Build Showroom** creates a location with **exhibits** for the goals of [3.1](#i-want-to): a
-light switch everyone sees, a drawer, a place for a part, a countdown station, operator controls, a lift, a training
-station with results … in zones A–H (Basics; Doors, drawers, moving parts; Objects and places; Logic and values;
-People and roles; Training and results; Movement; Characters).
-
-- Each exhibit stands on a plinth with a **sign**: *Try* (what to do) and *Expect* (what must happen and for whom). The
-  small board below it says **how it is built**: *Built with* (the components and the settings that matter), the
-  README section, and *Check by hand* — what only a person can judge (voices, a ride, a character's speech).
-- Exhibits that show variants of one component share a plinth: doors and drawers by hand and by button, a place for a
-  part with the right part, lock and close, who may use a control (presenters, the operator, one step) …
-- A **glowing frame** marks every place for a part (a box where the place hangs in the air). The frame is only for the
-  Showroom: a Spawner_SnapDropZone has no visible mark of its own in RAUM — give your places one too.
-- Things you let go stay where they are, as everywhere in RAUM: **Reset** puts them back.
-- Each exhibit is **a prefab of its own** (`Assets/RAUM SDK Showroom/Generated/Showroom/Exhibits/<zone>/`): open it to
-  see how it is wired, or drag it into your location and change it (see [3.6](#prefabs)).
-- Every exhibit has its own **Reset** button (a Reset Area on the exhibit).
-- **RAUM → SDK Showroom → Build Showroom Bundles (Windows + Android)** builds its bundle `sdkshowroom` (into
-  `AssetBundles/SdkShowroom`, with its own build settings asset): upload it like a location to try the Showroom in RAUM
-  with several people.
-
-The Showroom is generated: running the menu again replaces the scene and the exhibit prefabs. Copy an exhibit before
-you change it.
-
 <a id="how-the-parts-fit-together"></a>
 
 ### 3.8 How the parts fit together
 
-Which part can feed which, who a result belongs to, what a reset and a round do, which combinations to avoid, and which
-recipe covers a use case. Details stay in each component's section.
+Which part can feed which, who a result belongs to, what a reset and a round do, and which combinations are discouraged in
+the component sections. Details stay in each component's section.
 
 <a id="parts-roles"></a>
 
@@ -828,7 +432,7 @@ What each part can be in the chain (✔ = yes; a name = the member or state; —
 | Snap Zone Group | *Occupied zones* | *All zones occupied*, *Required Count reached* | — | — | follows its zones |
 | Grab Events | — | *Anyone / This person holds it* | — | — | — |
 | Player Badge | *Holders*, *This person holds it* | *Anyone / This person holds it* | — | — (as *Required Badge*: who may record) | nobody holds it (not with *Keep Player Badges*) |
-| Step Sequence | *Current step*, *Errors*, *Completed* | *At step N or later*, *Completed* | — | via a Synced Value (On Wrong Step → `Increment()`, [7.13](#recipe-escape-room)); *Networked* off: its On Completed → `Complete()` of the person's own attempt | step 0, errors 0 |
+| Step Sequence | *Current step*, *Errors*, *Completed* | *At step N or later*, *Completed* | — | via a Synced Value (On Wrong Step → `Increment()`); *Networked* off: its On Completed → `Complete()` of the person's own attempt | step 0, errors 0 |
 | Hit Target | *Hits*, *Last hit part* | *Hit at least N times* | — | via a Group Value (On Hit → `IncrementMine()`) | count 0 |
 | Group Value | *This person's value*, *Sum*, *Average*, *Lowest*, *Highest*, *Count* … | *Sum / Average at least*, *At least N people …*, *This person's value …* | ✔ `SetMine` (the caller's own) | `RecordValue` (*Mine*) | everyone's value cleared |
 | Group Ranking | *Leader team*, *Tie*, *Top value*, *Team value*, *My place* … | *Leader is team N*, *Top value at least* | — | — | nothing of its own: empty with its Group Value |
@@ -869,8 +473,7 @@ read the same facts, so they cannot disagree ([facts by reflection](#facts-by-re
    Badge* (only the holder's call counts) — safe even from state events.
 4. A **per-person write from a per-person gate**: an Event Gate with a "this person" input decides on every device for
    its own person; its On Satisfied / On Unsatisfied → `GiveToMe()` / `TakeFromMe()` or `SetMine(n)` then act for each
-   person, late joiners included. The Check tab notes it (`event-gate-local-source`); leave it
-   ([7.23](#recipe-leader-crown)). Set calls only: an `AddMine` there adds again for a late joiner whose gate is
+   person, late joiners included. The Check tab notes it (`event-gate-local-source`); leave it. Set calls only: an `AddMine` there adds again for a late joiner whose gate is
    satisfied at join (`group-addmine-from-state`). If it must be a step, turn on *Fire Once*: its "fired" latch is
    shared, so a late joiner inherits it without firing — and never fires for themselves either.
 
@@ -883,15 +486,15 @@ into a networked setter or a *Fire Once* gate makes every device write its own r
 
 #### Per person, per team, everyone
 
-| Who the number belongs to | Build | When a person leaves or switches team | Recipe |
-|---|---|---|---|
-| Everyone (one score, one counter) | Synced Value | stays | [4.11](#synced-value) |
-| A team, points stay with the team | a Synced Value per team; buttons below an Interaction Scope with the team badge | the points stay with the team | [7.9](#recipe-team-game) |
-| A person, ranked by the team badge held **now** | Group Value (points per person) + Player Badges in one *Group* + Group Ranking *Teams* | the points go with the person; leaving takes them out of the team (with *Keep When Left* on the ranking and the Group Value: they stay in the team they held last) | [7.20](#recipe-team-race), [7.21](#recipe-quiz-teams) |
-| A person, ranked person by person | Group Value + Group Ranking *Persons* (*You Only*) | the person's row goes with them | [7.24](#recipe-shooting-top), [7.23](#recipe-leader-crown) |
-| A person's attempts (time, marks, a score at the end) | Record Store *One Per Person*; Record Table *Rows* Mine / Best Per Person; queries *Who* Mine / Everyone | records stay; a running attempt of someone who leaves is aborted | [7.1 variant](#recipe-training-per-person), [7.18](#recipe-record-score) |
-| Only this device (a self-assessment, a person's own input) | Synced Value / Selector with *Networked* off | gone with the device; not saved | [4.11](#synced-value) |
-| An order each person follows alone (a checklist, a procedure) | Step Sequence with *Networked* off, its steps from the person's own inputs (buttons with *Networked* off, "On Local …" events) | gone with the device; not saved | [4.37](#step-sequence) |
+| Who the number belongs to | Build | When a person leaves or switches team |
+|---|---|---|
+| Everyone (one score, one counter) | Synced Value | stays |
+| A team, points stay with the team | a Synced Value per team; buttons below an Interaction Scope with the team badge | the points stay with the team |
+| A person, ranked by the team badge held **now** | Group Value (points per person) + Player Badges in one *Group* + Group Ranking *Teams* | the points go with the person; leaving takes them out of the team (with *Keep When Left* on the ranking and the Group Value: they stay in the team they held last) |
+| A person, ranked person by person | Group Value + Group Ranking *Persons* (*You Only*) | the person's row goes with them |
+| A person's attempts (time, marks, a score at the end) | Record Store *One Per Person*; Record Table *Rows* Mine / Best Per Person; queries *Who* Mine / Everyone | records stay; a running attempt of someone who leaves is aborted |
+| Only this device (a self-assessment, a person's own input) | Synced Value / Selector with *Networked* off | gone with the device; not saved |
+| An order each person follows alone (a checklist, a procedure) | Step Sequence with *Networked* off, its steps from the person's own inputs (buttons with *Networked* off, "On Local …" events) | gone with the device; not saved |
 
 Records have **no team dimension**: tables and queries filter by *Mine* / *Everyone* and *Rounds*, never by team. A
 team's live total is a Group Ranking; a team number can be stored on a record as a value (a *Networked* off Synced
@@ -911,8 +514,7 @@ Selector set from the badge's On Local Gained, then `RecordValue`) and shown in 
 | A **new session** | — (the workspace's saved state) | brings back what has *Save With Session*: values, records with their round, Fire Once latches, a sequence's step; a running attempt comes back aborted | never: Player Badges, Presence Zone counts, positions, snap zones | — |
 
 A round resets nothing and a reset counts no round: a tournament needs both: one button's On Clicked calls
-`StartNewRound()` and starts the parts over (Group Value `ResetAll()`, `ResetTimer()`,
-[7.22](#recipe-tournament-rounds)). A rewards gate on "completed this round" re-arms by itself after
+`StartNewRound()` and starts the parts over (Group Value `ResetAll()`, `ResetTimer()`). A rewards gate on "completed this round" re-arms by itself after
 `StartNewRound()`; a *Fire Once* gate re-arms only with a reset or `ResetGate()`.
 
 <a id="hasstate-and-resettostart"></a>**Every shared part answers two questions the same way.** `HasState` is readable
@@ -937,82 +539,6 @@ Sequence with *Networked* off runs on the person's device only, so its On Comple
 person's own attempt (One Per Person). A networked sequence decides on one device: its On Completed → `Complete()`
 would complete only the attempt of the person on that device — end per-person attempts from the person's own Done
 button instead.
-
-<a id="discouraged-combos"></a>
-
-#### Combinations to avoid
-
-| Don't | Why | Do instead |
-|---|---|---|
-| A *Continuous* formula's event writes one of its own sources | a loop (`formula-cycle`) | *On Call* with a *Target* |
-| `Evaluate()` with a *Target*, `AddMine`, `Increment`, `Step(id)`, `StartNewRound()` from a shared state event (On Satisfied, On Toggle On, On Value Changed, a Group Value or Group Ranking event) | [R4](#rules); `step-call-from-state-event`, `group-addmine-from-state`, `formula-evaluate-from-state`, `record-round-from-state` | call them from On Clicked or "On Local …"; from state events only set calls (`SetValue`, `Select`); `SetMine(n)` only when every person should get the same value, or from a per-person gate (bridge 4) together with `GiveToMe()` / `TakeFromMe()` |
-| A *Mine* query, *My place* or a *Networked* off value → a networked setter or a *Fire Once* gate | each device writes its own result over the others (`formula-local-in-shared`) | keep it for the person's own panel, or write it per person (`SetMine`, `GiveToMe`) |
-| Feedback from On Value Changed (a slide, a timer, a continuous formula) | *Min Interval* rate limit ([pitfalls](#feedback-pitfalls)) | an Event Gate threshold → On Satisfied → `PlaySuccess()` |
-| One Per Person: `Mark` / `Complete()` from a shared state event (a gate, On All Occupied) | `record-per-person-mark-state` | the person's own button or On Local event. Time's up: the timer's On Completed → `RecordValue(…)` + `CompleteAll()` completes each running attempt, quietly on devices without one; or `AbortAll()` (no computed score). `Complete()` from the timer gives a device without an attempt On Change Denied `no-attempt` for each call (two per spectator) |
-| A shared quiz's Record Store marks for a quiz each person answers alone | marks arrive from every device | *Networked* off answers → an *On Call* formula → Group Value `SetMine` → Group Ranking / `RecordValue` ([7.21](#recipe-quiz-teams)) |
-| A *Fire Once* gate in front of `Mark` | any device, also an onlooker's, uses it up; it does not re-arm per attempt | `MarkOnce` |
-| A Group Ranking when points must stay with the team | leaving takes the points out of the team | a Synced Value per team ([7.9](#recipe-team-game)) |
-| "First team to N", a Step Sequence or *Fire Once* gates below a Reset Area without *Ordered Reset* | the reset's in-between states fire the win or count wrong steps | *Ordered Reset* on |
-| `Begin()`, `GiveToMe()` or `TeleportMe()` from a Reset Area's On Reset | runs on every device: acts for everyone present | the person's own event; On Reset only for set calls (`StartTimer()`, `Select(1)`) |
-| A relay button that counts hits, or Badge Visibility to block controls | counted per device / hidden from onlookers too | Hit Source + Hit Target; Interaction Scope |
-
-<a id="use-case-combos"></a>
-
-#### Use cases: which parts, which recipe
-
-| Use case | Store | Per person | Derived | Output | Reset / rounds | Recipes |
-|---|---|---|---|---|---|---|
-| Configurator, calculator, tolerance check | Synced Selector / Value, Slide, Hinge | optional: inputs *Networked* off | Value Formula *Continuous*; Event Gate *Formula value …* | text, lamp | Reset Area: inputs back, the result follows | [7.16](#recipe-configurator-price), [7.7](#recipe-fader) |
-| Quiz or station without persons (points on a sign, a right / wrong sound) | Synced Selectors (one answer for all) | — | Value Formula *Continuous* over the selectors; Event Gates *Formula value …* | text, [Feedback](#feedback) — safe on state events, *Quiet Seconds* swallows the start and join burst | Reset Area | [7.16](#recipe-configurator-price), [7.19](#recipe-sorting) |
-| Assembly, puzzle, sorting | Snap Drop Zones (*Accept Wrong Parts*), Snap Zone Group or Step Sequence | — | Event Gate *Fire Once* | door, reveal selector, Feedback | Reset Area *Ordered Reset* | [7.5](#recipe-puzzle-run), [7.8](#recipe-once-only-reveal), [7.12](#recipe-out-of-reach), [7.13](#recipe-escape-room), [7.19](#recipe-sorting), [7.26](#recipe-progress-bar) |
-| Timed station with an operator | Record Store *Required Badge*, Player Badge `operator` | — | Event Gate, Interaction Scope, Hold Action | Record Table, Timer Display | Reset Area + *Keep Record Stores*, *Keep Player Badges* | [7.1](#recipe-training-station), [7.2](#recipe-operator-controls), [7.3](#recipe-hold-to-confirm) |
-| Several learners, each with a result | Record Store *One Per Person* | *Networked* off inputs and buttons | *Computed At Complete*; a *Mine* query → Event Gate | Record Table Mine / Best Per Person | `StartNewRound()` | [7.1 variant](#recipe-training-per-person), [7.18](#recipe-record-score) |
-| Group quiz, one answer for all | Synced Selector per question, Record Store `MarkOnce` | — | Event Gate *At Least* | Record Table | Reset Area | [7.4](#recipe-quiz) |
-| Quiz each person answers, team score | Group Value | *Networked* off answers, *On Call* formula → `SetMine` | Group Ranking *Teams* | board | Reset Area | [7.21](#recipe-quiz-teams) |
-| Vote, readiness, "3 of 7 done" | Group Value | `SetMine` | Group Value results, Event Gate *At least N people at the threshold* / *Everyone counted at the threshold* | Value Display, Feedback, door | `ResetAll()` ([7.14](#recipe-poll)); Reset Area *Ordered Reset* when a *Fire Once* gate is below ([7.25](#recipe-ready-check)) | [7.14](#recipe-poll), [7.25](#recipe-ready-check) |
-| Team game, points stay with the team | Synced Value per team, Player Badges | — | Event Gate *Value at least* | Value Display, winner selector | Reset Area | [7.9](#recipe-team-game) |
-| Team race, ranking, leader | Group Value, Player Badges | `AddMine` from On Clicked | Group Ranking, Event Gate *Leader is team N* + *Top value at least* | board, lights, crown | Reset Area *Ordered Reset*, *Keep Player Badges* | [7.20](#recipe-team-race), [7.23](#recipe-leader-crown) |
-| Shooting, hits, damage | Hit Target count, Group Value | On Hit → `IncrementMine()`, On Local Hit → `AddMine` / *On Call* formula | Group Ranking *Persons*, Event Gate *Hit at least N times* | Feedback, Value Display | Reset Area | [7.10](#recipe-trigger-tool), [7.15](#recipe-laser-tag), [7.17](#recipe-damage-per-person), [7.24](#recipe-shooting-top) |
-| Tournament in rounds | Record Store *One Per Person*, Group Value (points), Synced Timer | `AddMine`; time's up → `RecordValue(Points)` + `CompleteAll()` | Group Ranking *Persons* (live) | Record Table *Rounds* Current / Best Per Person, "Round N" | one button: `StartNewRound()`, Group Value `ResetAll()`, `ResetTimer()` | [7.22](#recipe-tournament-rounds) |
-
-**Three chains, drawn out.**
-
-*Configurator price — everything shared, nothing stored ([7.16](#recipe-configurator-price)):*
-
-```text
-Synced Selector Motor    · Selected index ─┐
-Interactive Slide Length · Position ───────┼─► Value Formula Price (Continuous) ─► On Text Changed → price sign
-Synced Value Pieces      · Value ──────────┘     │ Value
-                                                 ├─► Value Formula Per piece ─► On Text Changed → second sign
-                                                 └─► Event Gate: Formula value is at most 13 500 ─► lamp
-```
-
-*Team race — points per person, the team is the badge held now ([7.20](#recipe-team-race)):*
-
-```text
-+1 button (Networked, below an Interaction Scope: Badges red, blue)
-   └─ On Clicked ─► Group Value Points AddMine(1)                       [the presser's own entry]
-Player Badges red, blue (Group team) ──┐
-Group Value Points ────────────────────┴─► Group Ranking (Teams, Sum)
-                                             ├─► On Text Changed → board
-                                             ├─► Teams → On Leading / On Not Leading → lights
-                                             └─► Event Gate per team (All Of, Fire Once):
-                                                 Leader is team N + Top value at least 5 ─► Winner Select(N)
-                                                 └─► Interaction Scope condition Event Gate Satisfied (Invert) → +1 locked
-Reset button ─► Reset Area (Ordered Reset, Keep Player Badges) ResetAll(): points cleared, gates re-armed
-```
-
-*Training per person with a score — each learner's own attempt, one shared list ([7.18](#recipe-record-score)):*
-
-```text
-Inputs: Synced Selectors + "+" / "−" buttons, all Networked off                 [this device]
-Start (Networked off) ─ On Clicked ─► Record Store (One Per Person) Begin()     [the presser's attempt]
-Done  (Networked off) ─ On Clicked ─► RecordValue(each input) … Complete()
-                                       └─► Computed At Complete F_Pct            [stored on the record, shared]
-Record Store ─► Record Table Rows Mine (each learner) · Rows Best Per Person (trainer, below a Role Visibility)
-Record Store · Query (Mine, Last, F_Pct) ─► Value Formula [this device] ─► Event Gate at least 80 ─► "Passed" panel
-Trainer button ─► StartNewRound() ─► tables with Rounds Current start empty; nothing else changes
-```
 
 <a id="people-come-and-go"></a>
 
@@ -1081,49 +607,7 @@ One line per cell, "-" where nothing special happens. The last column is the com
    Badge, who stands in a Presence Zone, what is snapped in a Snap Drop Zone, where a grabbable object lies, motion paths
    or anything with *Networked* off. A timer continues from its saved time, a ride in progress counts as arrived, a
    Hold Action in progress comes back interrupted, a running Record Store attempt comes back aborted.
-5. **Play mode does nothing.** None of this runs in Unity's Play mode; test it in RAUM with a second device
-   ([1.1](#testing-and-acceptance)).
-
-<a id="decision-table"></a>
-
-### 3.10 Which component for which intent
-
-[3.4](#which-one) settles a number on a sign, a key, a poster and a greeting. This table lists the other intents that
-need two or three parts put together: which parts, whether the result is shared, which setting or wiring decides, and
-where to read on. "Shared" = the same for everyone and for late joiners; "per person" = one value per person that
-everyone sees; "this device" = differs per person, nothing is sent. Whole builds are in [7](#recipes); what happens when
-someone leaves is in [3.9](#people-come-and-go).
-
-| Intent | Use | Synced? | Setting or wiring that decides | Read |
-|---|---|---|---|---|
-| Limit a station to N people and give out the places | Player Badge (*Max Holders* N, *Group* empty) with a Join and a Leave button behind a Badge Visibility | per person; the places are shared | Join On Clicked → `GiveToMe()`, Leave → `TakeFromMe()`; On Local Denied → a hint; one component per limited badge; a *Group* is one name for the whole session | [4.23](#player-badge), [4.24](#badge-visibility), [7.21](#recipe-quiz-teams) |
-| Each person answers for themselves, nobody sees the others' answers | Synced Selector and its answer buttons, both *Networked* off | this device | *Start Selection* −1, the button in the option, *Active When Selected* a mark on it; a Record Store's On Local Attempt Started → `Deselect()` | [7.21](#recipe-quiz-teams), [3.8](#parts-reach) |
-| One shared step, phase or variant for everyone | Synced Selector (*Networked* on) with *Active When Selected* panels | shared | *Save With Session* on for a variant that should stay, off for a quiz phase; never below an object it switches off | [4.10](#synced-selector), [3.1](#i-want-to) |
-| A countdown per question that moves on by itself | Synced Timer (Countdown) per question and a Timer Display, chained by On Completed | shared; On Completed is a moment on every device | *Auto Start* off, *Save With Session* off; On Completed → `Select(n)` and the next timer's `StartTimer()`, set calls only | [4.13](#synced-timer), [7.28](#recipe-timed-quiz) |
-| Points per person, worked out at a moment | Group Value and a Value Formula (*On Call*, *Target* = the Group Value) | per person | `Evaluate()` from On Clicked, an "On Local …" event, a Hold Action's On Completed or a timer's On Completed; the row `p` reads *This person's value* | [4.38](#group-value), [4.41](#value-formula), [7.28](#recipe-timed-quiz) |
-| A live ranking of the people | Group Ranking *Persons*: *Names* on a board behind a Badge Visibility (Holders), *You Only* for everyone else | shared board; the "You" row differs | *Group Value*, *Rows*, *Person*, *Row Format*; On Text Changed → the TextMeshPro `text`; keep the Group Value active | [4.43](#group-ranking), [7.20](#recipe-team-race) |
-| A ranking of teams | Player Badges in one *Group* (red, blue) and a Group Ranking *Teams* | shared | *Teams*, *Team Value* Sum; a leaver's points leave the team's number unless *Keep When Left* is on at the ranking and the Group Value | [4.43](#group-ranking), [7.20](#recipe-team-race) |
-| Team points that stay when someone leaves | A Group Ranking *Teams* with *Keep When Left* on it and on its Group Value (no *Badge*); or one Group Value per team, *Keep When Left* on, no *Badge*, buttons or Hit Targets per team | shared totals | *Ignore Shooter Badges* on a team's Hit Target; at most 100 people kept per Group Value | [4.43](#group-ranking), [7.32](#recipe-team-points-stay), [4.38](#group-value-multiplayer) |
-| Results kept per attempt and shown on a sign | Record Store (*One Per Person*, a *Required Badge* for one person at a time) and a Record Table | shared; saved with the session | *Max Records* inside the 32 KB, *Save With Session* on, `StartNewRound()` per group, `DeleteOldest()` when full | [4.25](#record-store), [4.26](#record-table), [7.22](#recipe-tournament-rounds) |
-| Results out of RAUM | none yet | – | `ExportJson()` is script-only and nothing reads it | [What the SDK does not do](#what-the-sdk-does-not-do), [Appendix A](#for-developers) |
-| Reset for the next group, with a confirmation | Reset Area and a Hold Action on a networked button | shared; On Completed on one device, once | `StartNewRound()` first, then `ResetAll()`; *Ordered Reset* on when gates or a Step Sequence are below; *Required Seconds* 1.5, *Start Over* | [4.29](#reset-area), [4.15](#hold-action), [7.3](#recipe-hold-to-confirm), [3.8](#rounds-and-resets) |
-| A door | Interactive Hinge | shared, always (no *Networked* setting) | *Axis*, *Min* / *Max Angle*, *Operated By*; *Save With Session* off when a snap zone locks it | [4.2](#interactive-hinge) |
-| A lock that a key snaps into | Spawner_SnapDropZone | shared | *Allowed Tags* (a Tag Component on the key), *Size* no larger than the slot, the arrow = the snap direction; On Snapped / On Unsnapped are state, On Object Entered is the holder's device | [6.1](#snap-drop-zone) |
-| Only people inside may use a control (an exit button) | Interaction Scope with a condition *Event Gate Satisfied* on a gate whose input is a Presence Zone *This person is inside* | per person | the condition's *Reach* This Person; the Check tab notes `event-gate-local-source`: leave it | [4.7](#interaction-scope), [4.16](#event-gate), [7.29](#recipe-key-door) |
-| Everything back after N seconds (relock) | Synced Timer (Countdown) → On Completed → Reset Area `ResetAll()` | shared | the timer's *Save With Session* off; everything below the area goes back except what it keeps | [4.13](#synced-timer), [4.29](#reset-area) |
-| Private voice in a room | Voice Zone Low over the whole location, Voice Zone Medium with *Private Room* on the room, optionally the door's *Voice Zone When Closed* | per person, by position | the whole-location zone is required ([R6](#rules)); test offline with RAUM/Voice Check | [4.19](#voice-zone), [4.2](#interactive-hinge) |
-| A short sound whenever a shared choice changes | Feedback at the object; the Synced Selector's On Selection Changed (int) → `PlaySuccess()` under *Static Parameters* | every device plays it locally | *Quiet Seconds* swallows the start and the join burst | [4.42](#feedback), [3.8](#use-case-combos), [2.1](#first-interactive-object) |
-| A dial people turn by hand | Interactive Hinge, *Endless* on, *Snap To Closed* off, *Return On Release* off, *Momentum* on | shared | the angle counts on past 360° (use `a % 360` in a Value Formula for 0-360); without *Endless* hard stops; a constant spin without a hand is a Synced Timer driving an Animator | [4.2](#interactive-hinge-endless) |
-| A shuttle between two platforms | Ride Area (Stops, the markers as siblings), levers → `GoToStop(n)` | shared (the session's clock) | speed up to 1.5 m/s, *Departure Delay* = boarding time (*On Departed* marks the departure, App from API level 6), no Spawner_SpawnPoint on it | [4.31](#ride-area), [7.31](#recipe-shuttle-levers) |
-| Hold a lever for N seconds to start something | Interactive Button (Hold) and a Hold Action (*Source* Button) | shared run; On Completed on one device, once | *Required Seconds*, *Start Over*, *Repeatable*; start from On Completed, never from On Done | [4.15](#hold-action), [7.3](#recipe-hold-to-confirm), [4.1](#interactive-button) |
-| Board and leave the shuttle, also on desktop | Spawner_TeleportDestination below the Ride Area and a button → `TeleportMe()` | each person for themselves | the destinations ride along; desktop and phone users press the button | [4.31](#ride-area), [6.2](#teleport-destination), [1](#desktop-and-phone) |
-| Measure the ride time | Synced Timer Stopwatch: `Restart()` from the lever's On Completed, `Pause()` from the Ride Area's On Arrived | shared | *Save With Session* off (a saved ride counts as arrived); the time includes *Departure Delay*; `Pause()` on a timer that is not running does nothing | [4.13](#synced-timer), [4.31](#ride-area) |
-| Hits only while the ride moves | Hit Target (*This Object*) on an always-active root, an Event Gate on the timer's *Running* → the plates' `SetActive` | shared gate; hits per shooter | On Hit → Group Value `IncrementMine()`, never from On Local Hit or On Hit Effect | [4.40](#hit-target), [4.16](#event-gate), [7.24](#recipe-shooting-top) |
-| Panels that follow a timer or a ride | Synced Selector driven by a timer's On State Changed (int) or a Ride Area's On Stop Reached (int) → `Select(int)` (*Dynamic int*) | shared | a set call from a state event is legal | [4.10](#synced-selector), [4.13](#synced-timer), [4.31](#ride-area) |
-| Block a control by the shuttle's position | Interaction Scope with a *Selector Option* condition on a `Where` selector set by On Stop Reached | shared | no Ride Area condition exists | [4.7](#interaction-scope), [7.31](#recipe-shuttle-levers) |
-| Turn-based moves on a board (tic-tac-toe, a two-player game): only the player whose turn it is may set a field | Each field a Synced Selector (empty / X / O) with two Interactive Buttons, X and O, under two Interaction Scopes: scope X has *Badges* = the X badge and a *Selector Option* condition `Turn` = 0, scope O the mirror; a button sets the field (`Select(1)` / `Select(2)`) and flips `Turn`; a Value Formula over the field indexes finds three in a row, an Event Gate *Formula value is at least 1* shows the winner; two Player Badges (*Max Holders* 1) seat the players, spectators watch | shared | all conditions of a scope must hold (badge and turn); set calls only, so a double press is harmless; `SelectRandom()` on `Turn` picks who starts | [4.7](#interaction-scope), [4.10](#synced-selector), [4.41](#value-formula), [4.23](#player-badge) |
-| Carry the other team's flag to your base (capture the flag) | Flags as Grabbable Spawners with a Tag Component, each base a Snap Drop Zone with *Allowed Tags* = the other team's flag; On Object Entered (the carrier's device) scores for the carrier's team and starts a Synced Delay that puts the flags back | shared; the score per person | the base zone's tag filter decides what counts; a Group Value with the team *Badge* counts only carriers of that team | [7.34](#recipe-capture-the-flag), [6.1](#snap-drop-zone) |
-| What a late joiner, a person who comes back and the host leaving do to any of these | every row above is shared state or derived from it | – | the table "People come and go" | [3.9](#people-come-and-go) |
+5. **Play mode does nothing.** None of this runs in Unity's Play mode; test it in RAUM with a second device.
 
 ---
 
@@ -1192,22 +676,6 @@ on the presser's device and the button's own state is not shared.
 **Saving:** *Toggle* with *Networked* on and *Save With Session* on: the On/Off state. Never saved: presses and the
 *Hold* state.
 
-<a id="interactive-button-use-cases"></a>**Use cases**
-- *Light switch:* Mode = Toggle, Active When On = `Lamp` (step by step in [§2.1](#first-interactive-object)).
-- *Info panel with a "closed" hint:* Mode = Toggle, Active When On = `Panel`, Active When Off = `Hint`.
-- *Presenter-only control:* Allowed Roles = the Presenter preset (host, admin, owner, support, superadmin); When
-  Role Not Allowed = Hide.
-- *Press-and-hold demo:* Mode = Hold → On Toggle On / Off drive an Animator Set Bool.
-- *Phone dock:* Trigger Object Names = `Phone` (the name of a Grabbable Spawner's model).
-- *Key on another object:* a small sensor button with Trigger Object Names = `TransferKey`, pressed by a small
-  trigger collider of that name on the other object — also between two placed models ([7.11](#recipe-load-from-object)).
-- *Sensor only a tool touches (hot wire, key slot):* the tool's tip carries a Tag Component (`hotwire-ring`), the
-  sensor has Trigger Tags = `hotwire-ring` and *Hands Press* off: the tip presses, the hand holding the tool and a
-  hand touching the sensor do not.
-- *Relay:* a networked button that only events press with `Press()` / `Release()`, so that an effect seen by one
-  device (a tool's trigger) runs on every device ([7.10](#recipe-trigger-tool)).
-- *Door button:* do not wire On Clicked to the door — give the Interactive Hinge this button as its *Open/Close
-  Button* ([§4.2](#interactive-hinge)).
 
 <a id="interactive-button-pitfalls"></a>**Pitfalls**
 - Wire things that should stay visible to **Active When On / Off** or **On Toggle On / Off** of a Toggle, not to On Clicked (R5).
@@ -1240,12 +708,11 @@ on the presser's device and the button's own state is not shared.
   prefix (`hotwire-ring`, not `ring`): tags are global in the location.
 - A key pressing a sensor is judged by *Allowed Press Directions* like a hand: a sensor that only takes *Down* ignores
   a key slid in from the side. A key (or a sensor) switched on while they already overlap also presses, judged from
-  the sensor's centre to the key's centre; *Set Interactable* on a sensor with the key inside does not press again
-  ([7.11](#recipe-load-after-snap)).
+  the sensor's centre to the key's centre; *Set Interactable* on a sensor with the key inside does not press again.
 - Two objects that each detect the other with their own sensor (the usual case between two placed models, which
   cannot reference each other) can disagree: one sensor fires, the other not (slid in from the side, a flickering
   contact, refilled while inside). Let one side show its key only while its own action runs and the other side react
-  only to that key ([7.11](#recipe-load-from-object)).
+  only to that key.
 
 <a id="interactive-hinge"></a>
 
@@ -1331,21 +798,8 @@ once when it is shown again; a grab on this device ends (On Local Cancelled) and
 
 <a id="interactive-hinge-known-limits"></a>**Known limits.** No endless turning without *Endless*: *Min Angle* and
 *Max Angle* are hard stops. Angles are reported as turns, not wrapped: a dial that turned twice reads 720, not 0. For a
-constant spin without a hand on it let a [Synced Timer](#synced-timer-use-cases) drive an Animator clip.
+constant spin without a hand on it let a [Synced Timer](#synced-timer) drive an Animator clip.
 
-<a id="interactive-hinge-use-cases"></a>**Use cases**
-- *Meeting room door:* Axis Y, 0…100; Voice Zone When Closed = the room's zone (*Private Room* on) → closed door = private conversation.
-- *Minibar flap:* Axis X, −90…0; On Opened: `Bottles.SetActive(true)`.
-- *Motorized door:* Operated By *Button*, Open/Close Button = a button next to the door, Swing Speed 60.
-- *Cabinet with a push-to-open handle:* Operated By *Button*, Open/Close Button = the handle (a child of the hinge, it
-  moves along).
-- *Turntable / volume dial:* Axis Y, *Endless* on, *Snap To Closed* off, *Momentum* on. For a number between 0 and 360 a
-  [Value Formula](#value-formula) reads the hinge's *Angle* as `a` and calculates `a % 360` → On Value Changed → Animator
-  Set Float or a Value Display; for a tuning value use the angle itself.
-- *Press lever that springs back:* Axis X, 0…78, Return On Release on, Swing Speed 40 (about two seconds back). The
-  work counts only at the end of the stroke: an Event Gate input with Source = the hinge, State *Open*, Open
-  Threshold 70 → On Satisfied marks the step (Record Store `MarkOnce`, Synced Selector `Select`); keep "done" there,
-  not in the lever — the lever returns, the step stays done. Letting go early returns it without marking anything.
 
 <a id="interactive-hinge-pitfalls"></a>**Pitfalls**
 - The hinge object's pivot must be at the real hinge; otherwise the part swings around the wrong point.
@@ -1368,7 +822,6 @@ constant spin without a hand on it let a [Synced Timer](#synced-timer-use-cases)
   passed. Walls dampen no voices: a closed door makes a conversation private only through a
   Voice Zone with *Private Room* (*Voice Zone When Closed*). An in-scene
   [teleporter](#teleport-destination) (pad outside, landing point inside) takes people into a closed room all the same.
-  Who may use the door: [3.4 Which one?](#which-one).
 
 <a id="interactive-slide"></a>
 
@@ -1460,13 +913,6 @@ with its position written.
 
 **Saving:** with *Save With Session* on: the position. Never saved: who holds it, a lock set with `SetLocked`.
 
-<a id="interactive-slide-use-cases"></a>**Use cases**
-- *Drawer:* Axis Z, Min 0 / Max 0.35, Grab Colliders = the handle; On At Min Changed → a lamp "closed".
-- *Height table:* Axis Y, −0.1 / 0.1, Grab Colliders = a handle under the top; two buttons → `SetNormalized(0)` /
-  `SetNormalized(1)`.
-- *Sliding tray on the table:* a second Interactive Slide (Axis X) below the table top, its handle in its own Grab
-  Colliders.
-- *Machine feed:* Axis X, 0 / 0.2, On Normalized Changed → a Value Display or Synced Animator parameter on every device.
 
 <a id="interactive-slide-pitfalls"></a>**Pitfalls**
 - The guide must not be part of the moving part: put the slide on the fixed frame, not on the drawer itself.
@@ -1509,7 +955,7 @@ underneath as **children**. At runtime the model moves into a grabbable RAUM obj
   everyone sees it in the new holder's hand, whose device moves (with *Physics*: simulates) it. On Grabbed fires
   again on the new holder's device, and On Held Changed stays true. Two grabs in the same moment: one of the two keeps
   it, the same one for everyone, the other's hand lets go. Wire actions that do no harm when repeated; for one person
-  at a time use a Player Badge or a Presence Zone in front of the object ([one person at a time](#i-want-to)).
+  at a time use a Player Badge or a Presence Zone in front of the object.
   App from 2026-11-26 ([app version](#app-version)).
 - The second, scaling hand never uses the object. With tracked hands a pinch near a UI panel also clicks it.
 
@@ -1566,17 +1012,8 @@ apart in RAUM. Ask the designer for: every part people grab as its own node (its
 is held or where it goes in), the machine body without those parts, metres and Y up, GLB or FBX ([R9](#rules)), and a
 triangle budget that fits the platform. Each part then sits under its own Grabbable Spawner with a collider and a Tag
 Component, its place is a [Snap Drop Zone](#snap-drop-zone) with that tag in *Allowed Tags*, and the order is a
-[Step Sequence](#step-sequence) ([7.5](#recipe-puzzle-run), [7.13](#recipe-escape-room)).
+[Step Sequence](#step-sequence).
 
-<a id="grabbable-spawner-use-cases"></a>**Use cases**
-- *Product sample on a table:* spawner on the table, product model as child.
-- *Reset station:* a Button → On Clicked: `ResetPosition()` of every part's Grabbable Spawner (or a Reset Area,
-  [§4.29](#reset-area)).
-- *Phone dock:* a phone model named `Phone` + an Interactive Button with Trigger Object Names = `Phone`.
-- *Screwdriver:* Enable Use; On Use Started → Synced Timer `Resume()` (or `StartTimer()`), On Use Stopped →
-  `Pause()` — the timer is shared, so everyone sees the working time.
-- *Flashlight:* Enable Use; On Use Started / Stopped → Interactive Button `SetOn(true/false)` of a networked Toggle
-  with Active When On = the light cone.
 
 <a id="grabbable-spawner-pitfalls"></a>**Pitfalls**
 - Every new session starts with the object back at the spawner.
@@ -1637,12 +1074,6 @@ its own events and state.
 
 **Saving:** — nothing of its own (where the placed object lies is saved by RAUM).
 
-<a id="grab-events-use-cases"></a>**Use cases**
-- *Lamp that lights while held:* On Held Changed (bool) → the light object's `GameObject.SetActive` (*Dynamic bool*).
-- *Scanner:* Enable Use; On Use Started → Synced Animator / a sound, On Use Stopped → stop it.
-- *How often it was picked up:* On Grabbed → a Synced Value `Add(1)` on the model, shown with a Value Display.
-- *A shot, spray or flash everyone sees:* Enable Use; On Use Started → `Press()` and `Release()` of a networked relay
-  button whose On Clicked runs the effect on every device ([7.10](#recipe-trigger-tool)).
 
 <a id="grab-events-pitfalls"></a>**Pitfalls**
 - Taking an object out of someone's hand (there is no grab lock, see [Grabbable Spawner](#grabbable-spawner)) is a
@@ -1654,7 +1085,7 @@ its own events and state.
   suffix ([§4.6](#model-physics)) — not by this component.
 - A local effect wired straight to On Use Started — a particle system's `Emit`, a sound, an Animator Set … helper —
   plays only for the person holding the object. Synced components (Synced Animator, Synced Value) reach everyone;
-  for local effects use a networked relay button ([7.10](#recipe-trigger-tool)).
+  for local effects use a networked relay button.
 - In a location only a Grabbable Spawner makes an object grabbable: a Grab Events that is neither below one nor in its
   *Target* never fires, and the Check tab warns (`grab-events-no-item`). On the root of a placed model it needs no spawner.
 
@@ -1728,7 +1159,7 @@ surface.
 **Reacting to a snap in your content:** the snap itself raises no SDK event. To know that model A sits on model B, give
 B an [Interactive Button](#interactive-button) in *Hold* mode with *Trigger Object Names* = A's name under the spot
 where A's side lands: On Toggle On / Off say "A is here / gone" for everyone, an [Event Gate](#event-gate) combines
-several spots ([7.11](#recipe-load-from-object) shows the same sensor idea between two placed models). For a place that
+several spots. For a place that
 should accept only certain parts and report them, use a [Snap Drop Zone](#snap-drop-zone) instead — that is a zone with
 tags and events; `_SNAP` is the model's own magnetism.
 
@@ -1788,19 +1219,6 @@ at the same instant. Roles and badges are per person by nature.
 are never saved, so after a restored session a scope with a badge condition keeps the controls closed until the badge is
 given again.
 
-<a id="interaction-scope-use-cases"></a>**Use cases**
-- *Operator and observers:* Player Badge `operator` (Max Holders 1) given at the station; Interaction Scope on the
-  station's controls, Badges = `operator`. Everybody sees the panel; only the operator can press.
-- *Phases of a training:* Synced Selector "step" outside the station; one Interaction Scope per group of controls,
-  condition *Selector Option* = the step in which they are used (press tools in step 2, the release lever in step 3).
-- *Lock after completion:* condition *Event Gate Satisfied* = "all parts placed", *Invert* on — the parts can no
-  longer be taken out once the assembly is complete.
-- *Keypad locked once the code is right:* condition *Sequence Completed*, Invert.
-- *Tools of the third step usable from then on:* condition *Sequence At Step*, Step 2, Or Later.
-- *Presenter with timer:* Allowed Roles = Presenter preset, condition *Event Gate Satisfied* = a gate fed by the
-  Synced Timer's On Completed.
-- Replaces: Badge Visibility used only to keep people's hands off (it also hides the controls from observers), extra
-  Event Gates that only switch Set Interactable, and many Set Interactable / Set Locked calls on single controls.
 
 <a id="interaction-scope-pitfalls"></a>**Pitfalls**
 - It blocks, it does not hide. To hide as well, add Role or Badge Visibility on the same parent — both apply.
@@ -1865,10 +1283,6 @@ arrival once when it is shown again.
 **Saving:** with *Networked* and *Save With Session* on: rest or destination. A motion still running comes back at
 its end.
 
-<a id="synced-mover-use-cases"></a>**Use cases**
-- *Drawer:* Position Offset z = 0.4; a Toggle button → On Toggle On: `MoveToDestination()`, On Toggle Off: `MoveToRest()`.
-- *Exploded view:* one mover per part (different offsets), all driven by one Toggle button or a Synced Selector option.
-- *Assembly step:* snap zone On Snapped → `MoveToDestination()` of the next part.
 
 <a id="synced-mover-pitfalls"></a>**Pitfalls**
 - Parts someone can also grab: use a Grabbable Spawner instead (grabbing and moving would fight).
@@ -1908,10 +1322,6 @@ is shown again, so an Animator that forgot its parameters never publishes its de
 **Saving:** with *Save With Session* on: the synced parameter values (and layer weights with *Sync Layer Weights*).
 Never saved: triggers.
 
-<a id="synced-animator-use-cases"></a>**Use cases**
-- *Machine on/off:* Toggle button → On Toggle On / Off: Animator Set Bool `running` true / false → Synced Animator
-  shares it.
-- *One-off effect:* Button → On Clicked: Synced Animator `SetTrigger("jump")`.
 
 <a id="synced-animator-pitfalls"></a>**Pitfalls**
 - Fire triggers only through `SetTrigger` of the Synced Animator (a trigger set on the Animator directly is not
@@ -1971,15 +1381,6 @@ each device keeps its own selection and its events run only there.
 state events and run again for late joiners. For a sound on every real change use a [Feedback](#feedback); its *Quiet
 Seconds* swallow the start and join burst.
 
-<a id="synced-selector-use-cases"></a>**Use cases**
-- *Seat variants:* 3 buttons, each option's Active When Selected = one seat model → exactly one seat visible. Your own
-  seats and stand points (Spawner_TeleportDestination) below it are off while hidden; Spawner_Chair is not (networked,
-  [§6](#placeholders)). The same for whole seating layouts: one option per layout.
-- *Info panel with tabs:* one option per tab page; Start Selection = 0.
-- *Material picker:* each option shows a differently colored model, or its On Selected calls `Animator Set Int`. For a
-  big model use the second way, so the mesh exists once: On Selection Changed → Animator Set Int with material-swap
-  clips ([7.33](#recipe-colour-variants)).
-- *Tutorial steps:* "Next" button → On Clicked: `SelectNext()`; each step's objects in Active When Selected.
 
 <a id="synced-selector-pitfalls"></a>**Pitfalls**
 - Buttons listed in the options must be in **Button** mode — the selector keeps the state. You don't need their
@@ -1989,7 +1390,7 @@ Seconds* swallow the start and join burst.
 - A tour *sets* the step; when the order must be **checked**, use a [Step Sequence](#step-sequence).
 - A sound when the choice changes: On Selection Changed (int) → a [Feedback](#feedback) `PlaySuccess()` (a function
   without parameters is listed under *Static Parameters*). It is a state event, but the Feedback is quiet for *Quiet
-  Seconds* after start, join and reset, so late joiners hear nothing ([3.8](#use-case-combos)).
+  Seconds* after start, join and reset, so late joiners hear nothing.
 
 <a id="synced-value"></a>
 
@@ -2049,12 +1450,6 @@ shown again, and a `SetValue` made while it is hidden is written at once.
 **Saving:** With *Save With Session* on (default) the value is kept in the workspace's saved state; the next session
 starts from it. Off: every session starts from *Start Value*. *Save With Session* has no effect with *Networked* off.
 
-<a id="synced-value-use-cases"></a>**Use cases**
-- *Score:* Integer on, Min 0, Max 100, Step 1; a button → On Clicked: `Increment()`; a Value Display
-  ([§4.12](#value-display)) → the sign.
-- *Mood slider for the cinema:* Min 0, Max 1, Smooth Seconds 1; buttons `SetNormalized(0)` / `(0.5)` / `(1)`; On Value
-  Changed → Animator Set Float (light), On Normalized Changed → Music Speaker Group `SetLevel` (*Dynamic float*).
-- *Threshold:* On Reached Max → Event Gate `SetInputOn(0)`, On Left Max → `SetInputOff(0)`.
 
 <a id="synced-value-pitfalls"></a>**Pitfalls**
 - On Reached Max (and Min, Left Max / Min) is a **state**: a person who joins while the value is at Max gets it too,
@@ -2110,11 +1505,6 @@ the calling device only; from a state event every device and every late joiner c
 
 **Saving:** — (it keeps nothing itself; it shows the Synced Value, and the value is saved).
 
-<a id="value-display-use-cases"></a>**Use cases**
-- *Score sign:* Format `0`, Prefix `Score: `.
-- *Progress in percent:* Normalized on, Format `0%`, Suffix ` done`.
-- *Number of finished attempts:* a Record Store's On Record Count Changed (int) → `SetNumber`, Prefix `Runs: `
-  ([§4.25](#record-store)).
 
 <a id="value-display-pitfalls"></a>**Pitfalls**
 - Pick `text` under *Dynamic string*, not under *Static Parameters* — a static text never changes.
@@ -2187,23 +1577,6 @@ time — is kept in the workspace's saved state. A running timer continues from 
 saved; time without a session does not count. Off: every session starts from the editor values (*Auto Start*). A
 timer with *Networked* off is never saved.
 
-<a id="synced-timer-use-cases"></a>**Use cases**
-- *Station with 60 seconds:* Countdown 60; the start button → `StartTimer()`; On Completed → Synced Selector
-  `Select(4)` ("time is up" panel); the reset button → Reset Area `ResetAll()`.
-- *Measure a task:* Stopwatch; Grabbable Spawner On Grabbed → `StartTimer()`; the last snap zone's On Snapped → `Pause()`.
-- *Machine cycle:* Loop, Duration 8, Auto Start; On Progress Changed → Animator Set Float (parameter "Cycle",
-  **Animation Duration 0** — otherwise its smoothing restarts every frame) — Pause/Resume buttons keep the position.
-  No Synced Animator needed: the timer is already the same for everyone. Animator setup: a float parameter `Cycle`;
-  one state with the looping clip (e.g. a turntable 0 → 360°), *Motion Time* ticked and set to `Cycle`, Speed 1 —
-  the clip's position then follows the timer exactly, also for late joiners. A turntable that one button starts and
-  stops: the button's On Clicked → the timer's `TogglePause()` (Auto Start on, so the first press pauses).
-- *Status panels:* On State Changed → Synced Selector `Select` with options Ready/Running/Paused/Completed.
-- *Round clock:* Countdown 60, *Auto Start*, *Auto Reset*; On Completed → the round's set calls (`Select(n)` of a
-  question panel, a Feedback `PlaySuccess()`); On Started → the "new round" sound. Every device fires both once per
-  round, people joining mid-round see the time left of that round. No On Completed → `Restart()` wiring: that pair
-  fires on every device and restarts the timer once per person ([pitfall](#synced-timer-pitfalls)).
-- *Bonus seconds:* a networked button's On Clicked → `AddTime(10)` on the countdown; a penalty → `AddTime(-5)`. The
-  presser's device moves the end for everyone; a Timer Display follows at once.
 
 <a id="synced-timer-pitfalls"></a>**Pitfalls**
 - The time is counted in seconds with up to ~0.1 s difference between devices right after a start.
@@ -2258,11 +1631,6 @@ so everyone sees the same.
 
 **Saving:** — (it keeps nothing itself; it shows the timer's time, and the timer is saved).
 
-<a id="timer-display-use-cases"></a>**Use cases**
-- *Countdown station:* Show = Remaining, Format = Minutes Seconds, on the big sign above the station.
-- *Result:* a second display with Show = Elapsed, Format = Minutes Seconds Tenths, small below it.
-- *Last attempt's time as mm:ss:* a Record Store's On Last Duration Changed (float) → `SetSeconds` (*Dynamic float*),
-  Prefix `Last run: ` ([§4.25](#record-store)).
 
 <a id="timer-display-pitfalls"></a>**Pitfalls**
 - Remaining time rounds up: a countdown shows 0 only when it is over.
@@ -2370,23 +1738,6 @@ the events and methods act on their device only.
 **Saving:** With *Save With Session* on, Done and the time held so far are kept in the workspace's saved state; a run
 going on when the workspace is saved comes back *Interrupted*. Off (default): every session starts Waiting.
 
-<a id="hold-action-use-cases"></a>**Use cases**
-- *Timed drilling at a work spot (Werkbank):* the drill is a Grabbable Spawner (Enable Use on, Tag Component `drill`);
-  a Spawner_SnapDropZone `DrillSpot` at the hole (Snap Enabled off, Report While Snap Off on, Allowed Tags `drill`,
-  Size 0.05). Hold Action: Source Tool, Tool = the drill's spawner, Work Zone = `DrillSpot`, Required Seconds 5, When
-  Interrupted *Keep Progress*. On Progress Changed (float) → the progress bar for everyone (an Animator Set Float with
-  Animation Duration 0, or a UI Image `fillAmount` under *Dynamic float*); On Completed → Record Store
-  `MarkOnce("drilled")` — On Completed runs once, on the driller's device, and `MarkOnce` keeps it to one mark per
-  attempt even when the spot is drilled again after a reset ([§4.25](#record-store)); On Done / On Not Done → an Event
-  Gate input for the next step ([§4.16](#event-gate)). Only while the work piece is clamped: the clamp's gate On
-  Satisfied / On Unsatisfied → `SetAllowed(true/false)`. The station's Reset Area resets it.
-- *Hold the give-up button for 1.5 s (Night Castle):* an Interactive Button (Hold mode, Networked off) `GiveUp`;
-  Hold Action: Source Button, Button = `GiveUp`, Required Seconds 1.5, When Interrupted *Start Over*, Repeatable on,
-  Networked off. On Completed → Record Store `Abort()` and the Player Badge's `TakeFromMe()`; On Progress Changed →
-  a fill ring around the button (local, the person's own). Letting go before 1.5 s gives nothing up.
-- *Stand on the platform for 3 s:* Source Presence Zone; On Done → Synced Selector `Select(2)` ("activated" panel).
-  While one person stands there, a second one waits; if the first steps off, the second continues.
-- *Status panel:* On State Changed (int) → Synced Selector `Select` with options Waiting / Running / Interrupted / Done.
 
 <a id="hold-action-pitfalls"></a>**Pitfalls**
 - On Completed runs on **one** device: what everyone should see (a panel, the next step) belongs on On Done or On
@@ -2540,23 +1891,6 @@ saved state: the next session does not fire again until `ResetGate()`. A gate th
 after an *Ordered Reset* is saved with that wait: the next session waits too. The inputs are never saved — they come back
 from their sources (or the state events wired to them). Without *Fire Once* the gate keeps nothing.
 
-<a id="event-gate-use-cases"></a>**Use cases**
-- *Both doors closed:* two Interactive Hinges; input 0 Source door 1, State *Open*, **Invert** on; input 1 the same
-  with door 2; Mode All Of → On Satisfied / On Unsatisfied drive a "quiet please" sign.
-- *Two of four stations ready:* Mode At Least, Required Count 2; inputs 0–3 each Source a station's Toggle button,
-  State *On*.
-- *Parts placed and the lid closed, celebrated once:* input 0 Source a Snap Zone Group, *All zones occupied*; input 1
-  Source the lid's Interactive Hinge, *Open*, Invert; All Of, Fire Once → On Satisfied → Synced Selector `Select(3)`
-  ("well done" panel).
-- *Start only when the station is free and someone is there:* input 0 Source the Record Store, *An attempt is
-  running*, Invert; input 1 Source the Presence Zone, *At least N people inside*, People 1; All Of → On Satisfied /
-  On Unsatisfied → the start button's `SetInteractable(true/false)` (shared inputs: the same for everyone).
-- *Controls only for the operator, only while a part is in place:* input 0 Source the operator Player Badge, *This
-  person holds it*; input 1 Source the Snap Drop Zone, *Occupied*; All Of → On Satisfied / On Unsatisfied → the
-  operator's buttons `SetInteractable(true/false)`. Deliberately local — each device decides for its own person (the
-  Check tab notes it; leave it).
-- *A third condition from wiring:* add an input without a source and wire a shared state event to it, e.g. a Synced
-  Mover's On Reached Destination → `SetInputOn(2)`, On Reached Rest → `SetInputOff(2)`.
 
 <a id="event-gate-pitfalls"></a>**Pitfalls**
 - Use states as inputs, never clicks: a source is always a state; for wired inputs use state events (On Toggle On/Off,
@@ -2569,7 +1903,7 @@ from their sources (or the state events wired to them). Without *Fire Once* the 
 - Interactive Button in *Button* mode has no state — the *On* source needs Toggle or Hold.
 - A Value Formula's gate sources use the formula's *rounded* value: with Round Digits 0 a result of 12.4 compares as 12.
 - **First team to N**: per team an *All Of* gate with *Leader is team n* + *Top value at least N* and *Fire Once*, on a
-  Reset Area with *Ordered Reset* ([7.20](#recipe-team-race)). A tie at N is no winner until the next point.
+  Reset Area with *Ordered Reset*. A tie at N is no winner until the next point.
 - A step-by-step tour or training needs no gate: that is a **Synced Selector** (`SelectNext()`, `Select(i)`, each
   option's On Selected / On Deselected as "step entered / left"). An order that must be **checked** is a
   [Step Sequence](#step-sequence).
@@ -2612,15 +1946,6 @@ again. A late joiner gets the count once, after every zone has reported — not 
 
 **Saving:** — (no state of its own; snap zone contents are never saved).
 
-<a id="snap-zone-group-use-cases"></a>**Use cases**
-- *Assembly station:* group over the ten zones; On All Occupied → Synced Timer `Pause()` and Synced Selector
-  `Select(2)` ("well done" panel); the reset button → Reset Area `ResetAll()` (releases the zones).
-- *Seven of ten parts are enough:* Required Count 7; On Required Reached → Synced Selector `Select(2)` ("well
-  done" panel), On Required Lost → `Select(1)`.
-- *Progress display:* On Count Changed (int) → Animator Set **Int** (an int event needs an int receiver; Animator
-  Set Float does not show up under *Dynamic int*).
-- *Combine with other conditions:* an Event Gate input with this group as Source, State *All zones occupied*
-  ([§4.16](#event-gate)); or On All Occupied → Record Store `Complete()` ([§4.25](#record-store)).
 
 <a id="snap-zone-group-pitfalls"></a>**Pitfalls**
 - Its events are state: they also run at start and for late joiners — wire things with a fixed result (R4).
@@ -2672,17 +1997,6 @@ Local Entered the count does not include the person who just entered: it is the 
 after *Min Dwell Seconds*. Content that already reads the count at that moment depends on this, which is why it is
 documented and not changed.
 
-<a id="presence-zone-use-cases"></a>**Use cases**
-- *Product demo:* On Count Reached (Required Count 1) → Synced Animator "Run" true, On Count Dropped → false.
-- *Station for three:* Required Count 3, On Count Reached → Interactive Hinge `Open()`.
-- *Personal hint:* On Local Entered / Exited → a local panel (Asset Toggle State) — only that person sees it.
-- *Talking info point:* a Bot with Autoplay = Presence Zone and this zone appears and speaks when someone arrives
-  ([§4.32](#bot)).
-- *One person at a time:* On Local Entered → Player Badge `GiveToMe()`, On Local Exited → `TakeFromMe()`
-  ([§4.23](#player-badge)).
-- *Greeting for everyone:* On Local Entered → Bot `PlayText(0)`, Bot Autoplay None ([§4.32](#bot)): every person who
-  walks in restarts the greeting (for everyone with the Bot's *Networked* on, only on their own device with it off).
-- *Balanced teams on boarding:* On Local Entered → a team Player Badge `GiveBalancedToMe()` ([§4.23](#player-badge-balanced)).
 
 <a id="presence-zone-pitfalls"></a>**Pitfalls**
 - On Count Changed / Reached / Dropped are state: they run again when the zone is shown again — wire things with a
@@ -2726,19 +2040,6 @@ state says.
 
 **Saving:** — nothing of its own. Zones switched by a door or a Toggle follow that component's saved state.
 
-<a id="voice-zone-use-cases"></a>**Use cases**
-- *Whole location:* one big zone, Priority Low (required, [R6](#rules)).
-- *Meeting room:* zone over the room, Priority Medium, *Private Room* on; connect to the door (Voice Zone When Closed).
-  For the people at the door, add a second zone (Priority Low, Start Active off) as *Voice Zone When Open*: an open
-  door joins the room with them. Size it to the door's region only — the room plus about 1 m to each side and
-  3–4 m in front of the door, as high as the room (RAUM's Scaramanga: room 8 × 6 m, door zone 10.2 × 10.4 m).
-  Larger, the room hears half the floor while the door is open (Check `door-zone-large`). A double door: both
-  leaves through one Event Gate *Any Of* (§7.6) — otherwise closing one leaf closes the room while the other is open.
-- *Lecture hall that carries into the corridor:* the exception — a large open-door zone on purpose (Scaramanga's
-  Aula: 50 × 50 m), so a talk reaches the people outside while the door is open.
-- *Big location (several floors, more than ~40 m):* [Voice Levels](#voice-levels).
-- *Stage:* zone around the stage, Priority High, so the speaker is heard over the audience. To be heard far away
-  as well, add a Speak Aloud Zone ([§4.20](#speak-aloud-zone)).
 
 <a id="voice-zone-pitfalls"></a>**Pitfalls**
 - Outside all zones nobody hears anybody ([R6](#rules)).
@@ -2817,13 +2118,6 @@ and *Mute On Exit* switch only the microphone of the person who steps in or out.
 
 **Saving:** — (it keeps no state).
 
-<a id="speak-aloud-zone-use-cases"></a>**Use cases**
-- *Stage:* a Voice Zone with Priority High around the stage ([§4.19](#voice-zone)) and a Speak Aloud Zone on the
-  stage floor with Unmute On Enter — the presenter is heard across the hall.
-- *Lectern:* a small zone in front of the lectern, Unmute On Enter and Mute On Exit.
-- *Class, moderation or guided tour:* the teacher, moderator or guide speaks from the zone and everyone follows,
-  also from further away; the audience keeps talking among themselves at normal range, like in a real room — no
-  flat group call.
 
 <a id="speak-aloud-zone-pitfalls"></a>**Pitfalls**
 - Only for a stage, podium or lectern — a small area. Inside it voices carry *Hearing Distance* (500 m) instead of
@@ -2867,10 +2161,6 @@ Readable: `RoomName`, `Description`.
 
 **Saving:** — (the names come from RAUM's location info, not from the saved state).
 
-<a id="room-label-use-cases"></a>**Use cases**
-- *Meeting room sign:* Room Id from RAUM, Fallback Name `Meeting room`; On Label Text Changed → the sign's
-  TextMeshPro `text`.
-- *Sign that disappears without a name:* On Has Name Changed → `GameObject.SetActive` of the backplate.
 
 <a id="room-label-pitfalls"></a>**Pitfalls**
 - Wire at least *On Name Changed* or *On Label Text Changed* — otherwise the sign stays as designed in the editor.
@@ -2902,7 +2192,7 @@ Readable: `IsAllowed` (true outside a session).
 
 **Multiplayer:** Per person, nothing is shared. Effects of hidden buttons pressed by others still reach everyone.
 For areas that depend on something your content gives out (a team, the operator), use Badge Visibility
-([§4.24](#badge-visibility)); see also [3.4 Which one?](#which-one).
+([§4.24](#badge-visibility)).
 
 **Saving:** —
 
@@ -2911,10 +2201,6 @@ support, superadmin, billinguser); there are no groups of your own such as "the 
 Player Badge handed out by a button only staff may press, and a [Badge Visibility](#badge-visibility)
 ([SDK-170](#what-the-sdk-does-not-do)).
 
-<a id="role-visibility-use-cases"></a>**Use cases**
-- *Presenter desk:* all control buttons under one object with Role Visibility = the Presenter preset (host, admin,
-  owner, support, superadmin).
-- *Extra hints for guests:* Visible For Roles = guest on the parent of the hint panels.
 
 <a id="role-visibility-pitfalls"></a>**Pitfalls**
 - Outside a session (editor test) everything counts as allowed.
@@ -2982,18 +2268,6 @@ carried into it. All of it by component: [3.9](#people-come-and-go).
 
 **Saving:** — (never saved: badges live in the session only).
 
-<a id="player-badge-use-cases"></a>**Use cases**
-- *Teams:* two badges `red` and `blue`, Group `team`, each on a button (Networked on) → On Local Gained → a local
-  panel (Asset Toggle State) "You are red". Everyone else sees the counts via On Holder Count Changed.
-- *Balanced teams:* red / blue / green, Group `team`; the boarding zone's Presence Zone On Local Entered →
-  `red.GiveBalancedToMe()` (any badge of the group will do). People who already wear a team keep it.
-- *Seat labels:* one badge per seat, Max Holders 1, On Holder Names Changed → the seat's TextMeshPro `text`
-  (the string goes in as it is; an empty seat gives an empty text — a second label or a `SetActive` from On Nobody Holds
-  can say "free").
-- *One operator at the station:* badge `operator`, Max Holders 1, Presence Zone On Local Entered → `GiveToMe()`,
-  On Local Exited → `TakeFromMe()`; a Record Store with Required Badge = this badge ([§4.25](#record-store)).
-- *Show only to holders:* Badge Visibility ([§4.24](#badge-visibility)) on the parent of the holder's controls — no wiring,
-  and it opens again whenever the person holds the badge again (also after coming back).
 
 <a id="player-badge-pitfalls"></a>**Pitfalls**
 - Everything "Local" runs on one device only — like On Grabbed. What everyone should see goes through the shared
@@ -3040,12 +2314,6 @@ opens without any wiring ([Player Badge](#player-badge)).
 
 **Saving:** — nothing of its own. It follows this person's badges, and Player Badges are never saved.
 
-<a id="badge-visibility-use-cases"></a>**Use cases**
-- *Operator panel:* badge `operator` (Max Holders 1) on a button outside the panel; Badge Visibility (Holders) on the
-  panel; a second Badge Visibility (Everyone Else) on the "Become operator" button so it disappears for the holder.
-- *Team hints:* badges `red` / `blue` in Group `team`; one Badge Visibility per team on its hint boards.
-- Combine with Role Visibility (or another Badge Visibility) by nesting: an object below both is shown only when
-  both allow it, in any order of changes.
 
 <a id="badge-visibility-pitfalls"></a>**Pitfalls**
 - It hides, it does not lock: a door or lever hidden for some people still moves for them when a holder operates it.
@@ -3314,46 +2582,6 @@ A second member, *Current round* of a Record Store, gives the round number to a 
 ([SDK-168](#what-the-sdk-does-not-do)). The whole store holds 32 KB, an attempt 50 marks, 20 values and 20 texts. Records
 have no team dimension ([3.8](#persons-teams-everyone)).
 
-<a id="record-store-use-cases"></a>**Use cases**
-- *Several learners at once, each on their own attempt:* Concurrent Attempts One Per Person, buttons with *Networked*
-  off → `Begin()` / `MarkOnce("step")` / `Complete()`, On Local Attempt events steer each person's panel; every learner
-  sees their own results with a Record Table *Rows* Mine ([recipe 7.1, variant](#recipe-training-per-person)).
-- *Timed run with an operator:* Player Badge `operator` (Max Holders 1) as Required Badge; Presence Zone
-  On Local Entered → `GiveToMe()`, the badge's On Local Gained → `Begin()` (not in the same event as Give To Me: a
-  limited badge takes a moment to be confirmed, and Begin before that is denied — the Check tab warns), On Local
-  Exited → `TakeFromMe()` (the attempt aborts with the badge); the last Snap Zone Group's On All Occupied →
-  `Complete()` ([§4.17](#snap-zone-group)) — only the badge holder's call counts, the others are ignored. Anyone
-  may `Abort()`, so an absent operator never blocks the station.
-- *Time limit:* a Synced Timer (Countdown, e.g. 300 s, Save With Session off): the store's On Attempt Started →
-  timer `Restart()`, On Attempt Completed and On Attempt Aborted → timer `Pause()`, the timer's On Completed → store
-  `Abort()` (fires on every device; `Abort()` without a running attempt does nothing, so it ends the attempt once).
-- *Station reset that keeps the results:* tick *Keep Record Stores* (and *Keep Player Badges*) on the station's Reset
-  Area — or put the Record Store below a [Keep On Reset](#keep-on-reset). The RESET button puts the station back, the
-  records and the operator stay. (Older SDKs without these settings: the Record Store had to lie outside the Reset
-  Area.) Parts still in the zones when a new attempt begins: Snap Zone Group On All Occupied fires only on the change
-  to "all", so reset the station (parts out) at the start of each attempt — On Attempt Started → the station's Reset
-  Area `ResetAll()` (the shared
-  call runs once, on the starting device; the kept Record Store is not reset).
-- *Error count:* a Synced Value `errors` (Integer, reset by the Reset Area); every Snap Drop Zone's On Wrong Object
-  Released (runs on the holder's device, [§6.1](#snap-drop-zone)) → `errors` `Increment()`
-  and `Mark("wrong_part")`; list `errors` under Record At Complete, and show it with a Value Display.
-- *Lap times:* a button at the lap line → On Clicked: `Mark("lap")`; On Marked (string) → a sound.
-- *A step that counts once per attempt:* the press's Snap Zone Group On All Occupied → `MarkOnce("press")`. It is a
-  state event (every device, again for late joiners, again when a part is taken out and put back) — the mark still
-  lands once per attempt, at the first time. With a Required Badge only the holder's call counts. This replaces a
-  Fire Once Event Gate in front of `Mark`: such a gate can be used up by any device that fires it, also an onlooker's,
-  and it does not start over with the next attempt.
-- *Last result on a sign:* On Last Duration Changed (float) → a Timer Display's `SetSeconds` (*Dynamic float*),
-  Format Minutes Seconds Tenths, Prefix `Last run: ` ([Timer Display](#timer-display)). The number of finished attempts: On Record
-  Count Changed (int) → a Value Display's `SetNumber` ([§4.12](#value-display)).
-  All finished attempts as a table — number, duration, a mark's time, an error count, newest or fastest first: a
-  [Record Table](#record-table).
-- *A score at the end of the attempt:* Computed At Complete `score` = `marks("hit") * 10 - marks("miss") * 5`, `bonus`,
-  `total`; a Record Table sorted Highest Value First by `total` ([recipe 7.18](#recipe-record-score)).
-- *Heats or classes:* a trainer's button → `StartNewRound()`, a Value Display on On Round Changed, a table with
-  *Rounds* = Current for "this round" and a second one with *Rounds* = All for the overall list.
-- *A lamp after three finished attempts of mine:* a Value Formula with a Record Store *Query* (Count, Record, Mine,
-  completed) and an Event Gate source *Formula value is at least* 3.
 
 <a id="record-store-pitfalls"></a>**Pitfalls**
 - Start attempts, set marks and delete records from a **local** event (On Local Entered, On Wrong Object Released,
@@ -3387,7 +2615,7 @@ have no team dimension ([3.8](#persons-teams-everyone)).
   included); the host completes what is still open about 1.5 s later with the same end time. A device whose person has
   no running attempt stays quiet — no On Change Denied. (`Complete()` from the timer does the same per person, but
   every device without an attempt gets On Change Denied `no-attempt` for **each** call, and the Check tab warns,
-  `record-per-person-mark-state`.) ([7.22](#recipe-tournament-rounds)).
+  `record-per-person-mark-state`.)
 - Per-person numbers: `RecordValue(SyncedValue)` stores the value **this device** has — with *Networked* off that is
   this person's own number; with *Networked* on it is the same number for everyone (the Check tab reports it,
   `record-per-person-shared-input`). *Record At Complete* follows the same rule: the completing device records the
@@ -3518,26 +2746,6 @@ Key*; *Newest* / *Oldest First* = the person's newest / oldest attempt (not thei
 - The best of a Max / Min query on the same store and the top row of a Best Per Person table are the same number
   (the same code reads both).
 
-<a id="record-table-use-cases"></a>**Use cases**
-- *The last five attempts at a station:* Record Store Max Records 5, a Record Table on the wall: Sort Newest First,
-  columns Attempt (Header `Run`), Duration (`Time`), Mark Time Key `press` (`Press at`), Value Key `errors`
-  (`Errors`), Status; Positions 0 / 15 / 40 / 65 / 85, No Rows Text `No runs yet`. The station resets between
-  attempts (Reset Area with *Keep Record Stores*, [Keep](#reset-area-keep)) — one station instead of five copies.
-- *Leaderboard:* Sort Fastest First, Completed Only, Max Rows 10, columns Place, Person (You Only), Duration. Each
-  person finds their own runs by `You`.
-- *Each learner sees their own results:* Rows Mine on a table each learner has in front of them (the table is the
-  same object for everyone; each device shows its own person's rows). A second table with Rows All and Person Names
-  below a Role Visibility for the trainer ([recipe 7.1, variant](#recipe-training-per-person)).
-- *Fewest errors first:* Sort Lowest Value First, Sort Key `errors` (a Synced Value `errors` listed under the store's
-  Record At Complete).
-- *One line per TextMeshPro:* five TextMeshPro objects stacked on a sign; On Row Text Changed with five elements, each
-  → one of them → `text` (*Dynamic string*).
-- *Show the table only when there are results:* On Row Count Changed (int) → a Synced Selector with **Networked
-  off** → `Select` (option 0 = "no results" panel, option 1 = the table) — or simply set No Rows Text.
-- *Leaderboard of everyone's best:* Rows Best Per Person, Sort Highest Value First, Sort Key `total`, Completed Only,
-  Max Rows 5, Show My Row When Cut, Mine Row Prefix `> `, columns Place, Person, Value `total`.
-- *This round only:* Rounds Current, Sort Newest First, columns Attempt, Value `total`, No Rows Text `No results yet`.
-- *History with the round:* a Round column (Header `Round`) next to Attempt and Duration.
 
 <a id="record-table-pitfalls"></a>**Pitfalls**
 - It shows **finished** attempts. The running attempt's time: a Synced Timer with a [Timer Display](#timer-display).
@@ -3622,14 +2830,6 @@ personal data ([R11](#rules)).
 **Saving:** — motion paths are never saved: they stay in memory on the recording device and are gone after leaving or
 reloading the session. The Record Store's records are saved as set on the Record Store.
 
-<a id="motion-recorder-use-cases"></a>**Use cases**
-- *Training run with paths:* Record Store on the station, a Motion Recorder next to it, a Motion Path Display
-  (Show: Last); a lamp on On Recording Started / Stopped. The trainee sees their path right after Complete.
-- *Compare attempts:* a button → Motion Path Display `ShowAll()` (older paths fainter), or Previous / Next buttons →
-  `ShowPrevious()` / `ShowNext()` to look at one attempt at a time.
-- *Free recording without a timed attempt:* a Record Store with Save With Session off and a high Max Records (e.g.
-  10), a Start button → `Begin()`, a Stop button → `Complete()`, a Clear button → `ClearAll()`. Note: one recording
-  at a time per store, and everyone sees the records (names, times) — only the paths stay private.
 
 <a id="motion-recorder-pitfalls"></a>**Pitfalls**
 - No own Start/Stop: recording follows the Record Store. When the store is full (Max Records), Begin is refused and
@@ -3687,15 +2887,6 @@ displays may show one recorder (life size and a miniature).
 
 **Saving:** — nothing: motion paths are never saved, and every session starts with the *Show* setting.
 
-<a id="motion-path-display-use-cases"></a>**Use cases**
-- *Life size and miniature:* one display at the station (Show: Last), a second one with an Anchor on a 1:10 model of
-  the station on the results table, Line Width 0.03.
-- *Hint for everyone else:* On Shown Count Changed (int) → Animator Set Int `paths` on a sign whose Animator shows
-  "Paths are shown only to the person who did the attempt" while `paths` is 0 (helper components run on each device
-  alone, so every person sees their own count).
-- *Which attempt is shown:* On Shown Record Changed (int) → a Synced Selector with **Networked off** → `Select`
-  (*Dynamic int*) of a panel with one option per attempt. Each device reports its own display (the others report -1),
-  so a networked selector would be cleared by everyone else.
 
 <a id="motion-path-display-pitfalls"></a>**Pitfalls**
 - Only the recorded person sees anything ([R11](#rules)) — plan the station so the trainee looks at their own paths.
@@ -3821,14 +3012,6 @@ then count once.
 **Saving:** — nothing of its own. A reset changes the state of the session; the saved workspace follows with the
 next save.
 
-<a id="reset-area-use-cases"></a>**Use cases**
-- *Training station:* Reset Area on the station's root, *Ordered Reset* on; the RESET button → On Clicked:
-  `ResetAll()`. No Unsnap, ResetPosition or ResetGate calls next to it.
-- *Repeated runs with results:* *Keep Record Stores* and *Keep Player Badges* on; the station resets after every run, the
-  Record Table keeps filling and the operator stays.
-- *Station with a language choice:* the language Synced Selector below a Keep On Reset — the reset puts the station
-  back, the language stays.
-- *Showroom:* a hidden admin button resets doors, variants and samples before a customer visit.
 
 <a id="reset-area-pitfalls"></a>**Pitfalls**
 - It resets the state of the session, not the saved workspace (that is replaced by the next save anyway).
@@ -3974,27 +3157,10 @@ counts as arrived); a looping clip keeps playing; a Once ride in progress counts
 session starts from the editor values (Start Stop, Play On Start).
 
 <a id="ride-area-known-limits"></a>**Known limits.** A Ride Area is not a condition of an Interaction Scope: block or show things by the shuttle's position
-with a Synced Selector set from On Stop Reached ([7.31](#recipe-shuttle-levers)). On an app older than API level 6
+with a Synced Selector set from On Stop Reached. On an app older than API level 6
 ([app version](#app-version)) it is not an Event Gate or Value Formula source either, and no event marks the start of the
 motion after *Departure Delay*: On Started and a stop's On Leaving fire at the request.
 
-<a id="ride-area-use-cases"></a>**Use cases**
-- *Lift with doors:* Stops `Floor 0/1/2` (markers straight above each other), Wrap Around off. Per floor a call
-  button (Button mode) → `GoToStop(n)`; in the cabin Up → `Next()`, Down → `Previous()`. Each floor's doors as
-  Interactive Hinge (Operated By Button): that stop's *On Arrived* → `Open()`, *On Leaving* → `Close()`. The cabin
-  door the same on the global *On Arrived* / *On Started*.
-- *Floor display:* *On Stop Reached* → Synced Selector `Select` (dynamic int), one option per floor showing its number.
-- *Sounds:* *On Started* → motor sound `Play()`, *On Ride Finished* → chime (not repeated for late joiners). A
-  departure chime that should sound when it really sets off, not while the doors still close: *On Departed*.
-- *Doors only while it stands, a lamp while it travels:* an Event Gate with a Ride Area source *Stands at stop 1* →
-  On Satisfied / On Unsatisfied; a second input *Moving* for the "in motion" lamp.
-- *Shuttle A ↔ B:* Stops `A`, `B` with the **same marker rotation** (a stop that also turns would turn the riders
-  slowly the whole way — add a turn-only stop at the end instead); a button on board → `Next()`.
-- *Shuttle that runs by itself:* motion Clip, Ping Pong, Play On Start — an animation from A to B and back; key a pause at
-  both ends of the clip for the time to get on and off (Ping Pong itself does not wait).
-- *Circling flight:* motion Clip, Loop, Play On Start — a platform circling over the exhibition.
-- *Ride on demand:* motion Clip, Once, **Play On Start off**; a start button → `PlayClip()`, a return button →
-  `PlayClipBackward()`; *On Arrived* → open the exit.
 
 <a id="ride-area-pitfalls"></a>**Pitfalls**
 - Stop markers below the Ride Area move along — keep them outside (siblings). So in a Spawnable Object the Ride Area
@@ -4117,24 +3283,6 @@ case instead, picked with `GoTo(i)`). Autoplay *Presence Zone* starts it for the
 `PlayText(0)` from the zone's On Local Entered greets each one. Bot Conversation is not in this release ([4.34](#bot-conversation),
 [SDK-170](#what-the-sdk-does-not-do)).
 
-<a id="bot-use-cases"></a>**Use cases**
-- *Info point:* Presence Zone at the exhibit; Bot with Autoplay Presence Zone and Play Order Sequence; Interactive
-  Buttons in Button mode, On Clicked: one Play/Pause button → `TogglePause()` (starts, pauses, continues), Next →
-  `Next()` and then `Play()` (Next alone only speaks when the Bot is already speaking), optionally Replay →
-  `Replay()`. Alternative with two buttons: Play → `Play()` (also continues after a pause), Pause → `Pause()`.
-  On Paused Changed (bool) can switch a "paused" sign on and off. Networked buttons are fine: a networked press
-  counts once.
-- *Guided tour:* Play Order Single; one button per exhibit (Button mode), On Clicked → `GoTo(n)` and `Play()`; or
-  `PlayText(n)` alone, which also restarts a text that is already playing.
-- *Greeter:* Autoplay None; a Presence Zone's On Local Entered → `PlayText(0)`. With *Networked* on everyone hears the
-  greeting again for each person who walks in; with it off only the entrant hears it on their own Bot.
-- *Show what it talks about:* On Text Started (int) → Synced Selector `Select` (*Dynamic int*), one option per
-  text with Active When Selected. Events like this fire on every device that hears the text, so make set calls
-  (Select, Set Bool), not step calls (Next, Add). On Cue (string) is for the same kind of effect.
-- *Own subtitles:* Show Captions off, On Caption Changed (string) → a TextMeshPro text on a wall; On Full Text Changed
-  for a full-text panel.
-- *Multilingual workspace:* texts written in German, Translate = Workspace Language — each workspace hears the Bot
-  in its own language.
 
 <a id="bot-pitfalls"></a>**Pitfalls**
 - Wire the Bot from **On Clicked** (Button mode, networked or not): the Bot shares its playback by itself. Avoid a
@@ -4207,37 +3355,12 @@ each viewer on their own device.
 
 **Saving:** — nothing of its own; it shows what its Bot does.
 
-<a id="bot-body-use-cases"></a>**Use cases**
-- *Your own mascot:* Bot Body Custom, an Animator with `Idle` and `Talking` states, seven blendshapes mapped to the
-  mouth shapes.
-- *A robot without a mouth:* only the Animator and a Mouth Material Property that lights a speaker grille while it
-  talks.
 
 <a id="bot-body-pitfalls"></a>**Pitfalls**
 - Never put it on the Bot's own object or one of its parents: Disappear would switch off the Bot too.
 - Without a `Disappear` state the body vanishes at once; add one for a fade or a shrink.
 
-#### Your own brand bot — step by step
-
-For a character with a face (a mascot, a host in your brand's look) that works with a Bot ([§4.32](#bot)) and a
-Bot Conversation ([§4.34](#bot-conversation)).
-
-1. **Model.** Import your character (FBX or GLB) with face blendshapes. Put it as a child of your station — **not**
-   on the Bot's own object and not on a parent of it. Keep scale 1 on all parents.
-2. **Animator.** Put an Animator on the model root. Name the states of layer 0 exactly `Appear`, `Idle`, `Thinking`,
-   `Talking`, `Disappear` (all optional; spelling and case must match). `Thinking` plays while the voice is prepared
-   (the first play of a text) and, for a Bot Conversation, while it works on an answer. Without `Disappear` the model
-   is switched off; with it the state plays and the model stays on, so end that clip hidden or scaled to zero.
-3. **Bot Body.** Add Bot Body on the model root. Set *Animator* and *Mouth Renderer* (the Skinned Mesh Renderer with the
-   face), then press **Auto-map mouth shapes from blendshape names** — it recognises expression (FACS-style), Meta
-   viseme and ARKit names and fills the 22 mouth shapes; adjust single rows in the list below it if needed. Set *Mouth
-   Strength* (start with 0.7 for expression faces) and keep *Mouth Blend Seconds* at 0.07. Optional: *Mouth Material
-   Property*, *Look At Bone*.
-4. **Connect it.** On the Bot or Bot Conversation set *Body* = *Custom* and *Custom Body* = your Bot Body. A custom
-   body has no caption card: wire *On Caption Changed* to a TextMeshPro text near the model.
-5. **Check and test.** Run RAUM → Building Blocks, tab Check. It warns about misspelled Animator states, blendshape indices
-   that do not exist, an empty mouth table, only one or two mapped shapes, and a Bot Conversation without *Default
-   Persona Id*. Then test in the RAUM app (the Bot does not speak in Play mode).
+#### Mouth shape mapping (Auto-map)
 
 **Mapping for models with expression (FACS-style) blendshapes.** This table was tested with `jawDrop`, `lipFunneler`,
 `lipPucker`, `lipStretcher`, `lipPressor`, `lipSuck` and `upperLipRaiser`. Seven blendshapes cover all 22 shapes.
@@ -4262,38 +3385,6 @@ Bot Conversation ([§4.34](#bot-conversation)).
   `mouthStretch_L` or `_R` (pick one side, or use a combined shape if your model has one); closed → `mouthClose` or
   `mouthPressLeft`; f, v → `mouthRollLower`.
 
-#### Best practices and pitfalls
-
-- **Exact state names.** A state called `talking` or `Talking ` (trailing space) is silently not used. The Check
-  warns.
-- **Tune strength and blending.** The spoken shape goes to *Mouth Strength* × 100 and the others back to 0, blended
-  over *Mouth Blend Seconds*. Expression blendshapes are usually authored for full emotions: if the jaw opens too
-  wide, lower *Mouth Strength* (0.6–0.8 is typical for FACS-style faces); a mouth that snaps looks robotic, one that
-  blends for longer than 0.1 s looks mumbled. Only if a single shape still looks wrong at any strength, author a
-  dedicated "speech" blendshape for it.
-- **Use 5–8 distinct shapes.** One or two shapes look like a puppet opening and closing.
-- **Look At Bone faces +Z to the viewer** (up to 120° per second, on each device towards that person). The face must
-  look along that bone's +Z. If your model faces another axis, it shows the back of its head (seen in a test: a model
-  turned about 155°). Fix: add an empty "LookAt" object whose +Z points out of the face, put the head under it and set
-  it as *Look At Bone*.
-- **Animated heads are fine.** The look-at is applied after the Animator, so it works on top of animations. Do not
-  animate the Look At Bone's rotation in the `Talking` or `Idle` clips.
-- **Characters without face blendshapes** (stylised, a robot): use *Mouth Material Property* (1 while a sound is
-  spoken, 0 at silence). It can be combined with blendshapes.
-- **Answers without mouth data.** Some voices of a Bot Conversation send no mouth shapes. The mouth then follows the
-  loudness of the voice: closed (shape 0), then increasingly open shapes 6, 3, 4 and 2. Map shapes 2, 3, 4 and 6 too.
-- **One Skinned Mesh Renderer for the face,** and keep the face mesh within the usual budget for characters on a
-  Quest.
-- **Captions are yours.** A custom body has no caption card: wire *On Caption Changed* or the Bot's *On Full Text
-  Changed* to a text.
-
-**Test checklist (in the RAUM app):**
-- The mouth moves with the words.
-- `Thinking` shows before the first text (and while a Bot Conversation works on an answer).
-- The head turns to face you, not away.
-- `Disappear` and `Appear` look right.
-- Captions show on your text field.
-
 <a id="bot-conversation"></a>
 
 ### 4.34 Bot Conversation (not in this SDK release)
@@ -4302,9 +3393,9 @@ A character people talk with by voice or prepared questions, answered by a perso
 RAUM speech relay service and a microphone path on every device, neither of which is released yet, so the component is
 not part of this SDK: it is not in the Building Blocks window and not in the shipped scripts. For a character with fixed
 texts in a fixed order use the Bot ([§4.32](#bot)); a Bot Body ([§4.33](#bot-body)) built for it will serve the Bot
-Conversation too when it ships. Ask your RAUM contact for the date.
+Conversation too when it ships. See the [RAUM Help Center](https://beta.raum.app/academy/help) for the date.
 
-<a id="bot-conversation-use-cases"></a><a id="bot-conversation-pitfalls"></a><a id="ref-bot-conversation"></a>
+<a id="bot-conversation-pitfalls"></a><a id="ref-bot-conversation"></a>
 
 <a id="music-speaker-group"></a>
 
@@ -4347,19 +3438,12 @@ Gate's On Satisfied / On Unsatisfied, a Synced Value's On Normalized Changed.
 <a id="music-speaker-group-known-limits"></a>**Known limits.** A speaker's *Station* link works offline only; in a session every speaker plays the first
 station, so plan one music station per location ([SDK-144](#what-the-sdk-does-not-do)).
 
-<a id="music-speaker-group-use-cases"></a>**Use cases (the cinema)**
-- *Two rooms, two musics:* a Spawner_MusicStation per room; the hall's speakers get *Station* = the hall's station,
-  the lobby's speakers the lobby's (offline today; in a session not before SDK-144, see Pitfalls).
-- *Hall music fades with the mood:* Synced Selector "mood" option "Movie" → hall group `FadeOut()`, option
-  "Admission" → `FadeIn()`.
-- *Open door lets the music through:* speakers in each doorway playing the OTHER room's station, Start Level 0;
-  both doors' Interactive Hinges → an Event Gate (Any Of) → doorway groups `FadeIn()` / `FadeOut()`.
 
 <a id="music-speaker-group-pitfalls"></a>**Pitfalls**
 - A speaker never gets louder than the music station plays; Level 1 is the station's volume.
 - *Station* must point at a Spawner_MusicStation or MusicStationDouble; whether a location may hold two stations
-  depends on the workspace configuration in RAUM — check with your RAUM contact before building on it.
-- *Station* takes effect offline (Showroom, demo runs). In a session the link from a speaker to its station is not
+  depends on the workspace configuration in RAUM — see the [RAUM Help Center](https://beta.raum.app/academy/help) before building on it.
+- *Station* takes effect offline (demo runs). In a session the link from a speaker to its station is not
   applied yet (SDK-144): after a short wait such a speaker plays the first station, as if *Station* were empty, and says
   so once in the log. Different music per room in a session comes with that item; until then plan one station per
   location.
@@ -4397,7 +3481,7 @@ someone else still reach everyone.
 <a id="debug-visibility-setting"></a>**Switching the debug setting.** In the RAUM web backend open the workspace's
 configuration; under **Developer Mode → Debug** tick **Debug** and save (the neighbouring *Debug audio* and *Debug UI*
 are separate settings and do not affect this component). Whether you see the *Developer Mode* section depends on your
-account's rights — UNVERIFIED which roles see it; ask your RAUM contact if it is missing. Untick it before the
+account's rights — UNVERIFIED which roles see it; see the [RAUM Help Center](https://beta.raum.app/academy/help) if it is missing. Untick it before the
 workspace is used by visitors.
 
 <a id="debug-or-role"></a>**Debug Visibility or Role Visibility?** A role says *who* sees something, the debug setting
@@ -4408,10 +3492,6 @@ allow it.
 
 **Saving:** —
 
-<a id="debug-visibility-use-cases"></a>**Use cases**
-- *Diagnosis bar:* lamps and test buttons above a station under one object with Debug Visibility — the team switches
-  the workspace's debug setting on to test, visitors never see them.
-- *Only for the team and only some roles:* nest it with a Role Visibility (both must allow).
 
 <a id="debug-visibility-pitfalls"></a>**Pitfalls**
 - Outside a session (editor test) the content is shown.
@@ -4506,17 +3586,6 @@ counts one wrong step, not one per device. A keypad press in the second the deci
 **Saving:** with *Networked* and *Save With Session* on: the current step, the error count and Fire Once's "completed".
 The steps done by sources come back from their sources; call-driven steps keep their done flags.
 
-<a id="step-sequence-use-cases"></a>**Use cases**
-- *Assembly in order:* a Snap Drop Zone per part as the source of each step, *Count Only*. A part placed too early
-  is counted: On Wrong Step → a Synced Value `Increment()` with a Value Display shows the errors.
-- *Code lock:* a keypad of Interactive Buttons; step ids 1-9-1-9 (no source); each key's On Clicked → `Step(id)` with
-  its digit. *On Wrong Step* Reset All, *Fire Once*; On Completed opens the door. To lock the keys after the right
-  code, put them below an [Interaction Scope](#interaction-scope) with condition *Sequence Completed* and Invert.
-- *Riddles in a row:* each riddle's result as a step source (hinge *Open*, selector option, snap zone) with an error
-  count and a time — [7.13](#recipe-escape-room).
-- *A checklist in order:* a step per item without a source; each item's toggle button On Toggle On →
-  `SetStepDone(i)`, On Toggle Off → `SetStepUndone(i)`.
-- *A hint per step:* On Step Reached (n) → a Synced Selector `Select(n)`, each option shows the hint of that step.
 
 <a id="step-sequence-pitfalls"></a>**Pitfalls**
 - *Back One Step* and *Reset All* do not move parts: a step whose part is still in place counts as done again at
@@ -4530,7 +3599,7 @@ The steps done by sources come back from their sources; call-driven steps keep t
 - A *this device only* source (a button with Networked off, "this person holds it") makes one person's view decide for
   everyone, or the sequence differ between people; the Inspector and the Check tab note it.
 - The moments fire on every device; synced calls from them run once. A Record Store `Complete()` from On Completed
-  needs an attempt opened before (`Begin()` from a click, see [7.13](#recipe-escape-room)).
+  needs an attempt opened before (`Begin()` from a click).
 - An older RAUM app without this component does nothing here ([which app version](#app-version)).
 
 <a id="group-value"></a>
@@ -4631,26 +3700,6 @@ running on the host when the workspace is saved is saved anyway, even with *Save
 <a id="group-value-known-limits"></a>**Known limits.** *Keep When Left* keeps a leaver's value only while no *Badge* is set, and it takes room space
 (Check `group-keep-budget`). The results show no names.
 
-<a id="group-value-use-cases"></a>**Use cases**
-- *A vote:* *Who Set A Value*, Min 1, Max 5, Integer; five buttons → `SetMine(1)` … `SetMine(5)`; the average and the
-  turnout on the wall — [7.14](#recipe-poll).
-- *Hit points per player, team total:* a Group Value `HP` with Start Value 100, Min 0, Max 100, Integer, *Everyone
-  Present*, Badge = the team, *Keep When Left* off. A button "I was hit" (Networked on) below an
-  [Interaction Scope](#interaction-scope) with *Badges* = the team and *Usable For* Holders → On Clicked →
-  `AddMine(-25)`. The team total: On Sum Changed → a [Value Display](#value-display) `SetNumber`. "Team down" = an
-  [Event Gate](#event-gate) with the input *Sum at least* 1 + Invert **and** an input Player Badge *Anyone holds it*
-  (an empty team is not "down"). A shot that hits a player is detected by a People [Hit Target](#hit-target) — its On Local Hit calls `AddMine(-25)`
-  on the victim's device instead of the button ([4.40](#hit-target), [7.15](#recipe-laser-tag)).
-  Two teams = two Group Values; the hit button calls `AddMine` on both (each counts only its holders).
-- *Progress per person, "3 of 7 done":* *Everyone Present*, Max 100, Count Threshold 100; each person's progress →
-  `SetMine(n)` or `AddMine(n)` from their own On Clicked; On Count At Threshold Changed → a Value Display "3 of 7";
-  an Event Gate *At least N people at the threshold* opens the door.
-- *A live high score:* each player's score → `AddMine(1)` on a hit; On Max Changed → a Value Display.
-- *Lock the vote buttons after voting:* an Event Gate with the input *This person's value is counted* + an Interaction
-  Scope condition *Event Gate Satisfied* + Invert below the vote buttons.
-- *Compare teams, see who leads, a top 5:* a [Group Ranking](#group-ranking) next to the Group Value ([4.43](#group-ranking), [7.20](#recipe-team-race)).
-- *Calculate with it:* a [Value Formula](#value-formula) reads *This person's value*, *Sum*, *Average* … — e.g. damage
-  per body part written back with `SetMine` ([7.17](#recipe-damage-per-person)).
 
 <a id="group-value-pitfalls"></a>**Pitfalls**
 - `AddMine` / `IncrementMine` / `DecrementMine` only from On Clicked or an "On Local …" event: from a shared state
@@ -4724,16 +3773,6 @@ switched off, so nothing on a person can be pressed, grabbed or blocked. Each co
 
 **Saving:** — nothing. It follows the people present and their badges, and Player Badges are never saved.
 
-<a id="attach-to-player-use-cases"></a>**Use cases**
-- *A hat for a team:* Anchor Head, *Badge* = the team badge. The hat appears on everyone who takes the badge, on every
-  device.
-- *A name sign only others see:* Anchor Head, Offset Position y 0.35, *Apply To* Others Only.
-- *A torch:* Hand Right, a small model with Offset Position z 0.05. For the left hand add a second one on Hand Left —
-  *Mirror For Left Hand* turns the same offset around.
-- *A laser pointer:* Anchor Gaze, *Apply To* Only Me, a thin model along +Z.
-- *A team ring:* Anchor Root with a flat ring, *Badge* = the team badge.
-- *A spotlight that follows a person:* a Spot Light on Root, Offset Position y 3, Offset Rotation x 90, *Badge* = who
-  gets lit.
 
 <a id="attach-to-player-pitfalls"></a>**Pitfalls**
 - No interaction: the colliders of a copy are off, and buttons, hinges, slides, grabbable spawners, Grab Events, Hold
@@ -4866,25 +3905,6 @@ with prizes. A thrown ball is a Grabbable Spawner with *Physics* (a Hit Source C
 thrower) or a placed `_PHYS` model ([Grabbable Spawner](#grabbable-spawner-known-limits)). With
 more than 32 different shooters on one target and no reset, the earliest departed shooters' hits drop out of the count.
 
-<a id="hit-target-use-cases"></a>**Use cases**
-- *Shooting gallery:* plates with a Hit Target (*This Object*), a Hit Source (Ray) on the blaster; each plate's On Hit
-  Count Changed → a [Value Display](#value-display); an [Event Gate](#event-gate) with the source *Hit at least N times*
-  (N = 3) knocks the plate down; a [Reset Area](#reset-area) puts all plates back.
-- *Headshot bonus:* two People Hit Targets: one with *Body Parts* Head (On Hit → `IncrementMine()` twice or `AddMine(2)`
-  on the score), one with Torso and Hands.
-- *Ball through the hoop, only from above:* Hit Source (Contact) on the ball, Hit Target on the hoop with *Direction
-  Check* From Above. *Carry* it through = a Grabbable Spawner item; *throw* it = the same spawner with *Physics*
-  After First Grab (the ball comes back with a Reset or *Max Fall Distance*), or a Model Book `_PHYS` model.
-- *Melee hit:* Hit Source (Contact, *Min Speed* 1) on the sword, Hit Target on the dummy.
-- *Water or dart gun:* Hit Source (Particles) on the tool's particle system; the customer's emit is the shot.
-- *Laser tag:* People Hit Targets per team, hit points and scores as Group Values — [7.15](#recipe-laser-tag).
-- *Team targets:* *Badge* on the target and *Ignore Shooter Badges* on the team that must not hit it.
-- *A magazine:* a Synced Value `Ammo` (Integer, Min 0, Max 12, Start Value 12) next to the blaster, dragged into the Hit
-  Source's *Ammo*; *Burst* 3 for a three-round burst; On Empty → the click sound; a reload button's On Clicked (or the
-  blaster's Grab Events On Released) → `Reload()`, *Reload Seconds* 1.5; On Reload Started → the animation; a
-  [Value Display](#value-display) on `Ammo` shows the shots left to everyone. One blaster per person = one Synced Value
-  each (a Grabbable Spawner per blaster holds its own Synced Value); one shared blaster = one magazine for all. Replaces
-  the charges recipe ([7.10](#recipe-trigger-tool)) for guns.
 
 <a id="hit-target-pitfalls"></a>**Pitfalls**
 - The magazine is the Synced Value: *Integer* on, *Min* 0 and *Smooth Seconds* 0, or the count never reaches empty or
@@ -5136,38 +4156,6 @@ Group Value) keeps what it was given by its own saving rules.
 <a id="value-formula-known-limits"></a>**Known limits.** A formula calculates one number: no `random()`, no time of day, no text. For chance use a
 Synced Selector `SelectRandom()` ([4.10](#synced-selector)).
 
-<a id="value-formula-use-cases"></a>**Use cases**
-- *A price from options (configurator):* a Synced Selector `Motor`, a slide `Length`, a Synced Value `Pieces`; a formula
-  `9900 + pick(motor, 0, 1500, 3200) + round(length * 10) * 120 + if(pieces >= 10, -500, 0)`, Round Digits 0, Format
-  `#,##0`, Suffix ` €`; On Text Changed → the price sign; an Event Gate *Formula value is at most* 13 500 → a lamp
-  "in budget" — [7.16](#recipe-configurator-price).
-- *Every person on their own (a score sheet):* sixteen inputs — Synced Values with *Networked* off, 0–4, `+` / `-`
-  buttons — and chained formulas on the station root: `F_Head = (K_E + K_I + K_S) * K_A * 0.1`, `F_Total = F_Head + F_Body`,
-  `F_Target = pick(Case, 12.4, 31.2, 8.6)`, `F_Pct = clamp(100 - abs(F_Total - F_Target) / F_Target * 100, 0, 100)`. A
-  lamp: an Event Gate *Formula value is at most* 0.5 on `abs(F_Head - pick(Case, 2.7, 4.5, 1.2))`; "passed": an Event
-  Gate *Formula value is at least* 80 on `F_Pct`. Each person sees their own result (the Check tab notes it; leave it).
-- *A code lock:* four Synced Selectors or Synced Values `a` … `d` (0–9); a formula `(a * 1000 + b * 100 + c * 10 + d) = 4711`
-  (the answer is 1 or 0), Round Digits 0; an Event Gate *Formula value is at least* 1 with *Fire Once* → a door
-  (`Open()`). Another formula without the `= 4711` shows the entered number on a sign. For digits that must be entered
-  in a set order use a [Step Sequence](#step-sequence).
-- *Damage per person:* a Hit Target *On Local Hit* → an On Call formula `clamp(HP - 10 * pick(part, 0, 2, 1, 0, 0.5), 0, 100)`
-  whose Target is the person's own Group Value — [7.17](#recipe-damage-per-person).
-- *Progress in percent:* `(s1 + s2 + s3 + s4) / 4 * 100` with four toggle buttons (*On*, 0/1), Format `0`, Suffix ` %`; or
-  `step / 5 * 100` from a Step Sequence's *Current step*; On Value Changed → an Animator Set Float; an Event Gate
-  *Formula value is at least* 100 → "done".
-- *A tolerance lamp:* `abs(measured - target)` from a slide or hinge, an Event Gate *Formula value is at most* the
-  tolerance → a green lamp.
-- *The end score of a team game:* `points * 10 - errors * 3 + max(0, 300 - seconds)` from two [Group Values](#group-value)
-  (*Sum* per team) and a timer; the winner `if(red > blue, 1, if(blue > red, 2, 0))` → On Integer Changed → a Synced Selector
-  `Select` ("red wins" / "blue wins" / "draw" panel). With a [Group Ranking](#group-ranking): `team1 - team2` is
-  "Red leads by …".
-- *The last or best result of a person, gated at a threshold:* a Record Store *Query* and an
-  Event Gate *Formula value is at least* 80 (Pick *My last completed (time)*, then Field = Value and the Key) —
-  [7.18](#recipe-record-score).
-- *A crane (technical training):* `load * length * cos(angle)` from a Synced Value, a slide and a hinge; an Event Gate
-  *Formula value is at least* the permitted value → an alarm light.
-- *Energy or fitness panel:* the coverage `(wind + solar) / demand * 100` from two Snap Zone Groups' *Occupied zones* and a
-  Synced Value; or `reps / minutes` from a Group Value *Sum* and a timer's *Elapsed*.
 
 <a id="value-formula-pitfalls"></a>**Pitfalls**
 - **A decimal comma:** `1,5` is not 1.5 — the comma separates arguments. `max(1,5)` is a valid call with two
@@ -5277,30 +4265,11 @@ flash. One device starts at most four Feedback sounds per quarter second; furthe
 
 **Saving:** nothing — a feedback is never replayed.
 
-<a id="feedback-use-cases"></a>**Use cases**
-- *Right / wrong place:* a Snap Drop Zone with *Accept Wrong Parts*; On Snapped → `PlaySuccess()`, On Snapped Wrong →
-  `PlayFail()` ([7.19](#recipe-sorting)).
-- *Quiz answer:* each answer button's On Clicked → `PlaySuccess()` or `PlayFail()` on a Feedback at the board.
-- *A goal reached:* an Event Gate's On Satisfied → `PlaySuccess()` (a value over a limit, all parts placed). The gate
-  decides once, so the Feedback does not chime on every value change.
-- *Only the holder hears it:* On Wrong Object Entered → `PlayFail()`. It runs on the holder's device only ("refuse"
-  zones without *Accept Wrong Parts*).
-- *A hit:* Hit Target On Hit Effect → `PlaySuccess()` on a Feedback on the target (every device, at the target).
-- *A step out of order:* a [Step Sequence](#step-sequence)'s On Wrong Step → `PlayFail()`, On Regressed (a done step
-  undone) → `PlayFail()`; On Completed (with *Fire Once*: only at the moment of completing) → `PlaySuccess()`. These
-  run on every device: everyone at the station hears it.
-- *Held long enough:* a [Hold Action](#hold-action)'s On Completed → `PlaySuccess()`. It runs on the device of the
-  person who held it to the end — only they hear it.
-- *Refused:* a Record Store's On Change Denied or On Begin Denied → `PlayFail()` next to a hint (this device only).
-  Not with a timer's On Completed → `RecordValue` / `Complete()` in One Per Person: there every device without an attempt is denied.
-- *My limit reached:* a [Group Value](#group-value)'s On Mine Reached Max → `PlaySuccess()` (full points), On Mine
-  Reached Min → `PlayFail()` (out of hit points) — this person only. They also fire once at start; the quiet time
-  swallows that.
 
 <a id="feedback-pitfalls"></a>**Pitfalls**
 - **State events are safe here.** Wired to a state event (On Selection Changed, On Toggle On, On Count Reached), a
   Feedback plays only for real changes: *Quiet Seconds* swallows the burst at start and join ([quiet after start,
-  join and reset](#feedback); [3.8](#use-case-combos)).
+  join and reset](#feedback)).
 - **On a place the outline is hidden while a part is in:** the only thing a Snap Drop Zone shows is its outline, and
   the snapped part is not below the zone. A Feedback on the zone object therefore flashes nothing on success. Put the
   Feedback on the place's visible geometry (the tray, the socket), or set *Flash Renderers* to it. The Check tab
@@ -5429,34 +4398,14 @@ badges people hold.
 
 <a id="group-ranking-known-limits"></a>**Known limits.** Teams are the badges people hold now: a leaver's points leave the team's number, unless *Keep When
 Left* is on at the ranking and at its Group Value (then the team they held last). Points that stay with the team
-without that: one Group Value per team ([7.32](#recipe-team-points-stay)). At most 8 teams are read.
+without that: one Group Value per team. At most 8 teams are read.
 
-<a id="group-ranking-use-cases"></a>**Use cases**
-- *Team scoreboard:* a Group Value `Points` (Integer, Min 0) with a button per person → `AddMine(1)`; a Group Ranking
-  (*Teams*, red and blue, Sum, Best First) → On Text Changed → a TextMeshPro. Switching teams carries the points —
-  [7.20](#recipe-team-race).
-- *Red : Blue side by side:* *Order* = Team Order, *Row Format* `{name} {value}`, one TextMeshPro per team through
-  *On Row Text Changed* (element 0 = red, element 1 = blue).
-- *A light for the leader:* per team On Leading → `SetActive(true)` of its light, On Not Leading → `SetActive(false)`; a
-  tie light on On Tie / On No Tie.
-- *First team to N wins:* per team an [Event Gate](#event-gate) (*All Of*, *Fire Once*) with the sources *Leader is
-  team N* and *Top value at least* N → a Synced Selector `Winner.Select(n)` — [7.20](#recipe-team-race).
-- *A panel for "who leads":* On Leader Changed (int) → a Synced Selector `Select` (option 0 "Nobody yet",
-  option 1 "Red leads" …). The number is the option.
-- *Top 5 of the people:* *Rows* = Persons, *You Only*, *Hide Zero*, *Max Rows* 5 → one TextMeshPro; your own row says
-  "You".
-- *Fewest errors wins:* a Group Value `Errors` (Integer), Group Ranking with *Lowest First*; *Hide Zero* off, so a team
-  without errors can lead (*Hide Empty* keeps teams nobody belongs to out).
-- *Average per person:* *Team Value* = Average, so a larger team does not win by size.
-- *Show the numbers elsewhere:* per team On Value Changed → a [Value Display](#value-display) `SetNumber`.
-- *"Red leads by 3":* a [Value Formula](#value-formula) `team1 - team2` with the *Team value* of team 1 and team 2
-  ([the sources](#value-formula-sources)); a Value Display shows it.
 
 <a id="group-ranking-pitfalls"></a>**Pitfalls**
 - A person who **leaves takes their points out of the team**: the team's number drops, and may then be overtaken. Turn
   *Keep When Left* on at the ranking and at its Group Value (no *Badge* there) and a leaver stays in the team they last
   held; the Check tab warns (`group-ranking-keep-without-value-keep`) when only one of the two is on. Or count the
-  points in a [Synced Value](#synced-value) per team instead ([7.9](#recipe-team-game)).
+  points in a [Synced Value](#synced-value) per team instead.
 - A **tie at the goal means no winner**: with *Leader is team N* the gate waits for the next point. Two teams reaching
   N in the same moment share place 1.
 - **"First team to N" needs a Reset Area with *Ordered Reset* on.** Without it a device (also the one that pressed
@@ -5578,14 +4527,6 @@ fifth of a second. A person joining later starts at *Rest Value* and sees the re
 
 **Saving:** — nothing. It is derived from where people and objects are now.
 
-<a id="position-value-use-cases"></a>**Use cases**
-- *A theremin:* a Distance on a rod (Hand Right) → AudioSource `pitch`, a Box over a ring (Hand Left, Y) → `volume`;
-  see [7.27](#recipe-theremin).
-- *A conductor:* Box over the conductor's stand, Hand Right, Y 0 → 1, *Go To Rest* → Music Speaker Group `SetLevel`.
-- *An air dial:* Distance (Point) around a lamp, Hand Right → Animator Set Float for its brightness.
-- *Raise your hand:* Box with *Only Me*, Hand Right, Y → Value Formula `hand > 0.7` → Event Gate → a light. A second
-  one on Head with `head < 0.3` finds people who duck.
-- *A pendulum or a ball over a pad:* Source Object = the moving model, X and Z → two bars.
 
 <a id="position-value-pitfalls"></a>**Pitfalls**
 - **Whoever Is Inside picks one person** — the one who joined the session earliest (someone who leaves and comes back keeps their place in that order), the same on every device. The
@@ -5711,15 +4652,6 @@ setting means the same in every location.
 read each group's level there and the zone that sets it. *Zones: All on* also counts zones switched off at the start;
 the workspace sliders preview the factor. Fades and levels set by events are not part of it: test those in RAUM.
 
-<a id="sound-zones-use-cases"></a>**Use cases**
-- *Outside and inside:* group "Outside" (birds, wind; Ambience) — for a bed over the whole location a 2D source
-  (*Spatial Blend* 0, on purpose: `audio-heard-everywhere`); Sound Zone over the building, Outside 0.2. Walking in, the
-  birds fade to a fifth; walking out, they come back.
-- *Hall music faint outside:* group "Hall music" (Music); a zone over the yard with Hall music 0.2 (Priority 0), a
-  zone over the hall with Hall music 1 (Priority 1).
-- *A quiet booth:* a zone over the booth with Priority above the room's, every group at 0 or low.
-- *A building from several parts:* one Sound Zone, a trigger box per wing below it — or the wings' existing trigger
-  boxes with a Tag Component and the zone's *Shape Tag*.
 
 <a id="sound-zones-pitfalls"></a>**Pitfalls**
 - The group owns the volume of its sources: a volume set by an event or a script counts as the source's new full
@@ -5801,16 +4733,6 @@ passes while it is hidden fires On Elapsed when it is shown again.
 
 **Saving:** — (never saved; the next session starts idle, or with a new wait if *Auto Start* is on).
 
-<a id="synced-delay-use-cases"></a>**Use cases**
-- *Doors that close by themselves:* a button (*Networked* on) On Clicked → the hinge `Open()` and the delay's
-  `RestartDelay()`; On Elapsed → the hinge `Close()`. On Waiting Changed (bool) → a "doors closing" lamp.
-- *A hint after a reset:* *Auto Start* on, the delay inside a Reset Area; On Elapsed → the hint panel `SetActive(true)`.
-  Every reset starts the wait again and hides what it showed before.
-- *A pause before the next step:* a button's On Clicked → `RestartDelay()`; On Elapsed → a Synced Selector `Select(n)`
-  (a set call, the same for everyone).
-- *A chime after the gate opens:* an Event Gate's On Satisfied → `StartDelay()` (a state event is fine: every device
-  calls it, one run starts); On Elapsed → a Feedback `PlaySuccess()` on every device at the same moment. A person who
-  joins after the end hears nothing.
 
 <a id="synced-delay-pitfalls"></a>**Pitfalls**
 - After it has elapsed, `StartDelay()` does nothing until `CancelDelay()` or a reset. For a button that should start
@@ -5828,10 +4750,9 @@ passes while it is hidden fires On Elapsed when it is shown again.
 ### 4.47 Vote
 
 **Use it for:** one vote per person with the result for everyone — a poll ("coffee or tea?"), a decision in a
-workshop, a readiness check, or a **quiz each person answers alone** instead of the first presser deciding for all
-([recipe 7.4](#recipe-quiz) is first-wins). Each person votes for one option, everyone sees the count per option, the
+workshop, a readiness check, or a **quiz each person answers alone** instead of the first presser deciding for all. Each person votes for one option, everyone sees the count per option, the
 total and which option leads; the vote closes by hand or by itself. App from API level 7 ([app version](#app-version)).
-For a grade from 1 to 5 with an average use a [Group Value](#group-value) ([7.14](#recipe-poll)).
+For a grade from 1 to 5 with an average use a [Group Value](#group-value).
 
 **Put it on:** any object that stays active (the station's root). The buttons are networked [Interactive
 Buttons](#interactive-button): a networked click acts for the person who pressed.
@@ -5898,18 +4819,6 @@ votes from a device where the Vote is hidden since loading still votes.
 **Saving:** with *Keep When Left* and *Save With Session* the votes and the closed state are saved with the workspace;
 the next session starts with them (a closed vote stays closed until `ResetVotes()`).
 
-<a id="vote-use-cases"></a>**Use cases**
-- *A poll with a winner:* options Yes / No; two networked buttons → `VoteFor(0)` / `VoteFor(1)`; each option's On Count
-  Changed → a [Value Display](#value-display) `SetNumber`; On Leading / On Not Leading → a lamp per option; the host's
-  Close button → `Close()`; a Reset Area or a "new round" button → `ResetVotes()`.
-- *Everyone ready?:* one option "Ready", *Close When* = Everyone Present; On Vote Closed → the door, the timer. People
-  who join later see it closed; `ResetVotes()` before the next group.
-- *A quiz each person answers:* options A / B / C, *Secret*, *Correct Option* 2, *Close When* = Everyone Present (or
-  Required Votes = the group size, or a countdown's On Completed → `Close()`); On My Vote Correct → the person's own
-  score (Group Value `IncrementMine()` — acts for this person) or a Record Store `MarkOnce`; On Correct Count Changed → a
-  Value Display for all. *Change Vote* off for "the first answer counts".
-- *Lock the buttons after voting:* an [Interaction Scope](#interaction-scope) condition on an Event Gate with the
-  source *This person has voted* + Invert below the vote buttons.
 
 <a id="vote-pitfalls"></a>**Pitfalls**
 - `VoteFor(n)` from a shared state event (a toggle, a gate, a selector) makes every present person vote n, and late
@@ -5921,8 +4830,8 @@ the next session starts with them (a closed vote stays closed until `ResetVotes(
 - An auto-closing vote (*Required Votes*, *Everyone Present*) reopens only with `ResetVotes()`; `Close()` on a closed
   vote does nothing. *Everyone Present* with one person present closes at the first vote.
 - Two devices with the same account are one voter (the second device changes the first one's vote, with *Change Vote*
-  on). Test with two different accounts ([1.1](#testing-and-acceptance)).
-- A test session without a person id (the editor alone, the Showroom without the runner's id) keeps every vote on its
+  on). Test with two different accounts.
+- A test session without a person id (the editor alone) keeps every vote on its
   own device: nothing is shared or counted across devices — a [Sync Status](#sync-status) lamp shows it.
 - An older RAUM app (before API level 7) does not know this component: missing script, its events never fire, the
   gate sources read off ([which app version](#app-version)).
@@ -5945,7 +4854,7 @@ API level 7 ([app version](#app-version)). Local: nothing is synced; the Check t
 |---|---|---|---|
 | On Problems Changed (string) | what is not shared or not saved on this device — one reason per line, once at start and on every change; empty when everything is fine. Wire it to a TextMeshPro / Text → text (Dynamic string) | state | this device |
 | On Shared / On Not Shared | a pair: this device shares with the session (in a room, with a person id — per-person values reach everyone) / it does not (not in a session, or no person id yet). Once at start, then on change | state | this device |
-| On Saved / On Not Saved | a pair: the session keeps a saved state (components with *Save With Session* are saved) / nothing is saved (not in a session, or a test session without a saved state: the editor, the Showroom). Once at start, then on change | state | this device |
+| On Saved / On Not Saved | a pair: the session keeps a saved state (components with *Save With Session* are saved) / nothing is saved (not in a session, or a test session without a saved state: the editor). Once at start, then on change | state | this device |
 
 Readable: `IsShared`, `IsSaved`, `Problems`; and for the whole device without a component in the scene `SyncStatus.SharedNow`,
 `SyncStatus.SavedNow`, `SyncStatus.ProblemsNow` (the Check tab reads these).
@@ -5953,17 +4862,11 @@ Readable: `IsShared`, `IsSaved`, `Problems`; and for the whole device without a 
 **Multiplayer:** nothing is shared — each device reports its own facts, which usually agree (the same session). The
 person id arrives a moment after the join: On Not Shared may fire first, then On Shared.
 
-<a id="sync-status-use-cases"></a>**Use cases**
-- *A test lamp:* below a Debug Visibility, On Shared / On Not Shared → a green / grey lamp, On Problems Changed → a
-  text. In the SDK project alone the lamp is grey and the text says "Not in a session" — that is right: nothing is
-  shared there.
-- *A readiness guard in a training:* On Not Shared → an [Interaction Scope](#interaction-scope) that locks the
-  station's "Submit" button, so nobody records an attempt that is not shared.
 
 <a id="sync-status-pitfalls"></a>**Pitfalls**
 - It reports the device, not a component: a Group Value without a syncId (the Check tab reports that) still works
   locally only while Sync Status says "shared".
-- In the editor's play mode and in the Showroom it always says "not saved": the RAUM app's session store does the
+- In the editor's play mode it always says "not saved": the RAUM app's session store does the
   saving, and test sessions have none.
 
 <a id="helper-components"></a>
@@ -6067,6 +4970,12 @@ and shows it again with the object: switchable seating layouts, a variant with i
 closed-off gallery with its teleporter. Exceptions are the tools RAUM shares over the network (**Music Box**, Chair,
 **Bin**, Ladder): once spawned they stay, so keep those placeholders outside switched areas.
 
+<a id="tool-routing"></a>**How RAUM tools enter a location (by need):**
+- **Dedicated `Spawner_*` placeholder** (table below) — fixed single-purpose items: seats, Music Box & speakers, Archive, Media menu, Broadcast Panel, Billboard, Workspace Poster, Logo, Bin, Weather Station, Wool Ball, Basketball, Ladder.
+- **Hand tools → `Spawner_ToolBox`** — **Pen** (3D drawing), **Bebber Block** (sticky notes), **Laser Pointer**, and **Camera** (selfies/snapshots) always come from `Spawner_ToolBox`. There is no separate placeholder for a pen, sticky note, laser pointer or camera.
+- **Wall & floor stations → `Spawner_ToolSpawner` (Plus, [§6.3](#tool-selection-panel))** — **Display** (videos, slideshows, websites/browser, screen share, AirCursor), **Canvas Board**, **Blox**, **3D Stage**, **Smart Desk** (with Space Grid), **Smart Pod**, **Tables**, **Shelf**, **World Map**, **Persona**, **Platforms**, **Stairs**, **Remote Desk**, or a selectable **Music Box**. There is no standalone `Spawner_Display`, `Spawner_Video`, `Spawner_Canvas` or `Spawner_Table`.
+- **Provided by the app (no placeholder)** — **VR Keyboard**, **Option Menu**, **Wormholes** (spawned from workspace destinations via Media menu / Archive), and **AirCursor** (spawned from a Display's menu).
+
 | Prefab | Places | Settings |
 |---|---|---|
 | Spawner_SpawnPoint | Where people appear | — |
@@ -6078,7 +4987,7 @@ closed-off gallery with its teleporter. Exceptions are the tools RAUM shares ove
 | Spawner_BrandingLogo | The workspace's logo | *Use Scale* (your object's scale sizes the logo) |
 | Spawner_MusicStation · MusicStationDouble | **Music Box** · **Music Box Double**: a shared record player (*config*) — everyone hears the same music, each at their own volume. For arrivals, breaks, focus work or informal gatherings; the speakers below decide where it is heard. | — |
 | Spawner_MusicSpeaker | Speaker for the music | *Is Directional*, *Forward / Behind Distance*, *Is Visible*; content control: *Range* (how far it is heard, 0 = 30 m), *Start Level* (0..1), *Start Muted*, *Station* (which Spawner_MusicStation it plays — for different music per room; offline only until SDK-144, in a session the speaker plays the first station, see [§4.35](#music-speaker-group-pitfalls)); methods `SetLevel(0..1)`, `SetMuted(bool)` — for the person whose device runs them (R7). Group them with a Music Speaker Group ([§4.35](#music-speaker-group)). |
-| Spawner_ToolBox | **Tool Box**: RAUM tools as objects to take out (*config*) — grab one, use it, hand it to someone else, no menus. Put it where the work happens (a table, a station). | *Add Media Spawner* |
+| Spawner_ToolBox | **Tool Box**: the four grabbable RAUM hand tools (*config*) — **Pen** (3D drawing), **Bebber Block** (sticky notes), **Laser Pointer**, and **Camera** (snapshots/selfies). Grab one, use it, hand it to someone else, no menus. Put it where the work happens (a table, a station). There is no separate placeholder for these four tools. | *Add Media Spawner* *(currently ignored at runtime — place Spawner_MediaMenu directly if you want a media picker nearby)* |
 | Spawner_ToolSpawner | **Plus**: a tool selection panel — people pick the function this spot needs (from the list set up in RAUM, or *Tool List*) and it stands here in every session: set up once, ready every time, found where it makes sense. | *Id* (configuration in RAUM — required and unique per location; empty falls back to the object name), *Selector Offset*, *Override Tool Config* + *Tool List* — all tools: **[§6.3](#tool-selection-panel)** |
 | Spawner_MediaMenu | **Media menu**: a small menu with buttons for photos, images, symbols and models. A button opens the list, people take out what they need and place it in the room. It is only the menu, without furniture: use it at a table or a wall where the cabinet of Spawner_Archiv is too large. Symbols and models are greyed out when the archive is switched off for the workspace. | Front = −Z |
 | Spawner_CameraPanel | **Broadcast Panel**: the camera operator's desk (PC VR) — save camera angles, switch between them and output the active view for recordings, live demos or streaming. Put it out of the way of the presenters. | — |
@@ -6194,22 +5103,6 @@ usual instead.
 it was let go; pushing refused parts back out is planned. What the zone holds and its open / locked state are never
 saved. A snapped part must keep touching the zone's own trigger box.
 
-<a id="snap-drop-zone-use-cases"></a>**Use cases**
-- *Step 2 after step 1:* zone B with Snap Enabled off; zone A's On Snapped → zone B `SetSnapEnabled(true)`.
-- *Wrong part feedback:* Allowed Tags on the zone; On Wrong Object Entered → a local hint (Asset Toggle State `Show()`),
-  On Object Entered → `Hide()`. Only the person holding the part sees it.
-- *Part stays in once placed:* Lock Snapped Object on; the station's reset button → Reset Area `ResetAll()`.
-- *Station starts assembled:* Start Snapped = the part's Grabbable Spawner; a Reset Area puts it back in.
-- *Part in a drawer:* the zone below the drawer's Interactive Slide, Carry Snapped Object on — the placed part opens
-  and closes with the drawer; taken out, it stays where it is let go.
-- *All parts placed:* a Snap Zone Group over the zones ([§4.17](#snap-zone-group)) instead of counting On Snapped
-  yourself; combine with other conditions in an Event Gate (the zone or the group as an input's Source,
-  [§4.15](#event-gate-sources)).
-- *Count errors in an attempt:* On Wrong Object Released → Record Store `Mark("wrong_part")`
-  ([§4.25](#record-store)).
-- *Show right and wrong to everyone:* *Accept Wrong Parts* on; On Snapped → a green lamp and [Feedback](#feedback)
-  `PlaySuccess()`, On Snapped Wrong → a red lamp and `PlayFail()`, On Unsnapped → both lamps off ([7.19](#recipe-sorting)).
-- *Any mistake on the board:* an Event Gate (*Any Of*) with one input per zone, source *Holds a wrong part*.
 
 <a id="snap-drop-zone-pitfalls"></a>**Pitfalls**
 - On Object Entered / Exited and the Wrong events run on one device only — wire shared things (a counter) to On
@@ -6228,7 +5121,7 @@ saved. A snapped part must keep touching the zone's own trigger box.
 - <a id="snap-drop-zone-touch-box"></a>A snapped part must keep **touching the zone's own trigger box**: the snap pulls
   it to the arrow, and if none of its colliders overlaps the box there, it is unsnapped at once — it never stays in.
   Never move the box and the snap point apart: *Trigger Offset* moves only the box. A slot out of reach (a funnel high
-  up) gets its whole zone at hand height ([7.12](#recipe-out-of-reach)). The Check tab warns
+  up) gets its whole zone at hand height. The Check tab warns
   (`snap-point-outside-box`) for parts it can find (Start Snapped, Grabbable Spawners with an allowed tag).
 - <a id="snap-drop-zone-own-object"></a>A zone on something grabbable — a Snap Drop Zone in a Spawnable Object, or below
   a Grabbable Spawner — sees the colliders of its own object: without *Allowed Tags* the held object hovers in its own
@@ -6243,8 +5136,7 @@ saved. A snapped part must keep touching the zone's own trigger box.
   scale: a magazine still at its menu size does not fit a 1:1 gun.
 - A sensor that reacts only from one side (an [Interactive Button](#interactive-button) with *Allowed Press
   Directions*) is not pressed when the part glides into the zone from another side: hold the part where it enters the
-  sensor the allowed way, or switch the key on only after the snap, when the part sits straight
-  ([7.11 with a Snap Drop Zone](#recipe-load-after-snap)).
+  sensor the allowed way, or switch the key on only after the snap, when the part sits straight.
 - A wrong part occupies the place: a right part does not snap in until the wrong one is taken out (it is never locked,
   so that always works).
 - *Accept Wrong Parts* without *Allowed Tags* makes nothing wrong: every part is right. The Check tab warns
@@ -6264,7 +5156,7 @@ Not needed to move around: people teleport freely onto any floor with a collider
 back down from a place an in-scene teleporter took them to.
 
 **Put it on:** a placeholder prefab, not a component you add: place Spawner_TeleportDestination in the scene, usually
-on the floor (how exactly for each use: **Use cases**). The prefab comes with three child objects that do the work:
+on the floor. The prefab comes with three child objects that do the work:
 
 | Child | Field | What it is | Default |
 |---|---|---|---|
@@ -6280,7 +5172,7 @@ lifts the marker over the seat; nothing to move by hand.
 filter in Deactivate Children mode) the destination is off — no pointer area, no marker, no magnetic pull, and
 `TeleportMe()` does nothing (the Console warns once). Switching the object on brings it back. That is how one of
 several seating layouts works: one Synced Selector option per layout, the layout's placeholders below its *Active
-When Selected* object ([§4.10 use cases](#synced-selector-use-cases)).
+When Selected* object ([§4.10](#synced-selector)).
 
 **Settings**
 
@@ -6306,13 +5198,6 @@ shared state event: everyone present would be teleported, and late joiners again
 
 **Saving:** — nothing to save.
 
-<a id="teleport-destination-use-cases"></a>**Use cases**
-
-| Use | Set up |
-|---|---|
-| **Seat** — a chair, bench place or car seat of your own model | Placeholder **on the floor** at the seat, blue arrow facing away from the backrest; **Adjust To Seated** on: standing people land 0.4 m lower (seated eye height), people who use RAUM in seated mode land on the floor (they already sit for real), the marker hovers over the seat. This is how RAUM's own chairs (Spawner_Chair) work. The placeholder stays on the floor and `targetPosition` at local 0 for **every** seat height — the seat height goes into the two other children: your own seat with a **solid collider** (a Mesh Collider or a non-trigger box on the seat model) moves `colliderPosition` up to the seat surface, because the magnetic pull of a hit on the solid seat is blocked by that seat and the beam has to hit the pointer area in front of the cushion; a seat **higher than 0.46 m** (bar stool, a high box) moves `colliderPosition` to the seat surface too and `defaultCursor` up by *seat height − 0.46 m*, because RAUM lifts the marker 0.46 m by itself and it would sink into a higher cushion (a cursor moved up on a normal chair floats above it). Example: seat surface 0.55 m → `colliderPosition` y 0.55, `defaultCursor` y 0.10 (marker 1 cm over the cushion), `targetPosition` 0. Never raise the placeholder of a seat to get the marker up: the landing point and the gizmo follow it. |
-| **Stand point** — land standing exactly here, facing a set direction (in front of a screen, at a station, a viewpoint) | Placeholder on the floor, Adjust To Seated off; nothing to move. |
-| **In-scene teleporter** — point at a pad here, arrive somewhere else (up a gallery, across a gap, into a closed room) | Placeholder on the floor at the pad; move and turn **only** `targetPosition` to the arrival point, on the floor there — `colliderPosition` and `defaultCursor` stay at the pad (local 0), that is where people point and see the marker. Adjust To Seated off. The gizmo draws a line from the pad to the arrival point. |
 
 <a id="teleport-destination-pitfalls"></a>**Pitfalls**
 - A seat (Adjust To Seated) whose `targetPosition` was moved landed people 0.4 m below the **placeholder**, wherever
@@ -6362,22 +5247,23 @@ entries ticked in *Tool List* — all are off at first, so tick at least one or 
 
 | *Tool List* entry | Tool | Usual place |
 |---|---|---|
-| Canvas | Canvas Board: structured methods and notes on a shared board | wall |
-| Blox | Blox: notes and sequences arranged in the room | wall |
-| Display | Display: shared screen for websites, videos and slides | wall |
-| Worldmap | World Map: mark and discuss places together | wall |
-| Shelf | Shelf (furniture) | wall |
-| Persona | Persona: a figure that stands for a target group | wall |
+| Canvas | **Canvas Board**: shared workshop board with 15 switchable method templates — **Agenda**, **Business Model Canvas**, **Customer Journey**, **Design Thinking**, **Empathy Map**, **Funnel**, **Jobs to Be Done**, **Kanban Board**, **OKR**, **SWOT**, **Focus Mapping**, **Idea Board**, **PDCA**, **Value Proposition**, **XY Axis** (Pen & Bebber on its frame; replaces retired Whiteboard) | wall |
+| Blox | **Blox**: spatial sticky-note blocks and sequences arranged in the room | wall |
+| Display | **Display**: shared screen for videos, slideshows/presentations, websites/web browser, Launchpad and screen sharing; its menu also spawns **AirCursor** | wall |
+| Worldmap | **World Map**: mark and discuss geographic places together | wall |
+| Shelf | **Shelf** (furniture) | wall |
+| Persona | **Persona**: a figure that stands for a user/target group | wall |
 | Tablesmall · Tablemedium · Tablelarge | Table in three sizes | floor |
-| Taskdesk | Desk with a shared work surface | floor |
-| Stage3d | 3D Stage, the RAUM 3D Display: shows changing [Display Scenes](#display-scenes) for the group | floor |
-| LearnPod | Smart Pod: one topic in the centre, four transparent boards around it | floor |
+| Taskdesk | **Smart Desk**: shared work surface with **Space Grid** and quick media access | floor |
+| Stage3d | **3D Stage**, the RAUM 3D Display: shows switchable full-size [Display Scenes](#display-scenes) (8.3 × 8.3 m) for the group | floor |
+| LearnPod | **Smart Pod**: one topic in the centre, four transparent boards around it | floor |
 | PlateauFull · PlateauHalf · PlateauThird · PlateauQuad · PlateauSix · PlateauThree | Platform in six layouts; all but PlateauFull bring further tool selection panels | floor |
-| ViewingPlatform | Stairs | floor |
+| ViewingPlatform | Stairs / viewing platform | floor |
 | Deskremote | Remote control desk | floor |
-| Musicstation | Music Box; for a fixed place use Spawner_MusicStation | floor |
+| Musicstation | **Music Box** (selectable); for a fixed place use Spawner_MusicStation | floor |
 
 **Pitfalls**
+- **No standalone screen/table/pen placeholders:** for videos, presentations, a web browser, a board, a 3D Stage or tables, always place `Spawner_ToolSpawner` with *Override Tool Config* on and the matching entry ticked. For hand tools (**Pen**, **Bebber** sticky notes, **Laser Pointer**, **Camera**), place `Spawner_ToolBox` ([§6](#placeholders)) — they are not in *Tool List*.
 - `Whiteboard` and `Poster` exist as values in the script but not in *Tool List*: they have no effect. Use **Canvas** or
   **Display** for a board, Spawner_WorkspacePoster or Spawner_Billboard for a poster.
 - *Briefing board:* a panel on the wall with *Override Tool Config* on and only **Display** (slides, video) or **Canvas**
@@ -6385,1459 +5271,6 @@ entries ticked in *Tool List* — all are off at first, so tick at least one or 
 - Leave room for the largest tool you tick and for the people who use it. Nothing of it shows in the editor.
 
 ---
-
-<a id="recipes"></a>
-
-## 7. Recipes
-
-The recipes are part of the goal table in [3.1 I want to…](#i-want-to): every goal with what to build and the
-sections to read.
-
-The recipes below combine several components into a complete station. They need almost no On X / On Not X
-wiring: Event Gate inputs follow their sources, a Hold Action measures the time, results stay in the Record Store.
-Every recipe follows the same rules: shared results come from synced components, step calls only from On Clicked
-([R4](#rules)), and a [Reset Area](#reset-area) on the station's root puts everything back.
-
-<a id="recipe-training-station"></a>
-
-#### 7.1 Training station with an operator, a timed step and a results table
-
-*Goal:* one person (the operator) runs a timed exercise — place three parts, drill 5 s at the right spot, finish —
-while others watch; the last attempts are listed on a sign. One station, repeated attempts: five attempts are five rows,
-not five copies of the station.
-
-*Why these parts:* Player Badge as *Required Badge*: only the operator's calls count, so `Complete()` from the gate is
-safe; Hold Action: "5 s at the spot" is a measured hold; Record Table: five attempts are five rows; Keep settings:
-results and operator survive the reset.
-
-1. **Station root** with a [Reset Area](#reset-area), *Ordered Reset*, *Keep Record Stores* and *Keep Player Badges*
-   on. Below it: the Start button, the Event Gates of steps 4 and 6 (so the reset holds them), the Hold Action of
-   step 5 (so the reset sets it back to Waiting — else it stays Done after the first attempt), the give-up button of
-   step 8, and a `Work` object with everything the operator uses — the parts
-   ([Grabbable Spawners](#grabbable-spawner)), their [Snap Drop Zones](#snap-drop-zone) below a
-   [Snap Zone Group](#snap-zone-group), the drill (Grabbable Spawner, *Enable Use* on, a Tag Component `drill`), a
-   work-area Snap Drop Zone (*Snap Enabled* off, *Report While Snap Off* on, *Allowed Tags* `drill`) and the
-   operator's buttons.
-2. **Kept by the reset** (also below the station root): a [Player Badge](#player-badge) `operator` (*Max Holders* 1)
-   and a [Record Store](#record-store) with *Required Badge* = `operator`, plus a [Record Table](#record-table) on a
-   sign. The two Keep settings leave the records and the operator alone; no need to put them outside the station.
-3. **Start:** a Start button (Button mode) → On Clicked: badge `GiveToMe()`; badge On Local Gained → store `Begin()`;
-   store On Attempt Started → the station's Reset Area `ResetAll()` (with *Ordered Reset* the parts are back and the
-   gates have settled before anyone can grab again, about 1 s); store On Begin Denied → badge `TakeFromMe()`.
-4. **Only the operator operates, everyone sees:** an [Interaction Scope](#interaction-scope) on `Work` (not
-   above the Start button — nobody holds the badge before Start), *Badges* = `operator`, *Usable For* Holders, one condition *Event Gate Satisfied* → a gate `AttemptOpen` whose
-   only input has the source Record Store *An attempt is running* ([Sources](#event-gate-sources)).
-5. **Timed step:** a [Hold Action](#hold-action), *Source* Tool = the drill, *Work Zone* = the work-area zone,
-   *Required Seconds* 5, *When Interrupted* Keep Progress. On Completed → store `MarkOnce("drilled")`;
-   On Remaining Changed → a [Timer Display](#timer-display) with *Timer* empty → `SetSeconds` for the countdown
-   everyone sees.
-6. **Finish:** an [Event Gate](#event-gate) `Done`, *All Of*, input 0 with the source Snap Zone Group *All zones
-   occupied*, input 1 set from the Hold Action: On Done → `SetInputOn(1)`, On Not Done → `SetInputOff(1)`.
-   Gate On Satisfied → store `Complete()` (the Required Badge makes this state event safe: only the operator's call
-   counts). Store On Attempt Completed → badge `TakeFromEveryone()`, so the next person can start.
-7. **Results:** the Record Table with columns *Attempt*, *Duration*, *Mark Time* `drilled`, *Status*; *Newest First*,
-   *Max Rows* 5 → On Text Changed → the sign's TextMeshPro `text`.
-8. **Operator gone idle:** a give-up button outside `Work` (so others can use it when the operator walked away),
-   held to confirm ([7.3](#recipe-hold-to-confirm), Hold Action *Networked* on) → On Completed: store `Abort()` and
-   badge `TakeFromEveryone()` — the station is free for the next person.
-
-Several identical stations: build this once and make it a prefab of your own ([§3.6](#prefabs)).
-
-<a id="recipe-training-per-person"></a>**Variant: several learners at once, each on their own.** The same station, but
-every learner has their own attempt and their own panel (Record Store *Concurrent Attempts* One Per Person,
-[§4.25](#record-store-per-person)); there is no operator badge.
-
-1. **Buttons *Networked* off** (Start, Next, Done, Give up and the "+" / "−" buttons): a press acts for the person who
-   pressed, on their device only. Selectors for each person's own state — `Step`, `Case` and every score — also
-   *Networked* off, *Save With Session* off. Scores in the "+" / "−" form: a selector with N options, a "+" button →
-   `SelectNext()`, a "−" button → `SelectPrevious()`, On Selection Changed (int) → a [Value Display](#value-display)
-   `SetNumber` (a Synced Value works only with *Networked* off; with it on it is shared by everyone).
-2. **Start** → store `Begin()`. Store On Local Attempt Started → `Step.Select(1)` and the score selectors `Select(0)`.
-3. **Next** → store `MarkOnce("kopf")` + `Step.SelectNext()`. **Done** → store `RecordValue(Case)`,
-   `RecordValue(score …)` for each selector, then `Complete()` — the calls of one press are sent together (each is checked for itself; wire On Change Denied to a hint).
-   Store On Local Attempt Completed → `Step.Select(<result step>)`; On Local Attempt Aborted → `Step.Select(0)`.
-   **Give up** → `Abort()` (ends only this person's attempt).
-4. **Next / Done only during the own attempt:** an [Interaction Scope](#interaction-scope) on the buttons with one
-   condition *Event Gate Satisfied* → an [Event Gate](#event-gate) whose only input has the source Record Store *This
-   person's attempt is running*, and the condition's *Reach* This Person (the gate is per person on purpose).
-5. **Results:** a [Record Table](#record-table) *Rows* Mine for each learner (Max Rows counts their rows); for the
-   trainer a second table with *Rows* All and *Person* Names below a [Role Visibility](#role-visibility). The trainer's
-   **Abort all** button (*Networked* on) → store `AbortAll()`.
-6. **Time limit:** a Synced Timer On Completed → store `AbortAll()` (not `Complete()`: on devices without an attempt
-   that would only produce On Change Denied). The Check tab reports it as an Info. An aborted attempt gets no computed
-   score; for a score at time-out use `CompleteAll()` instead (App from API level 6, [app version](#app-version); see the
-   [pitfalls](#record-store-pitfalls), *One Per Person: a time limit …*).
-
-Computed scores are not part of this recipe — see *Computed* in [Record Store](#record-store) and
-[7.21](#recipe-quiz-teams) for a scored variant.
-
-<a id="recipe-operator-controls"></a>
-
-#### 7.2 Controls only the operator can use — visible to everyone
-
-*Why these parts:* Interaction Scope: it blocks use per person from the shared badge without hiding anything — Badge
-Visibility would hide the controls from the observers too.
-
-An [Interaction Scope](#interaction-scope) on the parent of the controls, *Badges* = the operator's
-[Player Badge](#player-badge), *Usable For* Holders. Observers keep seeing the buttons, doors and parts move; their own
-hands, pointer and `Press()` are blocked. Add a condition (an Event Gate, a Synced Selector option) for "only in this
-phase". Do not hide controls with Badge Visibility just to block them — that hides them from the observers too.
-
-<a id="recipe-hold-to-confirm"></a>
-
-#### 7.3 Hold to confirm a destructive action
-
-*Why these parts:* Hold Action: *Hold* mode alone has no hold time; *Start Over* so a short touch never confirms,
-*Repeatable* so it confirms again next time.
-
-*Hold* mode alone has no hold time ([§4.1](#interactive-button)). An [Interactive Button](#interactive-button)
-(Button or Hold mode) + a [Hold Action](#hold-action), *Source* Button, *Required Seconds* 1.5, *When Interrupted*
-Start Over, *Repeatable* on (else it stays Done after the first time — unless the action itself resets the Hold
-Action, e.g. a Reset Area above it); On Completed → the action (Reset Area `ResetAll()`, Record Store `Abort()` + badge `TakeFromMe()`,
-`ClearAll()`). On Progress Changed → a fill bar or a text, so people see that they have to keep holding.
-
-<a id="recipe-quiz"></a>
-
-#### 7.4 A quiz with several questions and a result
-
-*Goal:* a group answers questions together at a station — one panel per question with answer buttons — the station
-counts the correct answers, shows "passed" and lists the attempts on a sign.
-
-*Why these parts:* A networked Synced Selector per question: the group's answer is shared state late joiners see;
-`MarkOnce`: lands once per attempt even from a state event; Event Gate *At Least*: "passed" is a count of right answers.
-
-1. **Station root** with a [Reset Area](#reset-area), *Keep Record Stores* on. Below it a [Record Store](#record-store)
-   (*Max Records* 10, *Save With Session* off) and a [Record Table](#record-table) on a sign.
-2. **Questions as steps:** a [Synced Selector](#synced-selector) `Questions` with one option per question and a last
-   option `Result`, *Start Selection* 0; each option's *Active When Selected* = that question's panel (or the result
-   panel). A Next button (Button mode) → On Clicked: `SelectNext()`; a Back button → `SelectPrevious()`.
-3. **Answers:** per question a Synced Selector `Answer n` (*Start Selection* −1, *Press Again To Deselect* off,
-   *Networked* on) with one option per answer and that answer's button (Button mode) in the option; the option's
-   *Active When Selected* = a mark on the button, so the chosen answer is visible to everyone and to late joiners. The
-   **correct** option's On Selected → store `MarkOnce("q<n>")`: On Selected is a state event, but `MarkOnce` lands once
-   per attempt however many devices call it, and changing the answer away and back adds no second mark.
-4. **An attempt:** a Start button → On Clicked: store `Begin()` (denied while an attempt runs — wire On Begin Denied to a
-   hint); store On Attempt Started → the Reset Area `ResetAll()` (every selector back to its start, the kept store
-   stays). The `Result` option's On Selected → store `Complete()` (a set call: the first device's call completes the
-   attempt, later calls find no running attempt).
-5. **Passed:** an [Event Gate](#event-gate) `Passed`, *At Least*, *Required Count* 3, one input per question with the
-   source `Answer n` *Option is selected* and the correct option's index ([Sources](#event-gate-sources)) → On
-   Satisfied / On Unsatisfied → an Asset Toggle State `Show()` / `Hide()` of a "Passed" sign on the result panel.
-6. **Results:** the Record Table with columns *Attempt*, *Mark Count* (Key empty, Header `Correct`), *Duration*,
-   *Status*; *Newest First* → On Text Changed → the sign's TextMeshPro `text`.
-
-*Pitfalls:* this is a shared quiz — one answer per question for the whole group. For a quiz each person answers alone,
-set the `Answer n` selectors to *Networked* off and show the result locally (the gate then differs per person, which is
-right here); leave the Record Store out, its marks would arrive from every device.
-
-<a id="recipe-puzzle-run"></a>
-
-#### 7.5 A puzzle run: collect the parts, place them, the gate opens
-
-*Goal:* parts lie around the location; placed in their slots, a gate opens and a hidden room appears; the time counts
-and the best runs are listed; a reset prepares the next run.
-
-*Why these parts:* Snap Zone Group: "all placed" is one state; *Fire Once* gate + *Ordered Reset*: the gate opens once
-per run, not during the reset; Record Store: time and best runs per attempt; `Mark` from On Wrong Object Released: once,
-on the holder's device.
-
-1. **Station root** with a [Reset Area](#reset-area), *Ordered Reset* and *Keep Record Stores* on; a
-   [Record Store](#record-store) (*Save With Session* on, *Max Records* 20) and a [Record Table](#record-table).
-2. **Parts and slots:** one [Grabbable Spawner](#grabbable-spawner) per part with the model as children and a Tag
-   Component (`gem-red`, `gem-blue` …) on it; one [Spawner_SnapDropZone](#snap-drop-zone) per slot with *Allowed Tags* =
-   that part's tag and *Lock Snapped Object* on — boxes no larger than the slot and never overlapping
-   (`snap-zones-overlap`) — all below a [Snap Zone Group](#snap-zone-group).
-3. **The gate:** an [Interactive Hinge](#interactive-hinge) (*Operated By* Button, no Open/Close Button — the
-   `hinge-no-button` finding is intended here) or a [Synced Mover](#synced-mover). An [Event Gate](#event-gate)
-   `Solved`, *All Of*, *Fire Once*, input 0 with the source Snap Zone Group *All zones occupied* → On Satisfied: hinge
-   `Open()`, store `Complete()`, and the reveal of [7.8](#recipe-once-only-reveal) for the hidden room.
-4. **A run:** a Start button → On Clicked: store `Begin()`; store On Attempt Started → the Reset Area `ResetAll()`
-   (the parts fly back to their spawners, the slots release, the gate is cleared and waits until the slots are empty
-   — settled after *Settle Seconds*) and a Synced Timer (Stopwatch) `Restart()`; store On Attempt Completed → timer
-   `Pause()`. A [Timer Display](#timer-display) shows the running time, the Record Table (*Attempt*, *Duration*,
-   *Mark Count* `wrong`, *Status*; *Fastest First*, *Completed Only*) the best runs.
-5. **Wrong slot:** every zone's On Wrong Object Released → store `Mark("wrong")` (the holder's device, once per
-   mistake).
-
-*Pitfalls:* parts have no physics — a part let go in the air stays there (give the run a "parts back" button → the
-Reset Area, or `ResetPosition()` per spawner). Without *Ordered Reset* the Fire Once gate can fire during the reset while
-a part still lies in its slot. Several runs at once need one station per group ([§3.6](#prefabs)). In a set order:
-replace the Snap Zone Group by a [Step Sequence](#step-sequence) with the zones as sources.
-
-<a id="recipe-two-rooms-music"></a>
-
-#### 7.6 Two rooms, two doors, voices and music per room
-
-*Goal:* a hall and a lobby with two doors between them; while the doors are closed each room hears only itself and
-plays its own music; an open door lets the other room's voices and music through.
-
-*Why these parts:* One Event Gate (*Any Of*) over both doors: the per-person `SetZoneActive` must follow one shared
-state; Music Speaker Groups: local helpers the same gate drives.
-
-1. **Voices:** a [Voice Zone](#voice-zone) over the whole location (*Priority* Low) and one per room (Medium, *Start
-   Active* on, *Private Room* on). Both doors are [Interactive Hinges](#interactive-hinge). One [Event Gate](#event-gate) `DoorOpen`,
-   *Any Of*, with the sources door 1 *Open* and door 2 *Open* → On Satisfied: hall zone `SetZoneActive(false)` and
-   lobby zone `SetZoneActive(false)` (everyone is in the location-wide zone and hears across), On Unsatisfied: both
-   `SetZoneActive(true)`. `SetZoneActive` acts per person, but driven from this shared gate it is the same for everyone
-   ([R7](#rules)). With a single door, *Voice Zone When Closed* on the hinge does the same without a gate.
-2. **Music per room:** a Spawner_MusicStation per room (whether a location may hold two depends on the workspace
-   configuration — ask your RAUM contact); the hall's Spawner_MusicSpeakers with *Station* = the hall's station, the
-   lobby's with the lobby's. A [Music Speaker Group](#music-speaker-group) per room (empty *Speakers* = every speaker
-   below it).
-3. **Music through the door:** one speaker in each doorway that plays the **other** room's station, *Start Level* 0,
-   both in a group `Doorway`; the same gate → On Satisfied: `Doorway.FadeIn()`, On Unsatisfied: `Doorway.FadeOut()`.
-4. **Door signs:** a [Room Label](#room-label) per door with the room's id from RAUM.
-
-*Pitfalls:* a Speak Aloud Zone is not the tool for "the hall hears the lobby" — it carries voices across the whole
-location. Late joiners get the doors' state and the gate's result, so their zones match. Voices inside a zone stay
-spatial: a large hall still fades with distance.
-
-<a id="recipe-fader"></a>
-
-#### 7.7 A fader or lever that dims the light and the music
-
-*Goal:* a lever anyone can move; its position sets the hall light and the music level, the same for everyone, also
-for late joiners and after a reload.
-
-*Why these parts:* Interactive Slide: its position already is shared and saved; Animator Set Float and Music Speaker
-Group: local helpers fed by that state — no Synced Value following the hand.
-
-1. **The lever:** an [Interactive Slide](#interactive-slide) on a fixed guide (*Axis* Z, *Min* 0 / *Max* 0.3, *Grab
-   Colliders* = the handle, *Save With Session* on). A rotating lever is an [Interactive Hinge](#interactive-hinge)
-   (*Axis* X, −90…0).
-2. **Light:** the slide's On Normalized Changed (float) → Animator Set Float `SetValue` (*Dynamic float*, *Animation
-   Duration* 0) on an Animator whose state plays a clip from dark to bright with *Motion Time* bound to that parameter
-   (the same trick as the Synced Timer's machine cycle, [§4.13](#synced-timer)); or animate the light's intensity in
-   that clip. A hinge gives degrees in On Angle Changed: map them in the Animator's clip (0…90 instead of 0…1).
-3. **Sound:** On Normalized Changed → [Music Speaker Group](#music-speaker-group) `SetLevel` (*Dynamic float*).
-4. **Presets:** buttons → On Clicked: the slide's `SetNormalized(0)` / `SetNormalized(0.5)` / `SetNormalized(1)` (set
-   calls, refused while someone holds the lever).
-
-Animator Set Float and the speaker group are local helpers, but the slide's position is shared state: every device
-runs the same values, and a late joiner gets the current position once. No Synced Value is needed — and none should
-follow the hand every frame ([§4.11](#synced-value)).
-
-<a id="recipe-once-only-reveal"></a>
-
-#### 7.8 Something revealed once, and it stays revealed
-
-*Goal:* when the ball lands in the bowl, the first person steps onto the stage or all parts are placed, something is
-shown or opened and **stays** so — even if the ball bounces out again — until the station is reset.
-
-*Why these parts:* A Synced Selector with no back edge: a Toggle flips back at the next contact; a *Fire Once* gate for
-"the first time only"; the Reset Area as the only way back.
-
-1. **The reveal:** a [Synced Selector](#synced-selector) `Reveal` with two options (0 hidden, 1 shown, *Start
-   Selection* 0); option 1's *Active When Selected* = the revealed objects. A door instead: an Interactive Hinge
-   (*Operated By* Button) and `Open()`.
-2. **The trigger calls `Reveal.Select(1)` and nothing calls `Select(0)`:** a Snap Drop Zone's On Snapped (On Unsnapped
-   stays unwired), a Presence Zone's On First Entered, a Snap Zone Group's On All Occupied, an Event Gate's On
-   Satisfied. All are set calls, so the state events are safe, and a late joiner sees the selector's state.
-3. **Only the first time in the session:** an [Event Gate](#event-gate) with *Fire Once* and the source (zone
-   *Occupied*, zone *At least N people inside* …) → On Satisfied → `Select(1)`; it stays satisfied until a reset.
-4. **Reset:** the station's [Reset Area](#reset-area) puts the selector back to 0 and clears the gate; with *Ordered
-   Reset* the gate waits until the trigger has dropped once, so a ball still in the bowl does not re-fire it.
-
-*Pitfalls:* a Toggle button's *Active When On* flips back at the next contact (a bouncing ball, a seesaw) — that is
-why the reveal is a selector with no back edge. `Toggle()` of a hinge is a step call and the wrong trigger; `Open()`
-is right.
-
-<a id="recipe-team-game"></a>
-
-#### 7.9 A team game with a shared scoreboard
-
-*Goal:* people join red or blue, each team scores with its own buttons, a scoreboard shows both scores, the first team
-at 10 wins; a reset starts the next game.
-
-*Why these parts:* A Synced Value per team: the points stay with the team when people leave or switch; an Interaction
-Scope per team: only members score, everyone sees it; a *Fire Once* gate: the win fires once per reset.
-
-1. **Teams:** two [Player Badges](#player-badge) `red` and `blue`, *Group* `team` (a person is in one team at a time),
-   *Max Holders* 0 (or N per team). Two join buttons (networked) → On Clicked: `GiveToMe()`, below a
-   [Badge Visibility](#badge-visibility) with *Badges* = red, blue and *Visible For* Everyone Else, so they vanish for
-   people who have a team; a leave button below a Badge Visibility (Holders) → `TakeFromMe()`. Each badge's On Holder
-   Count Changed (int) → a [Value Display](#value-display) `SetNumber` ("Red: 3"). The person's own panel ("You are
-   red") on On Local Gained / On Local Lost.
-2. **Scores:** a [Synced Value](#synced-value) per team (*Integer*, *Min* 0, *Max* 10, *Save With Session* off) and a
-   Value Display per team on the scoreboard. Each team's scoring buttons below an [Interaction Scope](#interaction-scope)
-   with *Badges* = that team's badge (only members can press, everyone sees the press) → On Clicked: `Increment()`.
-3. **The win:** an [Event Gate](#event-gate) `RedWins` (*Fire Once*) with the source red score *Value at least* 10 →
-   On Satisfied: a Synced Selector `Winner.Select(1)` (option 1 = "Red wins" panel); `BlueWins` the same with option 2.
-   To lock the scoring after the win, a gate `GameOver` (*Any Of*) fed by wiring — `RedWins` On Satisfied →
-   `SetInputOn(0)`, `BlueWins` On Satisfied → `SetInputOn(1)` — and on both Interaction Scopes a condition *Event Gate
-   Satisfied* = `GameOver`, *Invert* on.
-4. **Next game:** a reset button held to confirm ([7.3](#recipe-hold-to-confirm)) → the Reset Area `ResetAll()`: scores
-   back to 0, the gates cleared, the winner panel hidden. *Keep Player Badges* on keeps the teams, off lets people
-   choose again.
-
-*Pitfalls:* `Increment()` only from On Clicked — from a state event every device adds a point. Everything "Local" on a
-badge is this person's; what everyone should see goes through the counts and the values.
-
-*Points per person, a ranking, switching teams keeps the points:* [7.20](#recipe-team-race) (this recipe keeps the
-points with the team, also when a person leaves).
-
-<a id="recipe-trigger-tool"></a>
-
-#### 7.10 A tool whose trigger shows its effect to everyone
-
-*Goal:* a hand-held tool — a toy blaster, a spray can, a camera flash — that shows its effect to everyone when the
-person holding it pulls the trigger, uses up charges and only clicks when they are gone.
-
-*Why these parts:* Networked relay buttons: On Use Started runs only on the holder's device, a networked On Clicked
-shows the effect to everyone once; a Synced Value: the charges are one shared count; Hit Source + Hit Target once hits
-must count.
-
-1. **The tool:** a placed model with [Grab Events](#grab-events) on its root and *Enable Use* on (in a location: a
-   [Grabbable Spawner](#grabbable-spawner) with *Enable Use*). On Use Started runs only on the holder's device.
-2. **Relay buttons:** two [Interactive Buttons](#interactive-button) `Fire` and `Empty` (Button mode, *Networked* on),
-   each with a small trigger collider deep inside the model (in a location: inside the station) and *Trigger Object
-   Names* = a name no object has, *Hands Press* off (app from 2026-10-08). On Use Started → `Empty.Press()`, `Empty.Release()`,
-   `Fire.Press()`, `Fire.Release()` — in this order (step 4).
-3. **Charges:** a [Synced Value](#synced-value) `Charges` (*Integer*, *Min* 0, *Max* 6). On Reached Min →
-   `Fire.SetInteractable(false)`, `Empty.SetInteractable(true)`; On Left Min → the opposite. A reload → `SetValue(6)`
-   (a button, or the transfer of [7.11](#recipe-load-from-object)).
-4. **The effect:** `Fire` On Clicked → a [Synced Animator](#synced-animator) `SetTrigger("Shot")` (recoil), a particle
-   system's `ParticleSystem.Emit` (*int* 1) and `Charges.Decrement()`; `Empty` On Clicked → `SetTrigger("Dry")`. On
-   Clicked of a networked button runs on every device, so everyone sees the shot and the count drops once. With
-   `Fire` pressed first, the last shot (1 → 0) would make `Empty` pressable within the same pull and click it too.
-5. **Something that flies:** the SDK has no projectiles. A particle system at the muzzle (*Simulation Space* World,
-   *Rate over Time* 0, gravity, *Collision* World, a mesh as particle) emits one particle per `Emit(1)`; every device
-   simulates its own copy from the same moment.
-6. **Real hits instead of decoration:** put a [Hit Source](#hit-source) on the tool's model (Ray; or Particles for the
-   particle shot of step 5) and a [Hit Target](#hit-target) on every target. Count scores from the target's On Hit —
-   the relay buttons stay only for the shot effect everyone sees ([4.40](#hit-target)).
-
-*Pitfalls:* an effect wired straight to On Use Started is seen only by the holder. `SetActive` on a relay does not stop
-`Press()` — use `SetInteractable` ([4.1](#interactive-button-pitfalls)). A hand that reaches a relay's trigger presses
-it unless *Hands Press* is off (an older app ignores that), so keep it inside the model as well.
-
-<a id="recipe-load-from-object"></a>
-
-#### 7.11 Loading or refilling from another object
-
-*Goal:* a magazine, cartridge or bottle is held to a device; the device fills up, the source empties — once, the same
-for everyone, and never a free fill.
-
-*Why these parts:* A sensor button and a Synced Timer: both levels are set in one On Completed and cannot disagree; keys
-switched by level and snap state: a key that exists only while loading is allowed gives no free fill.
-
-**In a location** (one prefab): one sensor is enough, because both levels can sit on the station.
-
-1. **Sensor:** an [Interactive Button](#interactive-button) `Sensor` on the device (Button mode, *Networked* on, a
-   small trigger where the source is held, *Trigger Tags* = `full-source` and *Hands Press* off so a hand loads
-   nothing; *Trigger Object Names* = `FullKey` as well for apps before 2026-10-08, where a hand presses too).
-2. **Source:** a [Grabbable Spawner](#grabbable-spawner) whose model has a small trigger child `FullKey` with a Tag
-   Component `full-source`; a
-   [Synced Value](#synced-value) `SourceLevel` on the station → On Reached Min: `FullKey` `SetActive(false)`, On Left
-   Min: `SetActive(true)`.
-3. **Transfer:** `Sensor` On Press Started → a [Synced Timer](#synced-timer) `Transfer` (Countdown 2 s) `StartTimer()`;
-   `Transfer` On Completed → the device level `SetValue(6)` and `SourceLevel.SetValue(0)`. Both change in one place,
-   so they cannot disagree. A refill button → `SourceLevel.SetValue(6)`.
-
-**Between two placed models** (two Spawnable Objects cannot reference each other, so each needs its own sensor):
-
-1. **Device model:** a sensor `Load` (*Trigger Object Names* = `TransferKey`; from 2026-10-08 better a tag on the key
-   and *Hands Press* off, as in the location variant) → On Press Started → its own timer
-   `Loading` `StartTimer()` → On Completed → its level `SetValue(6)`; a small trigger `DeviceKey` where the source sits.
-2. **Source model:** a sensor `Feed` (*Trigger Object Names* = `DeviceKey`) → On Press Started → its timer `Feeding`
-   `StartTimer()`; `Feeding` On Started → `TransferKey` `SetActive(true)`, On Completed → `TransferKey`
-   `SetActive(false)` and its level `SetValue(0)`. Its level On Reached Min → `Feed.SetInteractable(false)`, On Left
-   Min → `SetInteractable(true)`; `TransferKey` starts switched off.
-3. The device loads only while the source really empties. If only one sensor sees the contact — slid in from the side,
-   a flickering contact, refilled while inside — nothing happens instead of a free fill. What remains: pulled away in
-   the first moment, the source empties without loading.
-
-<a id="recipe-load-after-snap"></a>**With a Snap Drop Zone that holds the source** (a magazine well): let the snap do the
-positioning and switch the `DeviceKey` on only **after** it — then it does not matter how the source was put in.
-
-4. **Key only when it may load:** put `DeviceKey` under two empty objects, `WhenSnapped` (starts switched off) >
-   `WhenEmpty`. The zone's On Snapped → `WhenSnapped.SetActive(true)`, On Unsnapped → `SetActive(false)`; the device
-   level On Reached Min → `WhenEmpty.SetActive(true)`, On Left Min → `SetActive(false)`. The key exists only while both
-   hold — an AND without any logic component, and only absolute calls from state events (R4). A key switched on inside
-   the sensor presses it like one that slides in.
-5. **Place the key on an allowed side:** a key that appears in place is judged from the sensor's centre to the key's
-   centre. With the source's sensor taking only *Down* (so hands from above do not press it), the key's centre sits
-   a little **below** the sensor's centre in the snapped pose.
-6. **Refill inside:** switch the source's sensor with its level (On Reached Min → `Feed` `SetActive(false)`, On Left
-   Min → `SetActive(true)`) instead of *Set Interactable*: refilled in the well, it reappears around the key and loads.
-   *Set Interactable* would not press again, because the key never entered.
-
-What it gives: put in upside down, from the side or turned, the source snaps straight and loads; a full source in a
-full device stays full and loads as soon as the device is empty (a reserve). With two people every device sees the key
-appear, and the transfer still runs once; someone joining while a full source sits in a full device's well starts
-nothing (tested in a RAUM development editor with two clients; not yet in a released app).
-
-*Pitfalls:* a source key shown "while full" lets the device fill whenever only the device's sensor fires. Keys are
-judged by *Allowed Press Directions* like hands ([4.1](#interactive-button-pitfalls)) — also when a
-[Snap Drop Zone](#snap-drop-zone) pulls the source in: inserted from the side, it snaps but the one-sided sensor is not
-pressed (use steps 4–6). A Snap Drop Zone that holds the source in a placed model needs *Allowed Tags* and a snap
-point where the source prefab's origin should sit ([which point lands](#snap-drop-zone-origin-change)); its box follows the model's scale
-only in RAUM apps with core fix SDK-95 ([placed scale](#snap-drop-zone-placed-scale)).
-
-<a id="recipe-out-of-reach"></a>
-
-#### 7.12 A part for a place out of reach (funnel, high socket)
-
-*Goal:* the part belongs into something people cannot reach — a funnel 2.5 m up, a socket on the ceiling — and nothing
-can be thrown in RAUM. Held up below it, the part is taken in, and everyone sees it arrive up there.
-
-*Why these parts:* A Snap Drop Zone at hand height: nothing can be thrown, and its snap point must stay inside its box;
-a Synced Timer driving an animated copy: the arrival is the same for everyone and late joiners, without physics.
-
-1. **Zone at hand height:** a [Snap Drop Zone](#snap-drop-zone) about 1.9 m above the floor, below or in front of the
-   target, with *Allowed Tags* for the part. Its snap point stays **inside** its box — move the whole zone, never only
-   the box with *Trigger Offset* (a snap point up in the funnel pulls the part out of the box, and it is unsnapped at
-   once: [pitfall](#snap-drop-zone-touch-box)). The part stays where it was held.
-2. **Arrival up top:** On Snapped → a [Synced Timer](#synced-timer) `Arrive` (Countdown, e.g. 3 s) `StartTimer()`;
-   `Arrive` On Progress Changed → an [Animator Set Float](#helper-components) that drives the *Motion Time* of an
-   animated copy of the part (from the funnel along its way). Same on every device and for late joiners, no physics.
-3. **Result:** `Arrive` On Completed → whatever the part unlocks (`SetOn(true)`, `Select(1)`), or an
-   [Event Gate](#event-gate) input with the zone as Source when more conditions count.
-4. A [Reset Area](#reset-area) on the station puts zone, timer and copy back.
-
-*Pitfalls:* boxes of neighbouring zones must not overlap when you move the zone to hand height (`snap-zones-overlap`).
-
-<a id="recipe-escape-room"></a>
-
-#### 7.13 Escape room: three riddles in a row, with errors and a time
-
-*Goal:* a drawer, a picture and a key must be solved in this order; a wrong order is counted, the time runs from the
-start button, and the vault opens at the end. The attempt, with its time and its error count, is listed.
-
-*Why these parts:* Step Sequence: the order is the condition and wrong steps are counted; `Errors.Increment()` from On
-Wrong Step: synced calls from that moment run once; *Record At Complete*: time and errors land on the attempt; *Fire
-Once*: the vault opens once.
-
-1. **Records and time:** a [Record Store](#record-store), a [Synced Timer](#synced-timer) `Clock` (Stopwatch) and a
-   [Synced Value](#synced-value) `Errors` (start 0). The store lists `Errors` under *Record At Complete*.
-2. **Start:** a Start button → On Clicked: store `Begin()` **and** `Clock` `Restart()`. The attempt is open before
-   anything can complete it.
-3. **The sequence:** a [Step Sequence](#step-sequence) with three steps, each with a Source — step 0 the drawer's
-   [Interactive Hinge](#interactive-hinge), State *Open*; step 1 the picture's [Synced Selector](#synced-selector),
-   State *Option is selected*, the right option; step 2 the key's [Snap Drop Zone](#snap-drop-zone), State *Occupied*.
-   *On Wrong Step* Count Only, *Fire Once* on. Keep it and its sources always active, outside switched areas.
-4. **Errors:** On Wrong Step → `Errors` `Increment()` (a moment: runs once for everyone, whoever did the wrong step).
-5. **The end:** On Completed → the vault's Interactive Hinge `Open()`, `Clock` `Pause()`, store `Complete()`. With
-   *Fire Once* it fires once, at the moment of solving — not again for people who join later.
-6. **Start over:** a [Reset Area](#reset-area) with *Ordered Reset* over the room (the Step Sequence below it, *Keep Record Stores* on so
-   the records stay): drawer, picture, key and sequence go back to the start together.
-
-*Pitfalls:* the attempt must be open before the sequence can complete (`Begin()` from the Start button, step 2) —
-otherwise `Complete()` has nothing to complete. Put the sequence **below** the Reset Area with *Ordered Reset*, else
-parts going back can count as wrong steps ([4.37 pitfalls](#step-sequence-pitfalls)). Until it is completed, a drawer closed again after
-being opened sets the sequence back to step 0 (*Regression*); with *Fire Once* it stays solved once completed.
-
-*Variant: with feedback and a score.* Add a [Feedback](#feedback) on the vault (visible geometry) and one at the room's
-entrance. Step Sequence On Wrong Step → the entrance Feedback `PlayFail()` (a moment: everyone present hears it once);
-On Completed (*Fire Once*) → the vault Feedback `PlaySuccess()`. The key's place: its [Snap Drop Zone](#snap-drop-zone)
-with *Allowed Tags* = `key` and **Accept Wrong Parts** on — a wrong key snaps but does not count as *Occupied* (the
-step stays open); its On Snapped Wrong → a Feedback `PlayFail()` at the keyhole (a state event: only Feedback, set
-calls — never `Errors` `Increment()`). The score: on the Record Store, *Computed At Complete* Key `score`, Expression
-`max(0, 1000 - Errors * 50 - round(duration))` (`Errors` is the *Record At Complete* key of step 1); a
-[Record Table](#record-table) sorted Highest Value First, *Sort Key* `score`, *Completed Only*, columns Place,
-Duration, Value `Errors`, Value `score`.
-
-<a id="recipe-poll"></a>
-
-#### 7.14 Poll: everyone a grade, the average and turnout on the wall
-
-*Goal:* everyone votes 1 to 5, the wall shows the average and how many voted, a vote can be withdrawn, and the host
-starts a new poll.
-
-*Why these parts:* Group Value: one vote per person, everyone sees average and turnout; `SetMine` from a networked On
-Clicked: counts for the presser only; a gate *At least N people counted*: the average is *Start Value* while nobody
-voted.
-
-1. **The votes:** a [Group Value](#group-value) `Poll` with Min 1, Max 5, *Integer* on, *Who Counts* = Who Set A Value.
-2. **Vote buttons:** five Interactive Buttons in Button mode with *Networked* on; their On Clicked → `Poll`
-   `SetMine(1)` … `SetMine(5)`. A networked press counts for the person who pressed.
-3. **The wall:** a [Value Display](#value-display) "Average 0.0" (Prefix `Average `, Format `0.0`, *Value* empty) ← `Poll`
-   On Average Changed → `SetNumber`; a second Value Display "N votes" (Suffix ` votes`) ← On Count Changed →
-   `SetNumber`.
-4. **No votes yet:** an [Event Gate](#event-gate) with the input Source = `Poll`, State *At least N people counted*,
-   People 1. On Satisfied shows the average, On Unsatisfied shows "no votes yet" — while nobody voted the average is
-   Start Value, not a real average.
-5. **Withdraw:** a Withdraw button → On Clicked → `Poll` `ResetMine()`: this person is no longer counted.
-6. **New poll:** a host-only button under a [Role Visibility](#role-visibility) → On Clicked → `Poll` `ResetAll()`.
-
-*Variants:* **Lock after voting** — an Event Gate with the input Source = `Poll`, State *This person's value is
-counted*; the vote buttons below an [Interaction Scope](#interaction-scope) with the condition *Event Gate Satisfied*
-(that gate) and *Invert*; the Withdraw button outside the scope. **Late voters keep counting** — switch *Keep When
-Left* on: people who vote and then leave stay in the result.
-
-*Pitfalls:* from a networked button only the person who pressed votes (not every device). A vote pressed within about a
-second of *New poll* is lost. Call `SetMine` / `ResetMine` from On Clicked, never `AddMine` from a shared state event
-([4.38 pitfalls](#group-value-pitfalls)).
-
-<a id="recipe-laser-tag"></a>
-
-#### 7.15 Laser tag light
-
-*Goal:* two teams shoot each other with blasters; everyone has three hit points, a hit person is sent to a jail
-and can come back, each team sees its score.
-
-*Why these parts:* People Hit Targets per team: a hit scores on the shooter's device (On Hit) and hurts on the victim's
-(On Local Hit); Group Values: hit points and scores belong to a person; `out` in its own *Group*: taking it keeps the
-team badge.
-
-1. **Teams and out:** [Player Badges](#player-badge) `red` and `blue` in one group ([7.9](#recipe-team-game)), and a badge
-   `out` in **its own group** — taking it never removes the team badge.
-2. **The blaster:** a [Grabbable Spawner](#grabbable-spawner) with *Enable Use*; on its model a [Hit Source](#hit-source)
-   (Ray, *Automatic* off, *Cooldown* 0.3). Hit Source On Scored → a [Tool Vibration](#tool-vibration) `Pulse()`.
-   (A Hit Source belongs on the model, not on the spawner object.)
-3. **The targets:** one [Hit Target](#hit-target) *People*, anywhere in the location, per team: `HitRed` (*Badge* red,
-   *Ignore Shooter Badges* red and out) and `HitBlue` (*Badge* blue, *Ignore Shooter Badges* blue and out).
-4. **Hit points:** a [Group Value](#group-value) `HP` with Start Value 3, Min 0, Max 3, *Integer*, *Who Counts*
-   Everyone Present. On Local Hit of both targets → `HP.AddMine(-1)` (it runs on the person who was hit).
-5. **Scores:** Group Values `RedScore` (*Badge* red, Integer, Max 999) and `BlueScore` (likewise, *Badge* blue). `HitBlue`
-   On Hit → `RedScore.IncrementMine()`; `HitRed` On Hit → `BlueScore.IncrementMine()` (it runs on the shooter, so the
-   shooter's team scores). Value Displays ← the scores' On Sum Changed → `SetNumber`.
-6. **Out:** `HP` On Mine Reached Min → `Jail.TeleportMe()` and `out.GiveToMe()`; `Jail` is a
-   [Teleport Destination](#teleport-destination) out of sight and out of reach of the arena.
-7. **Back in:** a jail exit button below an [Interaction Scope](#interaction-scope) (*Badges* = `out`, *Usable For*
-   Holders) → On Clicked → `out.TakeFromMe()`, `HP.ResetMine()` and `Arena.TeleportMe()` — every call acts for the person
-   who pressed.
-8. **A new game:** a [Reset Area](#reset-area) over the arena with *Keep Player Badges* on.
-
-*Variant:* shooting plates instead of people — Hit Targets *This Object* on the plates and an Event Gate with the source
-*Hit at least N times* (N = 3) that knocks a plate down.
-
-*Pitfalls:* shooting people in jail still scores — build the jail out of sight and reach of the arena (a filter "badge
-but not out" is planned). Score from On Hit, damage from On Local Hit; the Check tab warns about the wrong side
-([4.40 pitfalls](#hit-target-pitfalls)).
-
-<a id="recipe-configurator-price"></a>
-
-#### 7.16 A configurator with a live price
-
-*Goal:* a sign shows the price of the chosen motor, length and quantity — live, the same for everyone — with the price
-per piece and a lamp "in budget".
-
-*Why these parts:* Value Formula *Continuous*: the price is derived from shared inputs and needs no storage or sync; an
-Event Gate on the formula: "in budget" is a threshold on that result.
-
-1. **The inputs:** a [Synced Selector](#synced-selector) `Motor` with three options (Basic, Plus, Pro; one button per
-   option in Button mode, *Networked* on); an [Interactive Slide](#interactive-slide) `Length` (Min 0, Max 1); a
-   [Synced Value](#synced-value) `Pieces` (*Integer*, Min 1, Max 99, Start Value 1) with buttons whose On Clicked call
-   `Increment()`, `Add(5)` and `Decrement()`.
-2. **The price:** a [Value Formula](#value-formula) `Price` on the station root, Mode Continuous. Expression
-   `9900 + pick(motor, 0, 1500, 3200) + round(length * 10) * 120 + if(pieces >= 10, -500, 0)`. Rows: `motor` ←
-   `Motor` · Selected index, `length` ← `Length` · Position, `pieces` ← `Pieces` · Value. Round Digits 0, Format
-   `#,##0`, Suffix ` €`. Look at the preview in the Inspector: `= 9,900 €`, without play mode.
-3. **The sign:** `Price` On Text Changed → the text's `text` (*Dynamic string*). The text follows by itself, for people
-   who join later too.
-4. **Per piece:** a second formula `Per piece` with the expression `price / pieces`; row `price` ← Value Formula `Price` ·
-   Value. Round Digits 2, Format `#,##0.00` → a second text.
-5. **In budget:** an [Event Gate](#event-gate) with one input, Source = `Price`, State *Formula value is at most*, Limit
-   13 500. On Satisfied → the lamp on, On Unsatisfied → off.
-
-With the values above: 9,900 € at the start, 13,100 € with Motor Pro, 13,700 € with Length 0.5 (the lamp goes off), 13,200 €
-and 1,200.00 per piece with 11 pieces (the lamp is on again).
-
-*Variants:* **Delivery time** — a second formula `max(2, 5 + round(length * 4))`. **Quantity tiers** —
-`if(pieces >= 50, -1500, if(pieces >= 10, -500, 0))` instead of the single discount. **Each person their own offer** —
-make `Pieces` and `Motor` *Networked* off (the Check tab notes the local result; leave it).
-
-*Pitfalls:* `pick` needs one value per option (`formula-pick-short`); give `Pieces` Min 1, or write
-`if(pieces > 0, price / pieces, 0)`, otherwise 0 pieces is an error and the sign shows *On Error Value*; type decimals with
-a point; the Synced Value's *Smooth Seconds* does not change the result ([4.41 pitfalls](#value-formula-pitfalls)).
-
-<a id="recipe-damage-per-person"></a>
-
-#### 7.17 Damage per person, depending on the body part
-
-*Goal:* every person has 100 hit points; a hit takes 20 in the head, 10 in the torso and 5 in the hands — each person's
-own value, the result computed once, on the device of the person who was hit.
-
-*Why these parts:* *On Call* formula with a Group Value *Target*: damage is "old value plus change" in one moment,
-written for the hit person; On Local Hit: it runs on that person's device with the part of this very hit.
-
-1. **The hit points:** a [Group Value](#group-value) `HP` with Start Value 100, Min 0, Max 100, *Integer*, *Who Counts*
-   Everyone Present.
-2. **The target:** a [Hit Target](#hit-target) `Hit` with *Targets* People, all *Body Parts*, anywhere in the location; the
-   shooters carry a [Hit Source](#hit-source) as in [7.15](#recipe-laser-tag).
-3. **The damage:** a [Value Formula](#value-formula) `Damage`, **Mode On Call**, Target = `HP`. Expression
-   `clamp(HP - 10 * pick(part, 0, 2, 1, 0, 0.5), 0, 100)`. Rows: `HP` ← `HP` · This person's value, `part` ← `Hit` · Last hit
-   part. Round Digits 0. (`pick` counts from 0: 0 none, 1 head ×2, 2 torso ×1, 3 unused, 4 hands ×0.5.)
-4. **The wiring:** `Hit` On Local Hit → `Damage` `Evaluate()`. It runs on the device of the person hit, reads their
-   own `HP` and the part of this very hit, and writes their own entry (`SetMine`).
-5. **Show it:** `HP` On Mine Changed → a [Value Display](#value-display) `SetNumber` on a sign at the arena, or a bar
-   from On Mine Normalized Changed. The event runs on every device for its own person, so the same sign shows each
-   person their **own** HP.
-6. **Out:** `HP` On Mine Reached Min → `Jail.TeleportMe()` as in 7.15 step 6.
-
-*Variants:* **Damage by team or weapon** — more rows (a [Synced Selector](#synced-selector) `Weapon` index) in the
-expression: `10 * pick(weapon, 1, 2) * pick(part, 0, 2, 1, 0, 0.5)`. **A team total** — `HP` *Sum* in another formula or a
-Value Display ← On Sum Changed. **Armour** — `max(1, 10 - armor) * …`.
-
-*Pitfalls:* call `Evaluate()` from **On Local Hit** (the victim's device, a moment) — never from On Hit (the shooter's
-device would write the shooter's HP) and never from a state event ([4.41 pitfalls](#value-formula-pitfalls)). *Last hit part*
-means the victim's hit only inside On Local Hit. Another person's HP is not readable by a formula (*This person's value*
-is yours): to show everyone's HP use the Group Value's *Sum* / *Average* / *Lowest*. A number over other people's heads
-is therefore not possible, and an [Attach To Player](#attach-to-player) copy does not receive events wired to its
-template. Score the shooter from On Hit.
-
-<a id="recipe-record-score"></a>
-
-#### 7.18 Score evaluation from the Record Store: input, percent of a target, "Passed"
-
-*Goal:* a learner enters four measured values for one of three cases (an assessment form, e.g. four body regions),
-presses Done, and gets a percentage against the target value of that case. The result is stored with the attempt, the
-trainer sees everyone's best, and the learner gets a "Passed" panel at 80 % or more. A trainer's button starts a new
-round.
-
-*Why these parts:* *One Per Person* + *Networked* off inputs: each learner's values belong to their own attempt;
-*Computed At Complete*: the score is stored once, never recomputed; *Mine* query + gate: "Passed" is per person;
-`StartNewRound()`: a fresh view, no reset.
-
-1. **The store:** a [Record Store](#record-store) `Assessment`, *Concurrent Attempts* = One Per Person, *Max Records* 30.
-   Per learner a [Synced Selector](#synced-selector) with *Networked* **off** for each input — `Case` (3 options) and
-   `F_Kopf`, `F_Arme`, `F_Rumpf`, `F_Beine` (options = the values 0…N) — each with a "+" and a "−" button
-   (*Networked* off) → `SelectNext()` / `SelectPrevious()`. A Synced Value works too with *Networked* off; with it
-   on it is shared by everyone and would give every record the same number.
-2. **Start and Done:** a Start button (*Networked* off) → `Assessment` `Begin()`. The Done button (*Networked* off) →
-   On Clicked, in this order: `RecordValue(Case)`, `RecordValue(F_Kopf)`, `RecordValue(F_Arme)`, `RecordValue(F_Rumpf)`,
-   `RecordValue(F_Beine)`, then `Complete()`. All six calls of the press are one change; the formulas below see every
-   value.
-3. **The formulas:** on `Assessment`, [Computed At Complete](#record-store-computed), in this order:
-
-   | Key | Expression |
-   |---|---|
-   | `F_Sum` | `F_Kopf + F_Arme + F_Rumpf + F_Beine` |
-   | `F_Soll` | `pick(Case, 12.4, 31.2, 8.6)` |
-   | `F_Pct` | `clamp(100 - abs(F_Sum - F_Soll) / F_Soll * 100, 0, 100)` |
-
-   `pick(Case, …)` takes the target of the chosen case (0 = the first). The keys are plain words, so they are written
-   bare; a key with a space would need `value("…")`.
-4. **A learner's own result:** a [Record Table](#record-table) in front of the learner, *Rows* = Mine, *Rounds* =
-   Current, Sort Newest First, columns Attempt, Value `F_Sum`, Value `F_Pct` (Format `0`), No Rows Text `No result yet`
-   → TextMeshPro `text` (*Dynamic string*).
-5. **The trainer's board:** a second table below a [Role Visibility](#role-visibility) for the trainer: *Rows* = Best Per
-   Person, Sort Highest Value First, Sort Key `F_Pct`, Completed Only, Max Rows 10, *Show My Row When Cut*, Person =
-   *Names*, columns Place, Person, Value `F_Pct` (Format `0`).
-6. **"Passed":** a [Value Formula](#value-formula) `MyLastPct`: expression `pct`, one row `pct` with Source
-   `Assessment`, Member *Query*, *Pick* *My last completed (time)*, then Field = Value and Key `F_Pct` (Last, Value,
-   Mine, completed only). Then an
-   [Event Gate](#event-gate) with one input: Source `MyLastPct`, State *Formula value is at least*, Limit 80. On
-   Satisfied → show the "Passed" panel, On Unsatisfied → hide it. While the learner has no record yet, the formula is in
-   its error state (Last with nothing to read) and the gate reads "no" — no panel, no 0 %. Set *Use Empty Value* on the
-   query to show 0 instead.
-7. **New round:** a trainer's button (*Networked* off, below the Role Visibility) → `Assessment` `StartNewRound()`; a
-   Value Display "Round N" (Prefix `Round `) ← `Assessment` On Round Changed → `SetNumber`. The learners' *Rounds* =
-   Current table is empty again; the trainer's Best Per Person table can keep *Rounds* = All.
-
-*Variants:* **Best score of the class on the wall:** a Value Formula with the row `best` ← *Pick* *Best by key (Max)*,
-Key `F_Pct`, Who Everyone; shown on a [Value Display](#value-display). **Several attempts, the best counts:** the gate
-reads a Max query (*My best (Max)*, Max of `F_Pct`, Mine) instead of the last one. **A lamp after three finished
-attempts:** a query (Count, Record, Mine, completed) and the gate source *Formula value is at least* 3.
-
-*Variant: attempt 2 of 3.* A [Value Formula](#value-formula) `TriesUsed`: expression `done`, one row `done` ←
-`Assessment` · Query, *Pick* *Count of mine* (Count, Record, Mine), then *Rounds* Current and *Completed Only* off (an
-aborted try counts too); Round Digits 0. A second formula `TryText`: expression `min(used + 1, 3)`, row `used` ← Value
-Formula `TriesUsed` · Value, Format `0`, Prefix `Attempt `, Suffix ` of 3` → On Text Changed → the learner's panel. An
-[Event Gate](#event-gate) `NoTriesLeft` with the source `TriesUsed`, *Formula value is at least*, Limit 3; the Start
-button below an [Interaction Scope](#interaction-scope) with the condition *Event Gate Satisfied* = `NoTriesLeft`,
-*Invert* on, *Reach* This Person. A running attempt is not counted (queries read finished attempts), so the learner
-sees "Attempt 1 of 3" during the first try. The trainer's New round (step 7) gives everyone three new tries. Count never
-fails (0 with no records), so no *Use Empty Value* is needed. The gate is per person (the Check tab warns,
-`event-gate-local-source` — leave it): drive only this person's controls from it.
-
-*Pitfalls:* the Done press is one change — a refused `RecordValue` (store full, limit) leaves a key missing and
-`F_Pct` stays out; show On Change Denied and On Compute Failed on the learner's panel. Change an expression and the old
-records keep their old numbers: raise *Schema Version*. The "Passed" gate is **per person** (a Mine query is this device
-only): drive local things from it (a panel, a sound), not a networked setter. Do not wire Done as a networked button
-together with the selectors (the store runs once for the presser, the selectors would step on every device).
-
-<a id="recipe-sorting"></a>
-
-#### 7.19 Sorting task with right / wrong feedback
-
-*Goal:* round and square parts go onto their trays. Every part fits on every tray, but the tray shows whether it is
-right, everyone sees it, and a light comes on when all parts are right.
-
-*Why these parts:* *Accept Wrong Parts*: a wrong part snaps and is reported instead of floating; Feedback on the tray:
-the shared On Snapped plays it on every device; Snap Zone Group: it counts right parts only.
-
-1. **Parts:** a [Grabbable Spawner](#grabbable-spawner) per part, with a Tag Component on its collider:
-   `round` or `square`.
-2. **Places:** a [Snap Drop Zone](#snap-drop-zone) per tray, *Allowed Tags* = `round` (or `square`), **Accept Wrong
-   Parts** on.
-3. **Feedback:** a [Feedback](#feedback) on each tray's **visible geometry** (not on the zone: its outline is hidden
-   while a part is in). Zone On Snapped → that Feedback `PlaySuccess()`; On Snapped Wrong → `PlayFail()`.
-4. **Lamps:** per tray a green and a red lamp (Asset Toggle State `Show()` / `Hide()`, or an object's `SetActive`).
-   On Snapped → green on; On Snapped Wrong → red on; On Unsnapped → both off.
-5. **All right:** a [Snap Zone Group](#snap-zone-group) over the zones; On All Occupied → the "done" light. It counts
-   right parts only.
-6. **Any mistake:** an [Event Gate](#event-gate) (*Any Of*) with one input per zone, source *Holds a wrong part* → a
-   "something is wrong" sign.
-7. **Again:** a [Reset Area](#reset-area) over the station. The reset itself plays no feedback.
-
-*Variant "refuse":* *Accept Wrong Parts* off. A wrong part does not snap; On Wrong Object Released → `PlayFail()` gives
-the buzz to the person who let it go (only them), and the part floats where it was let go.
-
-*Pitfalls:* a joiner arriving while a wrong part is in sees the red lamp, but hears no buzz (feedback is never
-replayed). Locking: a wrong part is never locked.
-
-<a id="recipe-team-race"></a>
-
-#### 7.20 A team race: per-person points, a team scoreboard, first team to N wins
-
-*Goal:* people join red or blue and press +1; every point belongs to the person, the team is the badge they hold now
-(switching teams carries the points); a board ranks the teams, the leading team's light is on, a tie lights a "Tie"
-light, the first team to 5 wins and the +1 locks; a reset starts the next game.
-
-*Why these parts:* Group Value: points belong to the person; Group Ranking: teams are the badges held now, the leader is
-worked out on every device; *Fire Once* gates below an *Ordered Reset* Reset Area: the win fires once per reset.
-
-1. **Teams:** two [Player Badges](#player-badge) `red` and `blue`, *Group* `team` (a person is in one team at a time),
-   *Max Holders* 0. Join and leave buttons as in [7.9](#recipe-team-game) step 1 (Networked, below a
-   [Badge Visibility](#badge-visibility)).
-2. **Points per person:** a [Group Value](#group-value) `Points` — Start Value 0, Min 0, Max 99, *Integer* on, *Who
-   Counts* = Who Set A Value, *Keep When Left* off.
-3. **One +1 button for everybody:** a button `+1` (Button mode, *Networked* on) below an
-   [Interaction Scope](#interaction-scope) with *Badges* = red and blue (*Usable For* Holders), so only people in a team
-   can press. On Clicked → `Points` `AddMine(1)`. A networked press counts for the person who pressed.
-4. **The board:** a TextMeshPro `Board` and a [Group Ranking](#group-ranking) next to it: *Group Value* = `Points`,
-   *Rows* = Teams, *Teams* = red (*Label* "Red") and blue (*Label* "Blue"), *Team Value* = Sum, *Order* = Best First,
-   *Hide Empty* on, *Max Rows* 2, *No Rows Text* "No points yet". On Text Changed → the TextMeshPro *text* (Dynamic
-   string).
-5. **Lights:** a light object per team, active only while its team leads: Teams → red On Leading → `SetActive(true)`,
-   On Not Leading → `SetActive(false)` (the same for blue). A `Tie` light: On Tie → `SetActive(true)`, On No Tie →
-   `SetActive(false)`. Say on the sign that the lights mean "leads", not "is in the team".
-6. **The win:** a Synced Selector `Winner` (option 0 empty, option 1 "Red wins", option 2 "Blue wins"). Per team an
-   [Event Gate](#event-gate) (*All Of*, *Fire Once*) with two inputs: Source = the Group Ranking, State *Leader is team
-   N*, Team 1 for red (2 for blue), and Source = the Group Ranking, State *Top value at least*, Limit 5. On Satisfied →
-   `Winner.Select(1)` (blue: `Select(2)`). Build both gates **before** the next step.
-7. **Lock the +1 after the win:** on the Interaction Scope of step 3 add two conditions *Event Gate Satisfied*, one per
-   win gate, both with *Invert* on.
-8. **The people's board (optional):** a second TextMeshPro `Players` and a second Group Ranking: *Rows* = Persons,
-   *Person* = You Only, *Hide Zero* on, *Max Rows* 3, *No Rows Text* "-". Your own row says "You".
-9. **A new game:** a [Reset Area](#reset-area) over the whole station with **Ordered Reset on** and **Keep Player
-   Badges on** (the teams stay). It contains the Group Value, the gates and the selector. A reset button → On Clicked →
-   the Reset Area `ResetAll()`: the points are back to 0, the board shows "No points yet", the winner is gone and the
-   gates are ready again.
-
-*Variant: top 5 players* — only step 8, with *Max Rows* 5 and a bigger sign: no teams needed, no badges.
-
-*Variant: fewest errors* — a Group Value `Errors` instead of `Points`, the Group Ranking with *Lowest First* and *Hide
-Empty* on; the win by *Leader is team N* alone (no *Top value* input), for example after the last question.
-
-*Pitfalls:* a person who leaves takes their points out of their team (use [7.9](#recipe-team-game) when points must
-stay with the team); a tie at 5 means no winner until the next point; the Reset Area needs **Ordered Reset** or the
-winner can fire a second time after a reset; the +1 button calls `AddMine` from On Clicked only — never from a state
-event ([4.38 pitfalls](#group-value-pitfalls), [4.43 pitfalls](#group-ranking-pitfalls)).
-
-<a id="recipe-quiz-teams"></a>
-
-#### 7.21 Quiz per person with a team score and a ranking
-
-*Goal:* everyone answers three questions alone, presses Done and sees "2 of 3"; a board ranks the teams red and blue by
-their members' correct answers, a top 5 shows the best players, and the trainer's table lists every finished quiz.
-
-*Why these parts:* answers must differ per person — selectors with *Networked* off; the count must reach the team
-board — an On Call formula writes it into a [Group Value](#group-value) (*SetMine*), which a [Group
-Ranking](#group-ranking) adds up per team.
-
-1. **Teams:** two [Player Badges](#player-badge) `red` and `blue`, *Group* `team`, *Max Holders* 0; join buttons as in
-   [7.20](#recipe-team-race) step 1. A badge *Group* is one name for the whole session: two games that both use
-   `team` share their teams — give each game its own group name.
-2. **The store:** a [Record Store](#record-store) `Quiz`, *Concurrent Attempts* One Per Person, *Max Records* 40.
-3. **Answers per person:** per question a [Synced Selector](#synced-selector) `A1`, `A2`, `A3` with **Networked off**,
-   *Save With Session* off, *Start Selection* −1, one option per answer with that answer's button (Button mode) in the
-   option; the option's *Active When Selected* = a mark on the button. The option buttons select only on the
-   presser's device, so every person sees their own choice.
-4. **The count:** a [Group Value](#group-value) `Correct` — Min 0, Max 3, *Integer* on, *Who Counts* Who Set A Value, no
-   *Badge* (a badge of the `team` group would empty the other team). A [Value Formula](#value-formula) `Score`, **Mode
-   On Call**, Target = `Correct`, Round Digits 0. Expression `(a1 = 2) + (a2 = 0) + (a3 = 1)` (the index of each right
-   answer; an unanswered question is −1 and counts 0). Rows: `a1` ← `A1` · Selected index, `a2` ← `A2`, `a3` ← `A3`.
-5. **Start and Done** (both buttons *Networked* off): Start → On Clicked: `Quiz` `Begin()`. `Quiz` On Local Attempt
-   Started → `A1` `Deselect()`, `A2` `Deselect()`, `A3` `Deselect()`. Done → On Clicked, in this order: `Score`
-   `Evaluate()` (writes this person's `Correct`), `Quiz` `RecordValue(Correct)`, `Quiz` `Complete()`. A value read right
-   after `SetMine` in the same event is already current, so the record gets the new count.
-6. **Answer only during the own quiz:** the answer buttons and Done below an [Interaction Scope](#interaction-scope) with
-   one condition *Event Gate Satisfied* → an [Event Gate](#event-gate) `MyQuizOpen` whose only input has the source
-   `Quiz` *This person's attempt is running*; the condition's *Reach* This Person. Start stays outside the scope. The
-   Check tab warns about the gate (`event-gate-local-source`) — leave it.
-7. **My result:** a [Value Display](#value-display) (Prefix `You: `, Suffix ` of 3`, *Value* empty) ← `Correct` On Mine
-   Changed → `SetNumber`. It runs on each device for its own person.
-8. **The team board:** a [Group Ranking](#group-ranking) next to `Correct`: *Rows* Teams, *Teams* red (*Label* "Red")
-   and blue (*Label* "Blue"), *Team Value* Sum, *Order* Best First, *No Rows Text* "No answers yet" → On Text Changed →
-   a TextMeshPro *text* (Dynamic string). A second Group Ranking with *Rows* Persons, *Person* You Only, *Hide Zero*,
-   *Max Rows* 5 for the top players.
-9. **The trainer:** a [Record Table](#record-table) on `Quiz` below a [Role Visibility](#role-visibility): *Rows* All,
-   *Rounds* Current, *Person* Names, columns Person, Value `Correct` (Header `Correct`), Status. A trainer's button
-   (*Networked* on) → `Correct` `ResetAll()` and `Quiz` `StartNewRound()` for the next group; the table then starts
-   empty.
-
-*Variants:* **Teams of different size** — *Team Value* Average, so the bigger team does not win by numbers.
-**Points per question** — weight the comparisons: `(a1 = 2) * 10 + (a2 = 0) * 20 + (a3 = 1) * 10`, *Max* of `Correct`
-= the total. **A "Passed" panel** — an Event Gate with the source `Correct` *This person's value at least*, Limit 2 →
-On Satisfied / On Unsatisfied → the person's own panel.
-
-*Pitfalls:* the answer selectors **must** be *Networked* off — a networked selector gives everyone the same answers.
-Keep Start and Done *Networked* off too, as in [7.18](#recipe-record-score): each press then runs only on the
-presser's device. Never call `Evaluate()` (with a Target) from a state event
-([4.41 pitfalls](#value-formula-pitfalls)). The team board counts each person's **latest** Done; a person who leaves
-takes their answers out of their team ([4.43 pitfalls](#group-ranking-pitfalls)).
-
-<a id="recipe-tournament-rounds"></a>
-
-#### 7.22 A timed tournament in rounds
-
-*Goal:* the trainer opens round 1, 2, 3 …; players join a round, score points for 90 seconds, and at the time-out every
-player's points are stored with their attempt. One table shows this round, a second one the best result of each player
-over all rounds, and a sign says "Round 3".
-
-*Why these parts:* the [Record Store](#record-store) keeps one attempt per player (One Per Person) and stamps it with
-the round (`StartNewRound()`); the points live in a [Group Value](#group-value) during the round, because the store
-records values only at the end.
-
-1. **The store:** a [Record Store](#record-store) `Tournament`, *Concurrent Attempts* One Per Person, *Max Records* 60.
-2. **The points:** a [Group Value](#group-value) `Points` — Min 0, Max 999, *Integer* on, *Who Counts* Who Set A Value.
-   The game's own controls (a +1 button, a Hit Target's On Hit as in [7.24](#recipe-shooting-top)) → `Points`
-   `AddMine(1)` / `IncrementMine()` — from On Clicked or a one-device moment only.
-3. **The clock:** a [Synced Timer](#synced-timer) `RoundClock`, Countdown, *Duration* 90, *Save With Session* off; a
-   [Timer Display](#timer-display) shows it.
-4. **The trainer's buttons** (*Networked* on, below a [Role Visibility](#role-visibility)): **New round** → On Clicked:
-   `Tournament` `StartNewRound()`, `Points` `ResetAll()`, `RoundClock` `ResetTimer()`. **Go** → `RoundClock`
-   `StartTimer()`. **End round** → `Tournament` `AbortAll()` (only for leftovers, step 7).
-5. **Joining:** a Join button (*Networked* off) → `Tournament` `Begin()` — after New round, so the attempt carries the
-   new round. Lock it while the clock runs: Join below an [Interaction Scope](#interaction-scope) with the condition
-   *Event Gate Satisfied* → a gate `ClockRunning` (source `RoundClock` *Running*); *Invert* on the scope's condition,
-   so the gate keeps meaning "the clock runs".
-6. **Play only in the own round:** the game's controls below an Interaction Scope with the condition *Event Gate
-   Satisfied* → a gate `MyRoundLive`, *All Of*: input 0 `Tournament` *This person's attempt is running*, input 1
-   `RoundClock` *Running*; the condition's *Reach* This Person. The Check tab warns about `MyRoundLive`
-   (`event-gate-local-source`) — leave it.
-7. **Time's up:** `RoundClock` On Completed → `Tournament` `RecordValue(Points)`, then `Tournament` `CompleteAll()`
-   (App from API level 6, [app version](#app-version)). The moment runs on every device, and each call acts for that
-   device's own person: every player's device stores **their** points and completes **their** attempt, at the moment of
-   the call. `CompleteAll()` is quiet where there is no attempt; on a spectator's device only `RecordValue(Points)` gives
-   one On Change Denied `no-attempt` per time-out — harmless. A player whose device does not run the moment (headset
-   asleep, rejoining in that second) does not stay open: the host completes what is still open about 1.5 s later, with
-   the same end time and the values stored so far (without that player's final `RecordValue`). Before API level 6 use `Complete()` in its place
-   (two On Change Denied per spectator, the Check tab warns with `record-per-person-mark-state`; a player who missed the
-   moment keeps a running attempt until the trainer's End round → `AbortAll()` ends it as aborted, without points).
-8. **"Round N":** a [Value Display](#value-display) (Prefix `Round `) ← `Tournament` On Round Changed → `SetNumber`.
-9. **The tables:** a [Record Table](#record-table) `This round`: *Rows* All, *Rounds* Current, Sort Highest Value First,
-   *Sort Key* `Points`, *Completed Only*, columns Place, Person, Value `Points`. A second one `Best`: *Rows* Best Per
-   Person, *Rounds* All, Sort Highest Value First, *Sort Key* `Points`, *Completed Only*, *Show My Row When Cut*, columns
-   Place, Person, Value `Points`. During the round, a [Group Ranking](#group-ranking) (*Rows* Persons, *Hide Zero*,
-   *Max Rows* 5) on `Points` shows the live order.
-
-*Variants:* **A bonus or a penalty in the stored score** — *Computed At Complete* on `Tournament`, Key `score`,
-Expression `value("Points", 0) * 10 - marks("foul") * 5` (a foul button → `Mark("foul")`, *Networked* off), and both
-tables sorted by `score` ([Computed at complete](#record-store-computed)). **A round that just ends** — when a timed-out
-round needs no score, the timer's On Completed → `AbortAll()` instead of step 7 (the Check tab calls that fine; an
-aborted attempt computes nothing). With *Computed At Complete* the score comes out the same through `CompleteAll()`.
-
-*Pitfalls:* do **not** wire On Change Denied of this store to a sound or a [Feedback](#feedback): every spectator's
-device gets `no-attempt` at each time-out. `StartNewRound()` only from a button, never from a state event
-([Rounds](#record-store-rounds)). A Join pressed **before** New round belongs to the old round. A point scored within
-about a second of New round (`ResetAll()`) is lost. A full store refuses Join (On Begin Denied): wire On Full to a hint
-for the trainer and free places with `DeleteOldest()` — `ClearAll()` also sets the round back to 0. The duration of
-these attempts runs from Join, not from Go: leave the Duration column out. With many players the time-out writes queue
-for a second or two before the tables fill.
-
-<a id="recipe-leader-crown"></a>
-
-#### 7.23 A crown for the leader
-
-*Goal:* whoever has the most points wears a crown above their head — everyone sees it, it moves to the next leader at
-once, and nobody wears it while two people share the lead or nobody has scored.
-
-*Why these parts:* "I lead" is per person — the Group Ranking's *My place* read by a formula; the crown must be seen
-on that person by everyone — a [Player Badge](#player-badge) they take, shown by [Attach To
-Player](#attach-to-player).
-
-1. **The points:** a [Group Value](#group-value) `Points` (as in [7.20](#recipe-team-race) or [7.24](#recipe-shooting-top)).
-2. **The ranking:** a [Group Ranking](#group-ranking) `Players` on `Points`, *Rows* Persons, *Hide Zero* on (nobody
-   leads with 0).
-3. **"Is it me?":** a [Value Formula](#value-formula) `IAmFirst`, Mode Continuous, Round Digits 0, expression
-   `myplace = 1`; row `myplace` ← `Players` · My place. It is **this device only** on purpose: each device asks for its
-   own person.
-4. **The decision:** an [Event Gate](#event-gate) `CrownMe`, *All Of*: input 0 Source `IAmFirst`, State *Formula value
-   is at least*, Limit 1; input 1 Source `Players`, State *Leader is team N*, Team 1 (with *Persons*: one person leads
-   alone — a tie gives no crown). The Check tab warns (`event-gate-local-source`) — leave it.
-5. **The badge:** a [Player Badge](#player-badge) `crown`, *Max Holders* 0, no *Group* (it must not replace a team
-   badge). `CrownMe` On Satisfied → `crown` `GiveToMe()`; On Unsatisfied → `crown` `TakeFromMe()`. Set calls from a
-   state event: each device gives or takes the badge for its own person, late joiners included.
-6. **The crown:** your crown model with an [Attach To Player](#attach-to-player), *Anchor* Head, *Offset Position* y 0.3,
-   *Badge* = `crown`, *Apply To* Everyone.
-
-*Variants:* **The leading team wears it** — per team a gate `RedCrown`, *All Of*: `Players` (here *Rows* Teams) *Leader
-is team N* Team 1, and the badge `red` *This person holds it* → On Satisfied / On Unsatisfied → `crown`
-`GiveToMe()` / `TakeFromMe()`; the same for blue with Team 2. **The top 3 get a ring** — `myplace >= 1 and myplace <= 3`
-and a second badge with an Attach To Player at Root.
-
-*Pitfalls:* you do not see your own crown (your own head is hidden from your cameras, [4.39](#attach-to-player-pitfalls));
-show "You lead!" from `crown` On Local Gained / On Local Lost on a panel. Do not use *Tie* inside the formula
-(`myplace = 1 and tie = 0`): it mixes a this-device value with a shared one (`formula-local-in-shared`) — the gate's
-second input does the same job. Do not give the badge *Max Holders* 1: the new leader's `GiveToMe()` can arrive before
-the old leader's `TakeFromMe()` and is denied. When a tie breaks, the formula follows the ranking one frame later: the
-old leader's gate is satisfied for that frame, so On Local Gained / On Local Lost can flash once — the end state is
-right; do not wire a sound to them.
-
-<a id="recipe-shooting-top"></a>
-
-#### 7.24 Shooting gallery with the top shooters
-
-*Goal:* a 60-second round at a gallery of plates: every hit counts for the shooter, a board shows the top 5, each
-shooter sees their own hits and accuracy, the plates chime when hit and are only up while the round runs.
-
-*Why these parts:* hits are decided on the shooter's device — [Hit Target](#hit-target) On Hit → the shooter's own
-entry of a [Group Value](#group-value); the [Group Ranking](#group-ranking) turns those entries into a top 5 without
-names.
-
-1. **The blasters:** [Grabbable Spawners](#grabbable-spawner) with *Enable Use*, on each model a [Hit Source](#hit-source)
-   (Mode Ray, *Shoot On Use* on, *Cooldown* 0.3). Hit Source On Scored → a [Tool Vibration](#tool-vibration) `Pulse()`.
-2. **The plates:** below one parent `Plates`, each plate with a [Hit Target](#hit-target) (*Targets* This Object) and a
-   [Feedback](#feedback) on its visible model. Plate On Hit Effect → that Feedback `PlaySuccess()` (every device, at
-   the plate).
-3. **The score:** Group Values `Hits` and `Shots` — Min 0, Max 999, *Integer* on, *Who Counts* Who Set A Value. Every
-   plate's On Hit → `Hits` `IncrementMine()` (it runs on the shooter). Every Hit Source's On Shot → `Shots`
-   `IncrementMine()` (the shooter's device).
-4. **The round:** a [Synced Timer](#synced-timer) `Clock`, Countdown 60, *Save With Session* off (a restored ride
-   counts as arrived, [§4.31](#ride-area), so a saved round would run on without its ride), with a
-   [Timer Display](#timer-display). A Start button (*Networked* on) → On Clicked: `Hits` `ResetAll()`, `Shots`
-   `ResetAll()`, `Clock` `Restart()`.
-5. **Plates up only while it runs:** an [Event Gate](#event-gate) `Live` with one input, Source `Clock`, State
-   *Running* → On Satisfied → `Plates` `SetActive(true)`, On Unsatisfied → `Plates` `SetActive(false)`. A hidden plate
-   cannot be hit, so nothing scores before Start or after the time.
-6. **The top 5:** a [Group Ranking](#group-ranking) on `Hits`: *Rows* Persons, *Person* You Only, *Hide Zero* on,
-   *Max Rows* 5, *No Rows Text* "No hits yet" → On Text Changed → the board's TextMeshPro *text*.
-7. **My numbers:** a [Value Formula](#value-formula) `Accuracy`, Mode Continuous, expression
-   `if(shots > 0, hits / shots * 100, 0)`, rows `hits` ← `Hits` · This person's value, `shots` ← `Shots` · This
-   person's value, Round Digits 0, Format `0`, Prefix `Accuracy `, Suffix ` %` → On Text Changed → a text at the stand. Each
-   device shows its own person's accuracy.
-
-*Variants:* **Knock-down plates** — an Event Gate per plate with the source *Hit at least N times* (N = 3) and a
-[Reset Area](#reset-area) over `Plates`, reset from Start ([4.40 use cases](#hit-target-use-cases)). **A crown for the
-best shooter** — [7.23](#recipe-leader-crown) on `Hits`. **Results kept over rounds** — make it a tournament
-([7.22](#recipe-tournament-rounds)) with `Hits` as the points.
-
-*Pitfalls:* score from **On Hit** (the shooter), never from On Local Hit or On Hit Effect — the Check tab warns
-(`hit-score-from-local-hit`, `hit-step-from-effect`). Do not mix a this-person value with a shared one in
-`Accuracy` (hits per second with the `Clock`'s *Elapsed s* is mixed: `formula-local-in-shared`). Hits are trusted from
-the shooter's device: fine for fun, not for prizes ([4.40 pitfalls](#hit-target-pitfalls)). Test with two different
-accounts — one account on two devices is one person.
-
-<a id="recipe-ready-check"></a>
-
-#### 7.25 Everyone ready?
-
-*Goal:* every player presses "Ready"; a sign shows "3 of 5 ready", and when all are ready the door opens, the countdown
-starts and a chime plays — once.
-
-*Why these parts:* readiness is a value per person that everyone must see added up — a [Group Value](#group-value)
-with *Everyone Present*; "all of them" is its shared source *Everyone counted at the threshold*.
-
-1. **Players:** a [Player Badge](#player-badge) `player` (*Max Holders* 0) and a Join button (*Networked* on) →
-   `player` `GiveToMe()` — so spectators are not waited for.
-2. **The readiness:** a Group Value `Ready` — Start Value 0, Min 0, Max 1, *Integer* on, *Badge* `player`, *Who
-   Counts* Everyone Present, *Count Threshold* 1.
-3. **The buttons** (*Networked* on): Ready → On Clicked: `Ready` `SetMine(1)`; Not ready → `Ready` `SetMine(0)`.
-4. **The sign:** a [Value Display](#value-display) (Suffix ` of`) ← `Ready` On Count At Threshold Changed → `SetNumber`,
-   and next to it a second one (Suffix ` ready`) ← On Count Changed → `SetNumber`: "3 of" "5 ready".
-5. **Go:** an [Event Gate](#event-gate) `AllReady` with one input, Source `Ready`, State *Everyone counted at the
-   threshold*; **Fire Once** on. On Satisfied → the door's [Interactive Hinge](#interactive-hinge) `Open()`, the
-   [Synced Timer](#synced-timer) `StartTimer()` and a [Feedback](#feedback) `PlaySuccess()` at the door. Fire Once is
-   right here: the door and the timer keep their own shared state, so late joiners see them open and running without the
-   event.
-6. **Again:** a [Reset Area](#reset-area) with *Ordered Reset* and *Keep Player Badges* over the gate, `Ready`, the door
-   and the timer; a reset button → `ResetAll()`. The values go back to 0 and the Fire Once gate fires again only after
-   everyone has pressed Ready anew.
-
-*Pitfalls:* *Everyone Present* means everyone in the session (with the *Badge*: every holder), not everyone near the
-station — a player who presses Join after the start counts as not ready, but the Fire Once gate has already fired. A player
-who leaves drops out, so the rest can be "all ready" without them. With nobody counted the gate stays off. The Ready
-button may call `SetMine`, never `AddMine` from a state event ([4.38 pitfalls](#group-value-pitfalls)).
-
-<a id="recipe-progress-bar"></a>
-
-#### 7.26 A progress bar for a station
-
-*Goal:* an assembly station with four parts to place and then three checks in a set order shows one bar and a
-percentage for everyone; at 50 % and at 100 % a chime plays, and "done" lights up at 100 %.
-
-*Why these parts:* the [Value Formula](#value-formula) adds up the progress of two different parts — the [Snap Zone
-Group](#snap-zone-group)'s *Occupied zones* and the [Step Sequence](#step-sequence)'s *Current step* — and stays the
-same on every device because both are shared.
-
-1. **The parts:** four [Snap Drop Zones](#snap-drop-zone) below a Snap Zone Group `Parts`.
-2. **The checks:** a Step Sequence `Checks` with three steps, each with *Source* = its toggle button's *On*
-   ([4.37](#step-sequence)). Sources keep the order (a step done too early is a wrong step); `SetStepDone(i)` from a
-   button does not check the order.
-3. **The progress:** a Value Formula `Progress` on the station root, Mode Continuous, expression
-   `(parts + checks) / 7 * 100`; rows `parts` ← `Parts` · Occupied zones, `checks` ← `Checks` · Current step; Round
-   Digits 0, Format `0`, Suffix ` %`.
-4. **The bar:** `Progress` On Value Changed → an [Animator Set Float](#helper-components) `SetValue` (*Dynamic float*)
-   whose parameter drives the bar's fill. The value arrives as 0…100: use a 1D blend tree on that parameter with the
-   thresholds 0 (empty) and 100 (full). A *Motion Time* clip or a UI Image `fillAmount` needs 0…1 — give it a second
-   formula `(parts + checks) / 7`. On Text Changed → the percentage text.
-5. **Milestones:** two [Event Gates](#event-gate) with one input each, Source `Progress`, State *Formula value is at
-   least*, Limit 50 and Limit 100, *Fire Once* on. On Satisfied → a [Feedback](#feedback) `PlaySuccess()` on the
-   station. The "done" light needs a third gate (Limit 100, *Fire Once* **off**): On Satisfied → `SetActive(true)`,
-   On Unsatisfied → `SetActive(false)`. A Fire Once gate never fires On Unsatisfied, and a late joiner inherits
-   "already fired" without the event, so a light on it would stay on after a part is removed and stay off for joiners.
-6. **Again:** a [Reset Area](#reset-area) with *Ordered Reset* over the station, the gates and the sequence below it —
-   the reset re-arms the Fire Once gates (the chimes).
-
-*Variants:* **Weighted parts** — `parts / 4 * 60 + checks / 3 * 40`. **Time left as a second bar** — a formula
-`remaining / 120` on a countdown Synced Timer's *Remaining s*, Round Digits 2 (a timer changes every frame:
-`formula-timer-unrounded` with more digits). **Per person** — progress that differs per person belongs in a Group Value
-(`SetMine`), see [4.38](#group-value-use-cases).
-
-*Pitfalls:* Round Digits sets how often the events fire — keep 0 for a percentage. A part taken out lowers the bar;
-with Fire Once the milestone chime does not repeat until the reset. Put the formula and the gates on an object that is
-active from the start (`formula-inactive-at-start`).
-
-<a id="recipe-theremin"></a>
-
-#### 7.27 A theremin
-
-*Goal:* a rod and a ring on a plinth make a tone: the right hand near the rod sets the pitch (closer is higher), the
-left hand above the ring sets the loudness (higher is louder), taking the left hand away stops it. Everyone hears the
-same tone, from the same player.
-
-*Why these parts:* two [Position Values](#position-value) turn the two hands into numbers, and plain Unity wiring
-(*Dynamic float*) carries them straight into one AudioSource — no script, no Animator, no steps. The Exponential curve
-makes equal hand movements sound like equal steps.
-
-1. **The speaker:** an object `Speaker` with an AudioSource: a looping tone clip, *Loop* and *Play On Awake* on,
-   *Volume* 0, *Spatial Blend* 1 and **Spatialize** on, *Min Distance* 1, *Max Distance* 10. Optional: an
-   AudioLowPassFilter (3000 Hz) takes the edge off the tone.
-2. **The pitch:** a Position Value `Antenna` on the rod: *Shape* Distance, *Distance To* Line, *Line Length* 0.5,
-   *Min Distance* 0.05, *Max Distance* 0.6; *Source* Person, *Anchor* Hand Right, *Who* Whoever Is Inside. *Distance*:
-   *Value At Start* 2, *Value At End* 0.5, *Curve* Exponential, *On Exit* Hold, *Rest Value* 1; *Smooth Seconds* 0.05,
-   *Round Digits* −1. **On Distance Changed** → the AudioSource `pitch` (*Dynamic float*).
-3. **The loudness:** a Position Value `Loop volume` over the ring: *Shape* Box, *Center* 0, 0.2, 0, *Size* 0.3, 0.25,
-   0.3; *Anchor* Hand Left, *Who* Whoever Is Inside. *Y*: 0 → 1, *On Exit* Go To Rest, *Rest Value* 0; *Smooth Seconds*
-   0.05, *Round Digits* −1. **On Y Changed** → the AudioSource `volume` (*Dynamic float*).
-4. **The light:** a light `Playing`; `Loop volume` On Entered → `SetActive(true)`, On Exited → `SetActive(false)`.
-
-*Variants:* **One player on each device** — *Only Me* on both Position Values; every device then plays its own tone.
-**A conductor** — drop the pitch part and send the ring's Y to a Music Speaker Group `SetLevel`. **Steady pitch** —
-*Round Digits* 1 makes the pitch move in steps of a tenth.
-
-*Pitfalls:* With two people at it, the one who joined the session earliest (someone who leaves and comes back keeps their place in that order) plays both parts for everyone (two
-components, two selections: the hands may belong to different people — use *Only Me* on both for one player per
-device). The pitch is *Hold*: after the right hand leaves, the tone keeps its last pitch (silent when the left hand is
-away). A remote player's hand is delayed like their avatar. Spatialize on, or the tone has no position in the room.
-
-<a id="recipe-timed-quiz"></a>
-
-#### 7.28 A timed quiz: a countdown per question, points per question
-
-*Goal:* three questions one after the other, 20 seconds each. Everyone sees the same question and countdown, and the
-quiz moves on by itself at the time-out. Each person answers alone and scores per question. At the end everyone sees
-"You: 20 of 30" and a ranking of the best players; a reset starts the next group.
-
-*Why these parts:* the question on screen and the countdown are shared, so they are a networked [Synced
-Selector](#synced-selector) `Phase` and a [Synced Timer](#synced-timer) per question, chained by On Completed (a moment
-on every device: set calls only, [R4](#rules)). The answers differ per person: selectors with *Networked* off. At every
-time-out each device scores its own person's answer with an *On Call* [Value Formula](#value-formula) that writes into
-a [Group Value](#group-value) (bridge 2 of [3.8](#parts-reach)). [7.21](#recipe-quiz-teams) scores once at Done and
-[7.22](#recipe-tournament-rounds) ends an attempt at a time-out; this recipe scores after every question.
-
-**Parts** (put `Phase`, the timers, the formulas and `Points` on an object that stays active, not in a panel)
-- `Phase`: Synced Selector, *Networked* on, *Save With Session* off, *Start Selection* 0, options Lobby, Q1, Q2, Q3,
-  Result. Each option's *Active When Selected* is its panel.
-- `T1`, `T2`, `T3`: Synced Timers, Countdown, *Duration* 20, *Auto Start* off, *Save With Session* off. A [Timer
-  Display](#timer-display) in each question panel shows the time.
-- `A1`, `A2`, `A3`: Synced Selectors, **Networked off**, *Save With Session* off, *Start Selection* −1, one option per
-  answer; the answer buttons (Button mode, **Networked off**) sit in the options, the option's *Active When Selected*
-  is a mark on its button.
-- `Points`: Group Value, Min 0, Max 30, *Integer* on, *Who Counts* Who Set A Value, no *Badge*, *Keep When Left* off,
-  *Save With Session* off.
-- `F1`, `F2`, `F3`: Value Formulas, *Mode* On Call, *Target* `Points`, *Round Digits* 0, expression
-  `p + (an = cn) * pts`. Rows: `p` ← `Points` *This person's value*, `an` ← `A1` / `A2` / `A3` *Selected index*, `cn` a
-  constant (the number of the right answer, counted from 0), `pts` a constant (10). An unanswered question is −1 and
-  scores 0.
-- The start button (Button mode, *Networked* on, *Allowed Roles* the Presenter preset, [3.5](#roles)), a [Value
-  Display](#value-display) `YouDisplay` (Prefix `You: `, Suffix ` of 30`, *Value* empty), a [Group
-  Ranking](#group-ranking) (*Rows* Persons, *Person* You Only, *Hide Zero* on, *Max Rows* 5) on `Points`, and the
-  panels with their TextMeshPro texts.
-
-**Wiring**
-
-| Event | Call |
-|---|---|
-| Start button, On Clicked | `Phase.Select(1)`, `T1.StartTimer()`, and `A1`, `A2`, `A3` `Deselect()` (a component with *Networked* off is called on every device for itself, [1](#networked-buttons)): the marks of the last group go |
-| `T1` On Completed | `F1.Evaluate()`, `Phase.Select(2)`, `T2.StartTimer()` |
-| `T2` On Completed | `F2.Evaluate()`, `Phase.Select(3)`, `T3.StartTimer()` |
-| `T3` On Completed | `F3.Evaluate()`, `Phase.Select(4)` |
-| `Points` On Mine Changed (float) | `YouDisplay` `SetNumber` (*Dynamic float*); `YouDisplay` On Text Changed → TextMeshPro `text` (*Dynamic string*) |
-| Group Ranking On Text Changed | the ranking's TextMeshPro `text` (*Dynamic string*) |
-| Reset (a trainer's hold button, [7.3](#recipe-hold-to-confirm)) On Completed | a Reset Area over the whole quiz `ResetAll()`: `Phase` back to the Lobby, the timers to Ready, `Points` cleared |
-
-**What each person sees**
-
-| Who | Sees |
-|---|---|
-| Everyone | the same question and countdown, then the ranking |
-| A player | a mark on their own answer only; "You: n of 30" after each time-out |
-| Someone who joins mid-quiz | the current question and countdown at once (shared state); no answers yet, the first score comes with the next time-out |
-| Someone who comes back (same account) | the quiz where it stands; their points count again ([Group Value](#group-value-multiplayer)); a question that ended while they were away scored nothing for them, and their answers were only on their device |
-| The host leaves | nothing: the question and the points are room state, and every device ends a countdown by itself on the shared clock |
-| A saved session | nothing is saved on purpose; the next session starts in the Lobby |
-
-*Pitfalls:* the time-out is a moment on every device and is not repeated, so a device that is offline in that second
-scores nothing for that question. The Check tab notes `Evaluate()` from a timer's On Completed as Info
-(`formula-from-timer-moment`); with a Group Value as *Target* that is the intended way. The answer selectors and their
-buttons **must** be *Networked* off, or everyone gets one answer ([7.21](#recipe-quiz-teams)). Never `Evaluate()` from a
-state event. A person who leaves drops out of the ranking while away; for team points that stay with the team see
-[7.32](#recipe-team-points-stay). Results kept per person, a table for the trainer and a round per group: add the
-[Record Store](#record-store) of [7.22](#recipe-tournament-rounds) (`RecordValue(Points)` and `Complete()` in `T3` On
-Completed); nothing reads them out of RAUM yet ([SDK-168](#what-the-sdk-does-not-do)).
-
-<a id="recipe-key-door"></a>
-
-#### 7.29 A door that a key opens, relocks when the key comes out, and a way out from inside
-
-*Goal:* a grabbable key snaps into a lock next to a door; while it sits there the door is open for everyone. Taking the
-key out locks the door again. People inside always get out through a button on the inside wall.
-
-*Why these parts:* a [Snap Drop Zone](#snap-drop-zone) with *Allowed Tags* only takes the key, and its *Occupied* state is
-shared; an [Event Gate](#event-gate) follows it, and the gate's two state events drive the door with set calls only. A
-hinge with *Locked* on cannot be moved by hand, but `Open()` and `Close()` from events still work ([4.2](#interactive-hinge)),
-so the inside button needs no key.
-
-**Parts**
-- `Key`: a [Grabbable Spawner](#grabbable-spawner) with the key model as child, and a Tag Component `roomkey` on the
-  model (*Tag Children* on).
-- `Lock`: a Spawner_SnapDropZone next to the door, *Allowed Tags* `roomkey`, *Size* no larger than the slot, **Lock
-  Snapped Object off** (the key has to come out by hand), the arrow along the way the key is pushed in. Where the key
-  lands on the arrow and what a snapped part must touch: [6.1](#snap-drop-zone).
-- `KeyInLock`: Event Gate, *All Of*, one input: Source `Lock`, State *Occupied*; *Fire Once* off.
-- `Door`: Interactive Hinge, *Locked* on, *Save With Session* off (a saved open door would stand open with an empty
-  lock; snap zones are never saved).
-- `ExitButton`: Interactive Button, Button mode, *Networked* on, on the inside wall.
-- `RelockTimer`: Synced Timer, Countdown 10, *Auto Start* off, *Save With Session* off.
-- `RelockGate`: Event Gate, *All Of*, *Fire Once* off, two inputs: Source `RelockTimer` State *Completed*; Source
-  `Lock` State *Occupied* with **Invert** on.
-
-**Wiring**
-
-| Event | Call |
-|---|---|
-| `KeyInLock` On Satisfied | `Door.Open()` |
-| `KeyInLock` On Unsatisfied | `Door.Close()` |
-| `ExitButton` On Clicked | `Door.Open()`, `RelockTimer.Restart()` |
-| `RelockGate` On Satisfied | `Door.Close()` |
-
-`Open()` and `Close()` are set calls: safe from the gates' state events, which run again for late joiners. `Restart()` is
-a step call and belongs to On Clicked. The relock gate closes the door ten seconds after an exit, but only when the key
-is not in the lock; with the key in, the door stays open as the key says.
-
-**What each person sees**
-
-| Who | Sees |
-|---|---|
-| Everyone | the key snap in and the door swing open, the key come out and the door close; anyone can walk through an open door |
-| Someone inside | the exit button opens the door for everyone; it closes by itself ten seconds later when the key is out |
-| Someone who joins or comes back | the door as it is now (the angle and the lock are room state) |
-| The host leaves | nothing: the lock, the door and both gates are room state or derived from it |
-| A saved session | the door starts closed, the key at its spawner, the lock empty |
-
-*Pitfalls:* the open door is open for **everyone**, not only for the person with the key; who may open it by hand, or a
-door closed for one person, is another build: [3.4](#which-one-intents). *Lock Snapped Object* on keeps the key in until
-`SetLocked(false)`, `Unsnap()` or a Reset Area, which defeats "relock when the key comes out". Give the door no
-Open/Close Button: *Locked* blocks it. A wall or door leaf with a collider stops the teleport pointer, an in-scene
-teleporter does not ([4.2 pitfalls](#interactive-hinge-pitfalls)); a door makes a conversation private only through a Voice
-Zone *When Closed*. Put the exit button where everyone inside can reach it: with the key out it is the only way through.
-
-<a id="recipe-people-count"></a>
-
-#### 7.30 A sign with the number of people in a room
-
-*Goal:* a sign at the door says "People inside: 3" and follows people coming and going, also for someone who has just
-arrived.
-
-*Why these parts:* the [Presence Zone](#presence-zone) counts people by where their head is, and its count is shared
-state; a [Value Display](#value-display) shows any number an event hands over (`SetNumber`, *Value* left empty), so no
-Synced Value is needed.
-
-**Parts**
-- `RoomInside`: an empty object with the room's trigger collider (Is Trigger on), no mesh on it, not below a Role or Badge
-  Visibility; Presence Zone, *Min Dwell Seconds* 1, *Required Count* 1.
-- `DoorSign`: Value Display, *Value* empty, *Format* `0`, *Prefix* `People inside: `, and a TextMeshPro text.
-
-**Wiring**
-
-| Event | Call |
-|---|---|
-| `RoomInside` On Count Changed (int) | `DoorSign` `SetNumber` (*Dynamic int*) |
-| `DoorSign` On Text Changed | the TextMeshPro `text` (*Dynamic string*) |
-
-**What each person sees**
-
-| Who | Sees |
-|---|---|
-| Everyone | the same number |
-| Someone who joins later | the current number at once: On Count Changed is a state event |
-| Someone who loses the connection | stops counting once the room marks them as gone (about 10 s); counted again when they are back |
-| The host leaves | nothing: each person's presence is a flag on their own player |
-| A saved session | the count is never saved; it starts from the people who are there |
-
-*Pitfalls:* at **On Local Entered** the zone's count, and a Value Formula's *People inside*, do not include the person who
-just entered, because the event runs before the recount. That is the number of **others**: do not subtract one for it, and
-do not use On Local Entered for the sign (use On Count Changed). People count after *Min Dwell Seconds*, so someone
-walking through is not counted. A mesh on the zone object blocks the teleport pointer ([4.18](#presence-zone)). The zone
-counts; it does not name anyone ([SDK-170](#what-the-sdk-does-not-do)). Greeting each person who walks in:
-[3.4](#which-one-intents).
-
-<a id="recipe-shuttle-levers"></a>
-
-#### 7.31 A shuttle between two platforms with a hold lever on each platform
-
-*Goal:* a shuttle runs between platform A and platform B. A lever at each platform sends it to the other side when you
-hold it for two seconds, and only while the shuttle stands at that platform. The person who held the lever has time to
-step aboard.
-
-*Why these parts:* a [Ride Area](#ride-area) with two stops; a lever is an Interactive Button (Hold) with a [Hold
-Action](#hold-action), whose On Completed runs once, on the device of the person who held it, so its call counts once.
-No Ride Area condition exists, so a [Synced Selector](#synced-selector) `Where`, set by the ride's arrival, tells the
-levers where the shuttle is. *Departure Delay* is the time to board.
-
-**Parts**
-- `Shuttle`: Ride Area, Motion Stops, stops A (0) and B (1) with the **same marker rotation**, markers outside the Ride
-  Area, *Departure Delay* 6 (the boarding time); seats or a stand point as Spawner_TeleportDestination below it
-  ([6.2](#teleport-destination)). Put it at stop A in the editor.
-- `Where`: Synced Selector, *Networked* on, options AtA (0), AtB (1), *Save With Session* off, on an object that stays
-  active.
-- `LeverA` (platform A): a parent object with an Interactive Button (Hold mode, *Networked* on) and a Hold Action on the
-  parent: *Source* Button, *Required Seconds* 2, *When Interrupted* Start Over, *Repeatable* on, *Networked* on, *Save With
-  Session* off. An [Interaction Scope](#interaction-scope) on the parent with one condition *Selector Option*: `Where`,
-  option 0. Build it once and make it a prefab ([3.6](#prefabs)); `LeverB` is the instance with `Where` option 1.
-
-**Wiring**
-
-| Event | Call |
-|---|---|
-| `Shuttle` On Stop Reached (int) | `Where.Select(int)` (*Dynamic int*) |
-| `LeverA` Hold Action, On Completed | `Shuttle.GoToStop(1)` |
-| `LeverB` Hold Action, On Completed | `Shuttle.GoToStop(0)` |
-| A board button on each platform (optional) | the seat's `TeleportMe()` |
-
-On Stop Reached is a state event, so `Where` is right at the start and for late joiners; `Select(int)` is a set call. The
-lever's On Completed is the one place a start belongs: never On Done, which is state and would send the shuttle again for
-every late joiner.
-
-**What each person sees**
-
-| Who | Sees |
-|---|---|
-| The person holding the lever | the progress; after two seconds the shuttle starts after the boarding time |
-| Everyone | the same shuttle, at the same place, also mid-ride |
-| Someone who joins mid-ride | the shuttle where it is now |
-| Someone who leaves while holding the lever | the run is interrupted for everyone and free for the next person ([Hold Action](#hold-action)) |
-| The host leaves | nothing: the ride is computed from the shared session time |
-| A saved session | the shuttle starts at the stop it was saved at; a ride in progress counts as arrived |
-
-*Variant, one lever for both directions:* Wrap Around on and `Shuttle.Next()` from the Hold Action's On Completed. That is a
-step call, legal there only because On Completed runs once on one device; never from a state event or a timer.
-
-*Pitfalls:* On Started and a stop's On Leaving fire at the request, before the delay; *On Departed* (App from API level 6) marks the moment the shuttle
-really starts to move ([4.31](#ride-area)). A Synced Timer started by the lever counts the boarding time too; start it
-from *On Departed* to leave the boarding out. The levers are blocked by `Where` only: it changes at the arrival, not at the start. Keep the speed at 1.5 m/s or
-less ([4.31](#ride-area)). Desktop and phone visitors board with the
-board button ([1](#desktop-and-phone)).
-
-<a id="recipe-team-points-stay"></a>
-
-#### 7.32 Team points that stay with the team when someone leaves
-
-*Goal:* two teams collect points; a person who leaves, or switches team, does not take their points out of the team's
-total. A sign shows each team's points and who leads.
-
-*Why these parts:* a [Group Ranking](#group-ranking) reads the badges people hold now, so a leaver's points leave the team
-([4.43](#group-ranking-multiplayer)) — unless *Keep When Left* is on at the ranking **and** at its Group Value (no *Badge*;
-App from API level 6, [app version](#app-version)): then a leaver stays in the team they last held, and you need neither
-this recipe nor a Group Value per team. This recipe stays for a board without a ranking, for an older app, and for Hit
-Targets per team. A [Group Value](#group-value) *per team*, with *Keep When Left* on and **no Badge**,
-keeps every entry of a person who left and counts it in its sum ([Group Value](#group-value-multiplayer)). A Badge would
-drop a departed person, so it must stay empty; the team is decided by which Group Value a person's points go into.
-
-**Parts**
-- Two [Player Badges](#player-badge) `red` and `blue`, *Group* `team`, *Max Holders* 0, with join buttons as in
-  [7.20](#recipe-team-race) step 1.
-- Two Group Values `PointsRed` and `PointsBlue`: Min 0, Max 999, *Integer* on, *Who Counts* Who Set A Value, **no
-  *Badge***, ***Keep When Left* on**; *Save With Session* on when the points should survive the session.
-- A +1 button per team (Button mode, *Networked* on), each below an Interaction Scope with *Badges* = that team's badge
-  and *Usable For* Holders. Or a shooting game: a Hit Target per team on that team's plates, *Ignore Shooter Badges* =
-  the other team's badge.
-- A [Value Display](#value-display) per team and, for "Red leads by 3", a Value Formula `r - b` with two rows *Sum* of
-  `PointsRed` and `PointsBlue`.
-
-**Wiring**
-
-| Event | Call |
-|---|---|
-| Red +1 button, On Clicked | `PointsRed.AddMine(1)` |
-| Blue +1 button, On Clicked | `PointsBlue.AddMine(1)` |
-| Red Hit Target, On Hit (shooting variant) | `PointsRed.IncrementMine()` |
-| `PointsRed` On Sum Changed (float) | the red Value Display `SetNumber` (*Dynamic float*) |
-| `PointsBlue` On Sum Changed (float) | the blue Value Display `SetNumber` (*Dynamic float*) |
-| A trainer's reset | a Reset Area over the game `ResetAll()` (clears both Group Values) |
-
-*First team to N:* per team an Event Gate (*Fire Once*) with the source Group Value *Sum at least* N below a Reset Area with
-*Ordered Reset* ([7.20](#recipe-team-race) step 6).
-
-**What each person sees**
-
-| Who | Sees |
-|---|---|
-| Everyone | the same two totals |
-| A person who leaves | their points stay in their team's total |
-| Someone who comes back | their entry counts as before; their next points go to the team they now play for |
-| Someone who switches team | the points already scored stay in the old team's total; new points go to the new team's |
-| The host leaves | nothing: the entries are room state, one per person |
-| A saved session | with *Save With Session* on the totals are saved under hashed account ids and the next session starts with them |
-
-*Pitfalls:* the +1 buttons call `AddMine` from On Clicked only ([4.38 pitfalls](#group-value-pitfalls)). A person who is in
-no team has no +1 button; two Group Values are the whole bookkeeping, so a person's points follow the button or Hit Target
-they used, not their badge. *Keep When Left* keeps at most 100 people per Group Value; beyond that the oldest departed
-entries are dropped. The Check tab notes the room cost of each *Keep When Left* Group Value (`group-keep-budget`, Info).
-With one Group Value for everybody and a Group Ranking *Teams* on top, switch *Keep When Left* on at both and the
-ranking keeps the teams ([4.43](#group-ranking-multiplayer)).
-
-<a id="recipe-colour-variants"></a>
-
-#### 7.33 Colour variants of one model without duplicated meshes
-
-*Goal:* a sofa in four fabrics, chosen on a panel, the same for everyone and kept with the session — with one mesh in
-the bundle.
-
-*Why these parts:* a [Synced Selector](#synced-selector) holds the choice (shared, saved). The colour change is a Unity
-**Animator** on the model with one state per variant, switched by an **Animator Set Int** from the selector's On Selection
-Changed (int). Each state's clip keys the renderer's **material slot** (an object-reference curve on the Mesh Renderer's
-material), so the mesh exists once and only the material is swapped — no material instance per copy. Child models per
-variant ([4.10](#synced-selector-use-cases), *Seat variants*) duplicate the mesh: fine for a few small objects, not for a
-sofa of 40,000 triangles times four.
-
-**Parts**
-- A Synced Selector `Fabric` with four options, *Networked* on, *Save With Session* on; four buttons in Button mode listed
-  as its options (or any other input that calls `Select(n)`).
-- On the model: an Animator whose Controller has an int parameter `variant` and four states `V0` … `V3`. Each state has a
-  clip of a single frame that keys the Mesh Renderer's material slot 0 (Animation window: *Add Property → Mesh Renderer →
-  Materials → Element 0*) to that variant's material. Transitions from *Any State* to each state: condition `variant`
-  Equals n, **Has Exit Time** off, **Transition Duration** 0, *Can Transition To Self* off.
-- An **Animator Set Int** ([§5](#helper-components)) on the model with that Animator and *Parameter Name* `variant`.
-
-**Wiring**
-
-| Event | Call |
-|---|---|
-| `Fabric` On Selection Changed (int) | Animator Set Int `SetValue` (*Dynamic int*) |
-| Each fabric button, On Clicked | listed in the selector's options (the selector calls `Select(n)`) |
-
-**What each person sees**
-
-| Who | Sees |
-|---|---|
-| Everyone | the same fabric, switching at once |
-| A late joiner | the current one: On Selection Changed is state and runs for them |
-| A saved session | the saved one (*Save With Session* on the selector) |
-
-**Cost on Quest:** swapping a material reference costs nothing per frame. An animated **colour property** (`_BaseColor`
-keyed in the clip) creates a material instance per renderer and breaks batching — use it only on one or two objects. Child
-models per variant cost their vertices in memory even while hidden. Keep the variant materials on the same shader so the
-swap does not compile a new shader variant.
-
-*Pitfalls:* key the **material reference**, not a colour, in the Animation window. Keep the transitions at duration 0, so
-a late joiner sees the fabric at once and not a blend.
-
----
-
-<a id="recipe-capture-the-flag"></a>
-
-#### 7.34 Capture the flag: two teams, two flags, a board that counts captures
-
-*Goal:* red and blue each guard a flag at their base; a player carries the other team's flag to their own base and
-scores a capture; the flags go back, a board shows the captures, and blasters from [7.15](#recipe-laser-tag) can be added.
-Players spawn weapons and obstacles from the library; everything that holds shared state (teams, bases, flags, board,
-reset) is one content, a location or a Location Add-on.
-
-*Why these parts:* a flag must be grabbable by everyone and go back for the next round, so it is a
-[Grabbable Spawner](#grabbable-spawner) (a placed model never returns, [What the SDK does not do](#what-the-sdk-does-not-do)).
-A base is a [Snap Drop Zone](#snap-drop-zone) that accepts only the other team's flag by tag. The capture is the moment
-On Object Entered, which runs on the carrier's device, so a per-person set call there scores for the carrier; the Group
-Value's *Badge* makes sure only a member of that team scores. The board is a [Group Ranking](#group-ranking) *Teams*.
-
-**Parts**
-- [Player Badges](#player-badge) `red` and `blue` in one *Group* `team`, join buttons behind a
-  [Badge Visibility](#badge-visibility) (Everyone Else) → `GiveBalancedToMe()` for even teams ([7.9](#recipe-team-game)).
-- Two flags: Grabbable Spawners `FlagRed` and `FlagBlue`, the flag model as child with a collider and a Tag Component
-  `ctf-flag-red` / `ctf-flag-blue`.
-- Two home places: Snap Drop Zones `HomeRed` (*Start Snapped* = `FlagRed`, *Allowed Tags* `ctf-flag-red`) and `HomeBlue`.
-- Two capture places: Snap Drop Zones `CaptureRed` at the red base with *Allowed Tags* `ctf-flag-blue`, and `CaptureBlue`
-  at the blue base with `ctf-flag-red`.
-- Scores: [Group Values](#group-value) `RedCaptures` (*Badge* red, *Integer*, *Keep When Left* on) and `BlueCaptures`
-  (*Badge* blue); a Group Ranking *Teams* on a sign, *Team Value* Sum, On Text Changed → the sign's text; an Event Gate
-  *Top value at least N* → a winner panel (a Synced Selector `Result`), or a Synced Timer that ends the round.
-- Flag return: a [Synced Delay](#synced-delay) `FlagReturn` (*Seconds* 3) and a [Reset Area](#reset-area) `FlagReset`
-  over the two flag spawners and the four zones only (*Ordered Reset* on).
-- A round reset: a Reset Area over everything with *Keep Player Badges* on and a Hold button for the staff
-  ([7.3](#recipe-hold-to-confirm)).
-
-**Wiring**
-
-| Event | Call |
-|---|---|
-| `CaptureRed` On Object Entered | `RedCaptures.IncrementMine()`, `FlagReturn.StartDelay()` |
-| `CaptureBlue` On Object Entered | `BlueCaptures.IncrementMine()`, `FlagReturn.StartDelay()` |
-| `FlagReturn` On Elapsed | `FlagReset.ResetAll()` |
-| `RedCaptures` / `BlueCaptures` On Sum Changed | (read by the Group Ranking; nothing to wire) |
-| Winner gate On Satisfied | `Result.Select(1)` or `Result.Select(2)`; `Feedback.PlaySuccess()` |
-
-**What each person sees**
-
-| Who | Sees |
-|---|---|
-| The carrier | the flag in their hand; at the base the capture counts on their device and everyone's board moves |
-| Everyone | where both flags are (room objects), the board, the flags returning three seconds after a capture |
-| A late joiner | the flags where they are now, the captures so far, their team once they take a badge |
-| A person who leaves | their captures stay in the team's number (*Keep When Left*) |
-
-**With blasters:** add [7.15](#recipe-laser-tag) steps 2 to 7. Blasters may be Spawnable Objects placed by people (a Hit
-Source on the model); the People Hit Targets, hit points and jail stay in the add-on.
-
-*Pitfalls:* a hit carrier keeps the flag — nothing in the SDK takes an object out of a hand; if a hit must drop the flag,
-teleport the hit person to the jail with the flag and let the return delay bring it back, and tell your RAUM contact
-(a "drop on hit" call is on the SDK's list). A red player who carries the red flag into `CaptureBlue` scores nothing:
-`BlueCaptures` counts blue badges only — the tag filter on the zone and the badge on the value are the two checks. Do not
-score from On Snapped: it is state and runs on every device.
-
-<a id="recipe-back-to-start"></a>
-
-#### 7.35 Back to the start by an event: a portal, a respawn, everyone home at the end
-
-*Goal:* a person who steps into a portal (or off the course) lands at the start; when the round ends, everyone is
-teleported back to the lobby; a person hit in laser tag goes to jail. No script: the core's teleport is a Teleport
-Destination placeholder, and its `TeleportMe()` acts for the person whose device runs it.
-
-*Why these parts:* a [Teleport Destination](#teleport-destination) (`Spawner_TeleportDestination`) is the place; its
-`TeleportMe()` moves the person whose device runs the call — exactly as pointing at it would (seat drop, a moving Ride
-Area). The event decides **who**: an "On Local …" event moves only that person; a **moment** that every device sees
-(a timer's On Completed, a delay's On Elapsed) moves everyone present, each device its own person; a shared **state**
-event would move late joiners again (the Check tab warns: `teleport-me-from-state`).
-
-1. **The place:** a `Spawner_TeleportDestination` "Start" where people should land (its blue Z = where they face; a
-   seat with *Adjust To Seated*).
-2. **A portal or a fall:** a [Presence Zone](#presence-zone) over the portal floor (or a big flat zone below the
-   course); its On Local Entered → `Start.TeleportMe()`. Only the person who entered is moved. *Min Dwell Seconds* 0.
-3. **Everyone home at the end:** the round's [Synced Timer](#synced-timer) On Completed → `Lobby.TeleportMe()`. On
-   Completed is a moment on every device present: each device moves its own person, people joining later are not
-   moved. The same from a [Synced Delay](#synced-delay)'s On Elapsed or a Hold Action's On Done.
-4. **Jail on a hit:** a People [Hit Target](#hit-target)'s On Local Hit → `Jail.TeleportMe()` ([7.15](#recipe-laser-tag)).
-5. **Back by a button:** a networked button's On Clicked → `Start.TeleportMe()` moves only the presser (a replayed
-   click does nothing on the other devices); a non-networked button the same.
-
-*Pitfalls:* `TeleportMe()` from a shared state event (a toggle's On Toggle On, a gate's On Satisfied, a selector's On
-Selection Changed) moves everyone present **and every late joiner on arrival** — use a moment or a local event. The
-core does not move a person who is mid-teleport or in a seated-mode seat; a person who left the room is not moved.
-There is no "move someone else": every teleport is the person's own device acting.
 
 ---
 
@@ -7850,7 +5283,7 @@ There is no "move someone else": every teleport is the person's own device actin
    meshes/materials (R9), broken animation bindings, KTX2 models without the KTX package, and — for locations —
    a missing spawn point or Voice Zone, and tool selection panels (Spawner_ToolSpawner) without an Id or with
    the same Id. It reads the open scenes only: a bundle of prefabs (Spawnable Objects, prefab Add-ons) is checked
-   through an instance in a scene ([3.6](#prefabs)).
+   through an instance in a scene.
 1. Create *Assets → Create → ScriptableObjects → Assetbundle Definition*: set *Bundle Name* and the content —
    a scene (Location, scene Add-on, Display Scene), or prefabs (prefab Add-on, Spawnable Objects), or a folder.
    Use one of the three, not several. Prefabs that share textures or materials belong into one definition: the bundle then
@@ -7866,16 +5299,14 @@ There is no "move someone else": every teleport is the person's own device actin
    loader Unity leaves the VR shader variants out, as on Quest (R12). Windows and Android build with Unity Personal.
    **Build Bundles** stops with an error, and builds nothing, when no definition has *Include In Build* ticked or the XR
    setup of a platform is incomplete (R12).
-3. The bundles are written to `AssetBundles/<bundle>/AssetBundles/<Platform>/`. Upload them at
-   **https://manage.raum.app**: log in → *Workspaces* → open your workspace → *3D Assets* → the tab that fits (*Symbols*,
-   *Models*, *Scenes*, *Locations* or *Location Addons*) → **+ Add … Set** → upload the `.assetbundle` files, one per
-   platform. If **+ Add … Set** is greyed out or the list shows 0 groups, write to **helpdesk@raum.app**.
+3. The bundles are written to `AssetBundles/<bundle>/AssetBundles/<Platform>/`, one `.assetbundle` file per platform.
+   Upload: see the [RAUM Help Center](https://beta.raum.app/academy/help#hc-07-asset-management-upload-download-3d-media-assets).
 
 **SDK version stamp.** Every bundle is stamped with the SDK level it was built with (a small `raum_sdk_stamp`
 file in prefab bundles, an empty inactive object `raum_sdk_stamp:<level>` in scenes — leave both alone). A RAUM app
 older than that level does not know the newest components and shows *"This content needs a newer RAUM version"*
 instead of loading content that would silently not work (scenes still load, with that warning). Update the SDK only
-together with your RAUM app, or ask your RAUM contact which SDK level your app supports.
+together with your RAUM app, or see the [RAUM Help Center](https://beta.raum.app/academy/help) for the SDK level your app supports.
 
 <a id="app-version"></a>**Which RAUM app version do I need?** The stamp knows only the API level. The level stayed at
 2 until 2026-10-10 while components and fixes were added, was **3** from the release of Value Formula, Feedback,
@@ -7923,7 +5354,7 @@ fire), a fix it does not have behaves the old way. Current cases:
 | 2026-10-01 | [Ride Area](#ride-area) | Platforms and lifts move without carrying the player (seen in a core stand of 2026-09-23 without the component; UNVERIFIED in a released app). |
 | 2026-10-01 | [Badge Visibility](#badge-visibility) | Everyone sees the content (same core stand; UNVERIFIED in a released app). |
 
-Ask your RAUM contact which app version your visitors use, test in that app, and build so that a missing component
+Find out which app version your visitors use (see the [RAUM Help Center](https://beta.raum.app/academy/help)), test in that app, and build so that a missing component
 fails harmlessly (debug controls that do nothing important, a visible fallback for a filter).
 
 <a id="when-nothing-happens"></a>
@@ -7934,14 +5365,14 @@ Go through this list before asking for help:
 
 - [ ] **Scene saved** before building (R3) — unsaved copies of synced components mirror each other.
 - [ ] **Check tab clean:** RAUM → Building Blocks, tab Check lists no errors for the open scenes (a prefab only
-      through an instance in a scene, [3.6](#prefabs)).
+      through an instance in a scene).
 - [ ] **Collider there:** the button, zone or snap target has a collider; zones (Presence Zone, Speak Aloud Zone) need
       *Is Trigger* on, buttons should have it on.
 - [ ] **Role allowed:** your role is in the button's *Allowed Roles* and in every Role Visibility above it. In the
       editor everything counts as allowed, in RAUM it does not.
 - [ ] **Event wired to the right thing:** the object in the event slot is the one that carries the component, and
       the function is the one you meant. A function picked under *Static Parameters* always uses the value typed
-      in the Inspector; under *Dynamic …* it uses the event's value ([§2.1](#first-interactive-object)).
+      in the Inspector; under *Dynamic …* it uses the event's value.
 - [ ] **Networked as intended:** a button with *Networked* off runs its events only on the presser's device — the
       others see only what synced components show. A Voice Zone, Music Speaker Group or `SetInteractable` called
       from it changes only for that person (R7).
@@ -7954,7 +5385,7 @@ Go through this list before asking for help:
       apps ([which app version](#app-version)).
 - [ ] **Bot silent?** It speaks only in the RAUM app, not in Unity's Play mode ([§4.32](#bot)).
 
-**Still stuck?** Write to **helpdesk@raum.app**: the SDK stand (first line of this README), the Unity version, the device
+**Still stuck?** See the [RAUM Help Center](https://beta.raum.app/academy/help). Have ready: the SDK stand (first line of this README), the Unity version, the device
 and build platform, the steps to see the problem, what you expected and what happened, the Check codes and the lines of
 `build-report.txt`. No passwords and no personal data of other people.
 
@@ -8026,7 +5457,7 @@ codes.
 | `button-collider-disabled` | Error | The button's trigger collider is disabled: it cannot be pressed. | **Enable**. | — |
 | `button-no-collider` | Error | The button has no enabled collider: it cannot be pressed. | Add a collider. | — |
 | `button-up-not-allowed` | Warning | The button's trigger box is flat on top, so hands press it from above (*Up*), but *Allowed Press Directions* leaves *Up* out: every press by hand is refused (mouse clicks still work). | **Allow Up**, or all sides. | The flat box is really pressed from the side or from below. |
-| `check-failed` | Info | One check rule failed itself; its problems are not listed. | Run the checks again; if it stays, send the message to your RAUM contact. | — |
+| `check-failed` | Info | One check rule failed itself; its problems are not listed. | Run the checks again; if it stays, see the [RAUM Help Center](https://beta.raum.app/academy/help). | — |
 | `custom-script` | Warning | A script that is not part of the SDK: it shows as Missing Script in RAUM (R1). | Remove it; use SDK components and events. | — |
 | `duplicate-sync-id` | Error | Several synced objects share one ID: copies mirror each other in RAUM (R3). | **New IDs**, then save the scene. | — |
 | `event-gate-local-input` | Warning | An Event Gate input comes from an event that runs on one device only: the result differs between people. | Use a shared event as input. | — |
@@ -8069,7 +5500,7 @@ codes.
 | `group-setmine-from-state` | Info | `SetMine` or `ResetMine` of a Group Value is called from a shared state event (also an event of a Group Ranking): every person present sets their own value, and every late joiner again. | Fine when the result is the same for everyone (`SetMine(n)`); for a personal choice use On Clicked or an "On Local …" event. | Everyone should start with the same value on purpose. |
 | `group-step-from-aggregate` | Warning | A shared event of a Group Value (On Sum Changed, On Count Changed …) calls a step call other than the Mine methods — a Synced Value `Add` / `Increment` / `Decrement`, a Synced Selector `SelectNext` / `SelectPrevious` / `SelectRandom`, a hinge or mover `Toggle`, a button `ToggleState`, a Synced Animator `SetTrigger`, a Step Sequence `Step` / `SkipToStep`: it runs on every device. | Use a set call (`SetValue(5)`, `Select(2)`). | — |
 | `group-team-filter-conflict` | Warning | A [Group Ranking](#group-ranking)'s Group Value has a *Badge* that is one of the team badges or in the same *Group* as a team badge: only that one team can have members, every other team stays empty. | Clear the Group Value's *Badge*, or filter with a badge outside the team group. | — |
-| `group-team-keep-departed` | Info | *Teams* with a Group Value that has *Keep When Left*, and *Keep When Left* off at the Group Ranking: people who left still count in the Group Value's total, but in no team — the team numbers do not add up to the total. | Turn *Keep When Left* on at the Group Ranking too (a leaver stays in the team they last held), turn it off at the Group Value, or count team points in a Synced Value per team ([7.9](#recipe-team-game)). | The total and the teams are meant to differ. |
+| `group-team-keep-departed` | Info | *Teams* with a Group Value that has *Keep When Left*, and *Keep When Left* off at the Group Ranking: people who left still count in the Group Value's total, but in no team — the team numbers do not add up to the total. | Turn *Keep When Left* on at the Group Ranking too (a leaver stays in the team they last held), turn it off at the Group Value, or count team points in a Synced Value per team. | The total and the teams are meant to differ. |
 | `group-team-names` | Info | *Persons* with *Names*: the board shows people's names, which are personal data. | Use *You Only* on a public sign, or show the board only to the people who agreed (Role Visibility / Badge Visibility). | The people at the station agreed. |
 | `group-team-no-badge` | Warning | *Teams*: a team has no *Badge*, or the same badge is listed twice: that team stays empty (or shows the same people). | Drag a Player Badge into every team; use each badge once. | — |
 | `group-team-no-value` | Error | A Group Ranking has no *Group Value*: there is nothing to compare. | Drag the Group Value into *Group Value*. | — |
@@ -8079,7 +5510,7 @@ codes.
 | `group-team-row-events` | Info | *On Row Text Changed* has more elements than *Max Rows*: the extra ones stay empty. | Remove the extra elements or raise *Max Rows*. | — |
 | `group-team-step-from-state` | Warning | An event of a Group Ranking (shared or per team) calls a step call — a Synced Value `Add` / `Increment` / `Decrement`, a Synced Selector `SelectNext` / `SelectPrevious` / `SelectRandom`, a hinge or mover `Toggle`, a button `ToggleState`, a Synced Animator `SetTrigger`, a Step Sequence `Step` / `SkipToStep`: it runs on every device and again for everyone who joins. (A Group Value `AddMine` from these events is reported by `group-addmine-from-state`.) | Use a set call (`Select(2)`, `SetActive`, `SetValue(5)`). | — |
 | `group-team-too-many` | Warning | *Teams* lists more than 8 teams: only the first 8 are read. | Remove the extra teams, or use a second Group Ranking. | — |
-| `hinge-limits-wrap` | Info | An Interactive Hinge with *Min Angle* / *Max Angle* beyond ±180°, or 360° or more apart: the hinge stops at its limits, so it cannot turn endlessly. Not reported with *Endless* on. | Switch *Endless* on for a dial or turntable; or keep the limits within ±180° and let a [Synced Timer](#synced-timer-use-cases) drive an Animator clip for a constant spin. | The wide limits are meant. |
+| `hinge-limits-wrap` | Info | An Interactive Hinge with *Min Angle* / *Max Angle* beyond ±180°, or 360° or more apart: the hinge stops at its limits, so it cannot turn endlessly. Not reported with *Endless* on. | Switch *Endless* on for a dial or turntable; or keep the limits within ±180° and let a [Synced Timer](#synced-timer) drive an Animator clip for a constant spin. | The wide limits are meant. |
 | `hinge-no-button` | Warning / Info | A hinge operated by Button (Info: Grab Or Button) has no *Open/Close Button*: only calls from other events (or grabbing) move it. | Set *Open/Close Button*. | Other events drive it (e.g. lift doors on On Arrived). |
 | `hinge-toggle-button` | Warning | The hinge's *Open/Close Button* is in Toggle mode. | Set it to Button mode. | — |
 | `hit-damage-from-hit` | Warning | A Hit Target's On Hit or On Hit Effect calls `DecrementMine()`, `AddMine()` with a negative number, `GiveToMe()`, `TakeFromMe()` or `TeleportMe()`: those run on the **shooter**, not on the person hit. | Put damage, badges and teleports on On Local Hit (On Hit Effect acts on each device's own person, so it cannot hurt the person hit either). | The shooter is meant to be affected. |
@@ -8187,8 +5618,8 @@ codes.
 | `ride-too-few-stops` | Error | Fewer than two stops with a marker: the ride cannot move. | Right-click the Ride Area → Add Stop Here. | — |
 | `room-label-no-id` | Warning | Room Label without *Room Id*: it only shows the *Fallback Name*. | Enter the *Room Id*. | The fixed name is wanted. |
 | `room-label-not-wired` | Warning | Room Label events are not wired: it shows nothing. | Wire On Name Changed or On Label Text Changed to a text. | — |
-| `runtime-not-shared` | Info | Play mode only: this device is not in a session, or has no person id — per-person components (Group Value, Vote, Record Store, Hit Target counts; the message names them) work on this device only. | Test in a session with two accounts ([1.1](#testing-and-acceptance)); a [Sync Status](#sync-status) lamp shows it in the scene. | Testing alone on purpose. |
-| `runtime-not-saved` | Info | Play mode only: this session has no saved state (the editor, the Showroom): *Save With Session* has no effect here. | Test saving in the RAUM app. | Always in a test session. |
+| `runtime-not-shared` | Info | Play mode only: this device is not in a session, or has no person id — per-person components (Group Value, Vote, Record Store, Hit Target counts; the message names them) work on this device only. | Test in a session with two accounts; a [Sync Status](#sync-status) lamp shows it in the scene. | Testing alone on purpose. |
+| `runtime-not-saved` | Info | Play mode only: this session has no saved state (the editor): *Save With Session* has no effect here. | Test saving in the RAUM app. | Always in a test session. |
 | `scope-badge-missing` | Warning | An Interaction Scope has an empty entry in *Badges*: it counts as never held (*Holders*: nobody gets it from that entry). | Drag the Player Badge in or remove the entry. | — |
 | `scope-button-never-on` | Warning | A condition *Button On* reads a button in Button mode, which is never On. | Use Toggle (or Hold) mode, or a Synced Selector. | — |
 | `scope-condition-hidden` | Warning | The object a condition reads is inactive in the scene, switched by Active When On/Off or Active When Selected, or below a Role/Badge Visibility in *Deactivate Children* mode. Where it has not started yet, it reads its start value. | Keep it always active, outside switched areas. | It is active whenever the controls matter. |
@@ -8252,34 +5683,6 @@ codes.
 | `zone-no-collider` | Error | A Presence Zone or Speak Aloud Zone without a (trigger) collider on the same object. | Add a Box/Sphere/Capsule Collider, *Is Trigger* on. | — |
 | `zone-solid-collider` | Warning | A Presence Zone or Speak Aloud Zone has a solid collider: people bump into it. | Turn *Is Trigger* on. | — |
 
-<a id="quest-budget"></a>
-
-### 8.3 Performance budget for Quest
-
-Plan with these numbers when people join with a Quest headset. Stay within the usual values; content above the upper
-limit is too heavy.
-
-| What | Counts for | Usual | Upper limit |
-|---|---|---|---|
-| Triangles | the view | below 75,000 | 1,000,000 |
-| Draw calls | the view | below 100 | 1,500 |
-| Render time per frame | the view | below 12 ms | 22 ms |
-| Memory | the whole scene | below 250 MB | 750 MB |
-| Shaders and materials | the whole scene | fewer than 15 | 250 |
-| Texture size | each texture | up to 2048 px | 4096 px |
-| Lightmap size | each lightmap | 2048 px | 4096 px, only where 2048 is not enough |
-
-- **The view** is what the camera draws in one frame. Check the places with the most in view, not the average.
-- **Count what is drawn.** With LOD groups count the level that is shown, not the sum of all levels. The number of
-  renderers is not the number of draw calls.
-- **Look from where people stand:** the *Stats* overlay of the Game view shows triangles and batches for the camera's
-  view. It is a first estimate in the editor; the headset decides.
-- **Bake the light.** Realtime shadows and realtime reflection probes are the most expensive things you can add for
-  Quest. *Optimize Performance* ([§5](#helper-components)) makes reflections cheaper on headsets.
-- **RAUM tools and avatars come on top** of your content: leave room for them.
-- The [scene audit](#scene-audit) counts the triangles and materials of the whole scene and lists every texture size. Its
-  triangle count can be higher than the value for the view in this table: that alone is not a problem.
-
 <a id="scene-audit"></a>
 
 ### 8.4 Scene audit
@@ -8304,32 +5707,6 @@ changes nothing. It also gives no verdict: errors are the job of the **Check** t
 - After 60 seconds the slow parts stop. The file then says `"complete": false`.
 
 For scripts and batch mode see [B](#script-scene-audit).
-
-<a id="quest-lighting"></a>
-
-### 8.5 Light and materials
-
-RAUM renders with URP. A Quest headset uses the project's quality level *Medium* (`Medium_PipelineAsset`), a Windows
-computer *Very High*. Plan for Medium and check the look with that level: **Project Settings → Quality**.
-
-| Feature | Quest | Windows | What to do |
-|---|---|---|---|
-| HDR | off | on | Emissive colours above 1 are cut off on Quest: do not build a look on bloom or very bright values. |
-| Shadows of the main directional light | on, hard edges | on, hard edges | Better baked. |
-| Soft shadows | off | off | Bake them. |
-| Shadows of other lights | off | on | Bake them, else Quest and Windows look different. |
-| Other realtime lights per object | 4 | 2 | Bake the room light; keep realtime light for single effects. |
-| Opaque Texture | off | off | Shaders that read the picture behind them (*Scene Color*: refraction, frosted glass) do not work. |
-| Depth Texture | **not available** | available | Shaders that read the scene depth (*Scene Depth*: soft particles, depth fade, water edges) work on Windows and Apple Vision Pro, not on Quest: give Quest a look without them. |
-
-**A location with baked light**
-1. Mark what never moves as static (*Contribute GI*) and set the room lights to *Baked*.
-2. Add a **Light Probe Group** that covers the walkable area, from the floor to above head height, with more probes where
-   light changes to shadow. Avatars and moving objects take their light from the probes: without them they do not fit the
-   baked room.
-3. Add a **Reflection Probe** (*Baked*) per room: metal and smooth surfaces show the room instead of the sky.
-4. Bake, then save the scene: the lightmaps and probes go into the bundle with it.
-5. Delete the *Main Camera* and the *EventSystem*; the **Check** tab reports both.
 
 <a id="rules"></a>
 
@@ -8409,7 +5786,7 @@ computer *Very High*. Plan for Medium and check the look with that level: **Proj
   your own model grabbable ([§4.4](#grabbable-spawner)) — it creates no RAUM tool.
 - **Check tab:** RAUM → Building Blocks, tab Check — lists problems in your open scenes, with a Fix button where possible.
 - **Static / Dynamic parameter:** in a Unity Event, a function under *Static Parameters* uses the value you type in
-  the Inspector; under *Dynamic …* it uses the value the event hands over ([§2.1](#first-interactive-object)).
+  the Inspector; under *Dynamic …* it uses the value the event hands over.
 - **Role:** the person's role in the RAUM workspace: guest, user, host, admin, owner, support, superadmin (plus
   billinguser). Use the [role presets](#roles); restricted role lists always
   include support and superadmin, otherwise RAUM support cannot help in your location.
@@ -8619,7 +5996,7 @@ var text = go.AddComponent<TMPro.TextMeshPro>();               // then the compo
 ```
 
 <a id="script-repeated-things"></a>**Repeated things.** Build the first unit, make it a prefab, then place instances — never copy a finished unit with
-`Instantiate` (copies keep its sync IDs and wiring is duplicated per copy). See [§3.6](#prefabs) for what goes inside.
+`Instantiate` (copies keep its sync IDs and wiring is duplicated per copy).
 
 ```csharp
 // 1. build one station under `root` (components, wiring inside it), then save it as a prefab of your own
@@ -8685,10 +6062,6 @@ editor call `settings.BuildBundles()`. Batch mode, one platform per run (the act
 — exit code 0 = every bundle built, 1 = a bundle failed (the log has the exception), 2 = `-bundleSettings` missing or
 no such asset. `build-report.txt` in the AssetBundles root lists every bundle and platform with OK / FAILED; the output
 folder is `AssetBundles/<bundle>/AssetBundles/<Platform>/`.
-
-<a id="script-recipe"></a>**Recipe for an agent:** (1) create or open the scene, (2) build the hierarchy and colliders, (3) add components and
-set fields, (4) wire events, (5) place placeholders, (6) save the scene, (7) run `SdkCheck` and fix every error,
-(8) build both platforms. Multiplayer, late joining and saving can only be verified in RAUM ([§8](#building-and-delivering)).
 
 <a id="component-reference"></a>
 

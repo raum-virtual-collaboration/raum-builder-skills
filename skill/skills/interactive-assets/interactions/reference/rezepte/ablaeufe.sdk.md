@@ -2,7 +2,7 @@
 
 - **Wofür:** Sieben fertige Verdrahtungen für Abläufe mit Reihenfolge, Zeit, Fortschritt und Freischaltung: Bediener-Ablauf mit Ergebnistabelle, Teile einsetzen und Durchgang freigeben, Reihenfolge-Schritte mit Fehlerzählung, Sortieren mit Rückmeldung, Bereitschaftsprüfung, Fortschrittsbalken, Schlüssel-Tür.
 - **Wer liest das:** Creator, die mit dem Creator SDK einen mehrstufigen Ablauf mit Freischaltung bauen und die Verdrahtung Schritt für Schritt übernehmen wollen.
-- **README-Stand:** 07fadc025 (API-Level 8), Quelle README §7.1 `recipe-training-station` (mit Inline-Variante `recipe-training-per-person`), §7.5 `recipe-puzzle-run`, §7.13 `recipe-escape-room`, §7.19 `recipe-sorting`, §7.25 `recipe-ready-check`, §7.26 `recipe-progress-bar`, §7.29 `recipe-key-door`
+- **README-Stand:** f3e1d7260 (API-Level 8), ursprüngliche Quelle README (seit f3e1d7260 nicht mehr dort, diese Datei ist maßgeblich) §7.1 `recipe-training-station` (mit Inline-Variante `recipe-training-per-person`), §7.5 `recipe-puzzle-run`, §7.13 `recipe-escape-room`, §7.19 `recipe-sorting`, §7.25 `recipe-ready-check`, §7.26 `recipe-progress-bar`, §7.29 `recipe-key-door`
 
 Für alle Rezepte gilt: Event-Gate-Inputs folgen ihren Quellen, ein Hold Action misst die Zeit, Ergebnisse bleiben im Record Store. Geteilte Ergebnisse kommen aus synchronisierten Komponenten, Step-Aufrufe nur aus On Clicked (README `#rules`, R4), und eine Reset Area (README `#reset-area`) auf dem Stations-Root stellt alles zurück. Die Ziele der Rezepte stehen in der Zieltabelle [Ich will …](../absicht-zu-baustein.sdk.md#i-want-to).
 

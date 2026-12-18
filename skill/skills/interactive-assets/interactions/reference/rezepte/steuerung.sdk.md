@@ -2,7 +2,7 @@
 
 - **Wofür:** Fertige Verdrahtungen für Bedienelemente: Bedienung nur für eine Person, Halten zum Bestätigen, Regler, einmalige Enthüllung, Werkzeug mit Abzug, Nachladen, Teile für unerreichbare Orte, Shuttle mit Hebeln, Farbvarianten und Rückkehr zum Start.
 - **Wer liest das:** Creator, die ein Bedienelement mit Creator-SDK-Komponenten verdrahten und ein passendes Rezept als Ausgangspunkt suchen.
-- **README-Stand:** 07fadc025 (API-Level 8), Quelle README §7 Einleitung (`recipes`) und §7.2, 7.3, 7.7, 7.8, 7.10, 7.11, 7.12, 7.31, 7.33, 7.35 (Anker `recipe-operator-controls`, `recipe-hold-to-confirm`, `recipe-fader`, `recipe-once-only-reveal`, `recipe-trigger-tool`, `recipe-load-from-object`, `recipe-load-after-snap`, `recipe-out-of-reach`, `recipe-shuttle-levers`, `recipe-colour-variants`, `recipe-back-to-start`)
+- **README-Stand:** f3e1d7260 (API-Level 8), ursprüngliche Quelle README (seit f3e1d7260 nicht mehr dort, diese Datei ist maßgeblich) §7 Einleitung (`recipes`) und §7.2, 7.3, 7.7, 7.8, 7.10, 7.11, 7.12, 7.31, 7.33, 7.35 (Anker `recipe-operator-controls`, `recipe-hold-to-confirm`, `recipe-fader`, `recipe-once-only-reveal`, `recipe-trigger-tool`, `recipe-load-from-object`, `recipe-load-after-snap`, `recipe-out-of-reach`, `recipe-shuttle-levers`, `recipe-colour-variants`, `recipe-back-to-start`)
 
 <a id="recipes"></a>
 

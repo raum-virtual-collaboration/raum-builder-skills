@@ -2,7 +2,7 @@
 
 - **Wofür:** Einstieg in die Rezepte des Creator SDK: von einer Absicht (auf Deutsch) zur Datei und zum Anker mit der fertigen Verdrahtung.
 - **Wer liest das:** Wer ein Interaktionsziel kennt und ein passendes Rezept als Ausgangspunkt sucht (`raum-interaction`).
-- **README-Stand:** 07fadc025 (API-Level 8), Quelle README §7 (Rezepte, Einleitung und 35 Rezepte)
+- **README-Stand:** f3e1d7260 (API-Level 8), ursprüngliche Quelle README (seit f3e1d7260 nicht mehr dort, diese Datei ist maßgeblich) §7 (Rezepte, Einleitung und 35 Rezepte)
 
 Ein Rezept ist eine Vorlage für die **Verdrahtung**, kein Plan für eine Location: Raumidee, Stationen und Aussehen kommen aus dem Konzept des Auftrags. Kopiere kein Rezept 1:1 in eine Lieferung; nimm die Bausteine, die Einstellungen und die Reihenfolge der Schritte und baue sie in den eigenen Entwurf ein. Wie du die Rezepte liest (Aufbau, Schritte, Prüfung): [So liest du die Rezepte](steuerung.sdk.md#recipes).
 

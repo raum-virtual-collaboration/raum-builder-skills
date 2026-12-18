@@ -2,7 +2,7 @@
 
 - **Wofür:** Verdrahtung für Voice und Musik je Raum, Live-Berechnungen mit Anzeige, Ton aus Handpositionen und eine Personenzahl-Anzeige.
 - **Wer liest das:** Creator, die Räume mit Türen, ein berechnetes Schild, ein Tonobjekt oder einen Zähler für Personen im Raum bauen.
-- **README-Stand:** 07fadc025 (API-Level 8), Quelle README §7 (Rezepte 7.6, 7.16, 7.27, 7.30; Anker `recipe-two-rooms-music`, `recipe-configurator-price`, `recipe-theremin`, `recipe-people-count`)
+- **README-Stand:** f3e1d7260 (API-Level 8), ursprüngliche Quelle README (seit f3e1d7260 nicht mehr dort, diese Datei ist maßgeblich) §7 (Rezepte 7.6, 7.16, 7.27, 7.30; Anker `recipe-two-rooms-music`, `recipe-configurator-price`, `recipe-theremin`, `recipe-people-count`)
 
 Gemeinsame Regeln aller Rezepte: Geteilte Ergebnisse kommen aus synchronisierten Komponenten, Schritt-Aufrufe nur aus On Clicked (README `#rules`, Regel R4), und eine Reset Area (README `#reset-area`) an der Wurzel der Station setzt alles zurück.
 

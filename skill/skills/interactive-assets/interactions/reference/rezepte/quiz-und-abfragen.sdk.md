@@ -2,7 +2,7 @@
 
 - **Wofür:** Vier fertige Verdrahtungen für Fragen, Abstimmungen und Quiz mit Zeitlimit: gemeinsames Quiz, Umfrage mit Durchschnitt, Quiz je Person mit Teamwertung, Quiz mit Countdown je Frage.
 - **Wer liest das:** Creator, die mit dem Creator SDK eine Station mit Fragen, Stimmen oder Punkten bauen und die Verdrahtung Schritt für Schritt übernehmen wollen.
-- **README-Stand:** 07fadc025 (API-Level 8), Quelle README §7.4 `recipe-quiz`, §7.14 `recipe-poll`, §7.21 `recipe-quiz-teams`, §7.28 `recipe-timed-quiz`
+- **README-Stand:** f3e1d7260 (API-Level 8), ursprüngliche Quelle README (seit f3e1d7260 nicht mehr dort, diese Datei ist maßgeblich) §7.4 `recipe-quiz`, §7.14 `recipe-poll`, §7.21 `recipe-quiz-teams`, §7.28 `recipe-timed-quiz`
 
 Für alle Rezepte gilt: Geteilte Ergebnisse kommen aus synchronisierten Komponenten, Step-Aufrufe nur aus On Clicked (README `#rules`, R4), und eine Reset Area (README `#reset-area`) auf dem Stations-Root stellt alles zurück. Die Ziele der Rezepte stehen in der Zieltabelle [Ich will …](../absicht-zu-baustein.sdk.md#i-want-to).
 

@@ -14,11 +14,11 @@ Beleg: anonymisierte Projektfälle (Endstand errors=0, warnings=22, infos=15). W
   - `reset-not-covered` nur für Zustand, den alle Stationen teilen und der deshalb außerhalb der Reset Area liegt; Run-Zustand einer Station bleibt darunter mit Keep (README `#reset-area-keep`, „Verdrahtungsmuster ohne Script“ in [recipes-wiring-scoring.sdk.md](recipes-wiring-scoring.sdk.md)).
   - `hinge-no-button` bei Event-Toren und Aufzugstüren (Interactive Hinge).
   - `grabbable-inactive-parent` bei Grabbables, die erst ein Reveal zeigt.
-  - `record-per-person-mark-state` als Info bei Timer *On Completed* → `AbortAll()` („Zeit um“ für alle, Rezept [Rezept `training-per-person`](../../../interactive-assets/interactions/reference/rezepte/ablaeufe.sdk.md#training-per-person) Schritt 6; SDK Showroom `training-per-person`).
+  - `record-per-person-mark-state` als Info bei Timer *On Completed* → `AbortAll()` („Zeit um“ für alle, Rezept [Rezept `training-per-person`](../../../interactive-assets/interactions/reference/rezepte/ablaeufe.sdk.md#training-per-person) Schritt 6; Exponat `training-per-person` der SDK-Beispielszene).
   - `group-keep-budget` als Info bei jeder Group Value mit *Keep When Left* (Budget-Hinweis), `attach-colliders-off` als Info bei Attach To Player mit Collidern (Hut, Fackel; die Kopien schalten sie ab).
   - `hit-source-unowned` als Info bei einem Szenen-Turm (Particles oder Contact ohne vernetztes Objekt darüber: der Host entscheidet), `hit-people-hidden` als Info nur, wo Punkte ohne Schaden gewollt sind (Abschnitt „Treffer auf Objekte und Personen“ in [recipes-hits.sdk.md](recipes-hits.sdk.md)).
   - `formula-local-in-shared` bei einer Formel, die bewusst pro Person rechnet (eigenes Angebot, eigener Fortschritt;
-    SDK Showroom `progress-from-gates`), `record-formula-query-empty-error` als Info bei einer Query ohne *Use Empty Value*
+    Exponat `progress-from-gates` der SDK-Beispielszene), `record-formula-query-empty-error` als Info bei einer Query ohne *Use Empty Value*
     („bestanden“ bleibt aus, solange kein Record da ist), `record-rank-no-person` als Info bei einer reinen Zahlentafel,
     `feedback-heard-everywhere` als Info nur bei einer Durchsage, `group-team-names` als Info bei *Names* unter einer
     Visibility (Abschnitt „Rechnen, Rangliste und Rückmeldung“ in [recipes-formula-ranking-feedback.sdk.md](recipes-formula-ranking-feedback.sdk.md)).

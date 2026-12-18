@@ -2,7 +2,7 @@
 
 - **Wofür:** Entscheidungslogik, wenn mehrere SDK-Teile zusammenspielen: Rollen, Geltungsbereich, Lebenszyklus, Use-Case-Tabelle.
 - **Wer liest das:** `raum-interaction`, bevor es ein README-Rezept baut, das mehr als einen SDK-Teil verbindet.
-- **README-Stand:** 07fadc025 (API-Level 8), Quelle README §3.6 `prefabs`, §3.8 `discouraged-combos`, `use-case-combos` (mit den drei Ketten), die fünf Regeln hinter der Tabelle aus §3.9
+- **README-Stand:** f3e1d7260 (API-Level 8), ursprüngliche Quelle README (seit f3e1d7260 nicht mehr dort, diese Datei ist maßgeblich) §3.6 `prefabs`, §3.8 `discouraged-combos`, `use-case-combos` (mit den drei Ketten), die fünf Regeln hinter der Tabelle aus §3.9
 
 **Inhalt**
 

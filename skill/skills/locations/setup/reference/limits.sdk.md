@@ -2,7 +2,7 @@
 
 - **Wofür:** Grenzen des SDK mit Unity-Bordmitteln annähern und was ohne Host-Test offen bleibt (UNVERIFIED).
 - **Wer liest das:** `raum-interaction` bei einer Grenze, `raum-verify` bei der Abnahme offener Punkte.
-- **README-Stand:** 07fadc025 (API-Level 8), Quelle README `unity-built-ins` („Hitting a limit: Unity built-ins first“)
+- **README-Stand:** f3e1d7260 (API-Level 8), ursprüngliche Quelle README (seit f3e1d7260 nicht mehr dort, diese Datei ist maßgeblich) `unity-built-ins` („Hitting a limit: Unity built-ins first“)
 
 <a id="unity-built-ins"></a>
 

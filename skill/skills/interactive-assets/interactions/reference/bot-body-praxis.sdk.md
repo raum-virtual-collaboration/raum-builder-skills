@@ -2,7 +2,7 @@
 
 - **Wofür:** Einen eigenen Marken-Bot mit Bot Body Schritt für Schritt aufsetzen, die Mundformen auf Blendshapes abbilden und die typischen Fehler vermeiden.
 - **Wer liest das:** Wer einen eigenen Charakter (Maskottchen, Gastgeber im Look der Marke) als Körper eines Bot oder einer Bot Conversation einsetzt.
-- **README-Stand:** 07fadc025 (API-Level 8), Quelle README §4.33 ab „Your own brand bot — step by step“ (die Abschnitte `#bot-body`, `bot-body-use-cases`, `#bot-body-pitfalls` bleiben in der README)
+- **README-Stand:** f3e1d7260 (API-Level 8), Quelle README §4.33 ab „Your own brand bot — step by step“ (die Abschnitte `#bot-body`, `bot-body-use-cases`, `#bot-body-pitfalls` bleiben in der README)
 
 <a id="bot-body-brand-bot"></a>
 

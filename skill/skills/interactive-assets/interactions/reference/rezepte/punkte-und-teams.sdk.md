@@ -2,7 +2,7 @@
 
 - **Wofür:** Verdrahtung für Teams, Punkte, Trefferpunkte, Ranglisten, Runden und Gewinnbedingungen aus Synced Value, Group Value, Group Ranking, Record Store, Event Gate und Hit Target/Hit Source.
 - **Wer liest das:** Creator, die eine Mehrspieler-Wertung (Teams, Punkte je Person, Runden, Sieger) in eine Location oder ein Objekt bauen.
-- **README-Stand:** 07fadc025 (API-Level 8), Quelle README §7 (Rezepte 7.9, 7.15, 7.17, 7.18, 7.20, 7.22, 7.23, 7.24, 7.32, 7.34; Anker `recipe-team-game`, `recipe-laser-tag`, `recipe-damage-per-person`, `recipe-record-score`, `recipe-team-race`, `recipe-tournament-rounds`, `recipe-leader-crown`, `recipe-shooting-top`, `recipe-team-points-stay`, `recipe-capture-the-flag`)
+- **README-Stand:** f3e1d7260 (API-Level 8), ursprüngliche Quelle README (seit f3e1d7260 nicht mehr dort, diese Datei ist maßgeblich) §7 (Rezepte 7.9, 7.15, 7.17, 7.18, 7.20, 7.22, 7.23, 7.24, 7.32, 7.34; Anker `recipe-team-game`, `recipe-laser-tag`, `recipe-damage-per-person`, `recipe-record-score`, `recipe-team-race`, `recipe-tournament-rounds`, `recipe-leader-crown`, `recipe-shooting-top`, `recipe-team-points-stay`, `recipe-capture-the-flag`)
 
 Gemeinsame Regeln aller Rezepte: Geteilte Ergebnisse kommen aus synchronisierten Komponenten, Schritt-Aufrufe nur aus On Clicked (README `#rules`, Regel R4), und eine Reset Area (README `#reset-area`) an der Wurzel der Station setzt alles zurück.
 

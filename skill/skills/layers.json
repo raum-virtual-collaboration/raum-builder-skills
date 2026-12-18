@@ -76,9 +76,6 @@
     "router"
    ],
    "anchors": [
-    "SDK Showroom",
-    "Build Showroom",
-    "#showroom",
     "Generated/Showroom/Exhibits",
     "AssetBundles/SdkShowroom",
     "sdkshowroom"

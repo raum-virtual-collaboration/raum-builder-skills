@@ -2,7 +2,7 @@
 
 - **Wofür:** Ein erstes, vollständiges interaktives Objekt bauen: Lampe mit Schalter, den alle sehen, auch Späteinsteiger.
 - **Wer liest das:** Wer zum ersten Mal ein interaktives Objekt mit dem Creator SDK baut.
-- **README-Stand:** 07fadc025 (API-Level 8), Quelle README §2.1, Anker `first-interactive-object`
+- **README-Stand:** f3e1d7260 (API-Level 8), ursprüngliche Quelle README (seit f3e1d7260 nicht mehr dort, diese Datei ist maßgeblich) §2.1, Anker `first-interactive-object`
 
 <a id="first-interactive-object"></a>
 

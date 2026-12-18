@@ -13,7 +13,7 @@
 
 ## Treffer auf Objekte und Personen
 
-Stand der Prüfung: im Editor mit zwei Clients und echten Avataren ohne Fehler geprüft (SDK Showroom `shooting-gallery`; ein Treffer je Schuss, Schreibrate höchstens 5 pro Sekunde und Gerät unter Dauerfeuer; `TeleportMe()` wirkt wie Zeigen; On Hit nur beim Schützen, On Local Hit und HP nur beim Getroffenen). Headset (fahrende Ride
+Stand der Prüfung: im Editor mit zwei Clients und echten Avataren ohne Fehler geprüft (Exponat `shooting-gallery` der SDK-Beispielszene; ein Treffer je Schuss, Schreibrate höchstens 5 pro Sekunde und Gerät unter Dauerfeuer; `TeleportMe()` wirkt wie Zeigen; On Hit nur beim Schützen, On Local Hit und HP nur beim Getroffenen). Headset (fahrende Ride
 Area mit `TeleportMe()`, geworfener `_PHYS`-Ball, echter Blaster mit Hit Source, getrackte Hände) UNVERIFIED. Was die Komponenten
 können: README `#hit-target`, `#hit-source`, [Anwendungsfälle `hit-target`](../../../interactive-assets/interactions/reference/anwendungsfaelle.sdk.md#hit-target-use-cases), `#hit-target-pitfalls`, Rezept
 [Rezept `laser-tag`](../../../interactive-assets/interactions/reference/rezepte/punkte-und-teams.sdk.md#laser-tag), [Rezept `trigger-tool`](../../../interactive-assets/interactions/reference/rezepte/steuerung.sdk.md#trigger-tool) Schritt 6, `TeleportMe()` unter `#teleport-destination`, Befunde `hit-*`

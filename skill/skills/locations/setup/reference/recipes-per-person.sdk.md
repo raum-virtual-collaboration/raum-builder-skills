@@ -17,7 +17,7 @@
 
 ## Reihenfolge und Ergebnis pro Person
 
-Stand der Prüfung: Exponate des SDK Showroom `assembly-in-order`, `code-lock` und
+Stand der Prüfung: Exponate der SDK-Beispielszene `assembly-in-order`, `code-lock` und
 `training-per-person` im Editor mit zwei Clients und Nachzügler ohne Fehler geprüft. Headset (3+ Personen,
 Fingerdruck am Keypad, ein eingerastetes Teil wieder greifen) UNVERIFIED. Was die Komponenten können: README
 `#step-sequence`, `#record-store-per-person`, Rezepte [Rezept `escape-room`](../../../interactive-assets/interactions/reference/rezepte/ablaeufe.sdk.md#escape-room) und [Rezept `training-per-person`](../../../interactive-assets/interactions/reference/rezepte/ablaeufe.sdk.md#training-per-person); ältere
@@ -122,7 +122,7 @@ UnityEventTools.AddVoidPersistentListener(doneButton.OnClicked, store.Complete);
 ## Wert pro Person und Dinge an Personen
 
 Stand der Prüfung: im Editor mit
-zwei Clients und Nachzügler ohne Fehler geprüft (Group Value mit SDK Showroom `poll-wall`; Attach To Player mit `hat-stand` und echten Avataren). Headset (Abstimmung mit echten
+zwei Clients und Nachzügler ohne Fehler geprüft (Group Value mit dem Exponat `poll-wall` der SDK-Beispielszene; Attach To Player mit `hat-stand` und echten Avataren). Headset (Abstimmung mit echten
 Personen, Lebenspunkte mit Team-Badge, *Keep When Left* über Verlassen und Wiederkommen, *Save With Session* über
 Sessions; Hände mit Hand-Tracking, Sitzmodus, Quest-Performance) UNVERIFIED. Was die Komponenten können: README
 `#group-value`, `#group-value-multiplayer`, `#attach-to-player`, Rezept [Rezept `poll`](../../../interactive-assets/interactions/reference/rezepte/quiz-und-abfragen.sdk.md#poll); ältere RAUM-Apps ohne diese

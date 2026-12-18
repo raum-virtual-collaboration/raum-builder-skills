@@ -2,7 +2,7 @@
 
 - **Wofür:** Von einem Vorhaben ("ich will ...") zu den Bausteinen kommen, die es lösen, samt Einstellung und Fundstelle.
 - **Wer liest das:** Wer ein Interaktionsziel kennt und wissen will, welche Komponenten er dafür verdrahtet.
-- **README-Stand:** 07fadc025 (API-Level 8), Quelle README §3.1 `i-want-to`, §3.4 `which-one`, §3.10 `decision-table`
+- **README-Stand:** f3e1d7260 (API-Level 8), ursprüngliche Quelle README (seit f3e1d7260 nicht mehr dort, diese Datei ist maßgeblich) §3.1 `i-want-to`, §3.4 `which-one`, §3.10 `decision-table`
 
 Lesehilfe: Die Spalte "Lies" nennt einen README-Anker (`README #…` mit Backticks um den Anker), wenn die Funktion in der README bleibt, und einen Link, wenn der Abschnitt in den Skill umgezogen ist (Rezept, Anwendungsfälle, Praxisdatei).
 
@@ -148,7 +148,7 @@ Lesehilfe: Die Spalte "Lies" nennt einen README-Anker (`README #…` mit Backtic
 | Gegenstände zur gegnerischen Basis tragen: die Fahnen kehren zurück, die Tafel zählt die Eroberungen | Fahnen als Grabbable Spawners mit einer Tag Component, Basen als Snap Drop Zones mit *Allowed Tags*, On Object Entered → der Group Value `IncrementMine()` des Teams und ein Synced Delay → eine Reset Area über den Fahnen; Blaster aus → [Rezept `laser-tag`](rezepte/punkte-und-teams.sdk.md#laser-tag) | → [Rezept `capture-the-flag`](rezepte/punkte-und-teams.sdk.md#capture-the-flag) |
 | Was ein Späteinsteiger, eine zurückkehrende Person, der Raum und der Host sehen, wenn jemand geht | Die Tabelle "People come and go" | README `#people-come-and-go` |
 | Denselben Ablauf oder dasselbe Teil mehrfach | Einmal bauen, zu einem eigenen Prefab machen, Instanzen platzieren | [Prefabs](../../../locations/setup/reference/combining-blocks.sdk.md#prefabs) |
-| Einen Anwendungsfall funktionieren sehen, bevor du baust | Die SDK-Beispielszene zeigt jedes Ziel dieser Tabelle als Exponat mit seiner Verdrahtung, als Funktionsnachweis; nicht als Vorlage kopieren. | [SDK-Beispielszene](../../../locations/setup/reference/sdk-beispielszene.sdk.md#beispielszene) |
+| Einen Anwendungsfall funktionieren sehen, bevor du baust | Die SDK-Beispielszene kann Exponate mit Verdrahtung enthalten, als Funktionsnachweis (die README beschreibt sie nicht); nicht als Vorlage kopieren. | [SDK-Beispielszene](../../../locations/setup/reference/sdk-beispielszene.sdk.md#beispielszene) |
 
 <a id="which-one"></a>
 

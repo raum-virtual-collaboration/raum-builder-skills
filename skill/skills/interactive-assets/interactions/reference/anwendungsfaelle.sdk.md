@@ -2,7 +2,7 @@
 
 - **Wofür:** Zu jeder SDK-Komponente die typischen Einsatzfälle samt Verdrahtung nachschlagen.
 - **Wer liest das:** Wer eine Komponente schon gewählt hat und wissen will, wie man sie für einen konkreten Fall einstellt und verdrahtet.
-- **README-Stand:** 07fadc025 (API-Level 8), Quelle README §4 und §6, Anker `<name>-use-cases`
+- **README-Stand:** f3e1d7260 (API-Level 8), ursprüngliche Quelle README (seit f3e1d7260 nicht mehr dort, diese Datei ist maßgeblich) §4 und §6, Anker `<name>-use-cases`
 
 Lesehilfe: Verweise auf Komponenten, die in der README bleiben, nennen den README-Anker (`README #…` mit Backticks um den Anker). Verweise auf Rezepte und andere umgezogene Abschnitte sind Links in den Skill. Szenarien sind neutral nach der Mechanik benannt.
 

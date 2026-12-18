@@ -4,6 +4,17 @@ All notable changes to the **RAUM Builder Skills** (public package) are document
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning.
 
+## [0.5.1-beta.1] - 2026-12-18
+
+### Changed
+- Bundled SDK reference updated to the RAUM Creator Kit state of 2026-12-18 (API level 8). The SDK README is now a pure function reference; application knowledge lives in this skill.
+- RAUM tool facts updated: the Tool Box holds Pen, Bebber Block, Laser Pointer and Camera; Canvas Board with 15 method templates; how tools enter a location.
+- The SDK Showroom is no longer referenced; the Creator Kit's example scene is treated as a wiring reference only.
+- README restyled with banner, badges, "What you can build" and "Quick start".
+
+### Added
+- Build tip: set the position before adding a TextMeshPro component by script.
+
 ## [0.5.0-beta.1] - 2026-12-18
 
 First public beta.
