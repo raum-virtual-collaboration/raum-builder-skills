@@ -1,0 +1,13 @@
+{
+  "name": "raum",
+  "domain": "segments",
+  "description": "Entry point and master router for building RAUM content with the Creator SDK. Use when the user wants to build, check or upload a Location, a Location Add-on, a Display Scene, a Model or a Symbol as an AssetBundle for all platforms, Android and Windows required (Welt, Location, Szene, Modell, Symbol, Creator SDK, AssetBundle), or when the request is vague and it is unclear which RAUM skill applies (mach das fertig, finish it). Asks type, platforms and goal, writes RAUM_MODE.md and hands over to the right segment. Not for: a request that clearly names one segment only (models, light, textures -> raum-model; spawner, audio, voice placement -> raum-location-setup; buttons, doors, state -> raum-interaction; checking before upload -> raum-verify; bundle build or upload -> raum-build).",
+  "workflow_step": "router",
+  "exposed": true,
+  "reads": [
+    "shared-core"
+  ],
+  "entry": "content.md",
+  "display_name": "RAUM (Master)",
+  "short_description": "Einstieg: fragt Typ, Plattformen und Ziel und führt an die Segmente weiter"
+}

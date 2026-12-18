@@ -1,0 +1,5 @@
+interface:
+  display_name: "RAUM: Abnahme vor dem Upload"
+  short_description: Editor-Prüfung, Abnahme der exportierten Bundles vor dem Upload und Asset-Prüfung (Faces, Z-Fighting, Dreiecks-Budget)
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,16 @@
+{
+  "name": "verify",
+  "domain": "verify",
+  "description": "Verify a RAUM Unity build against RAUM standards: scene/asset structure, models, textures, compression, audio levels, scene brightness, quality tiers and feature switches — covering both locations and interactive-assets content.",
+  "workflow_step": "verify",
+  "exposed": false,
+  "reads": [
+    "shared-core",
+    "locations-architecture",
+    "locations-setup",
+    "locations-lookdev"
+  ],
+  "entry": "content.md",
+  "display_name": "Verify",
+  "short_description": "RAUM-Standards für Struktur, Assets, Audio und Helligkeit prüfen"
+}

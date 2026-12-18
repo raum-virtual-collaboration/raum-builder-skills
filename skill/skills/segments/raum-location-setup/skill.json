@@ -1,0 +1,14 @@
+{
+  "name": "raum-location-setup",
+  "domain": "segments",
+  "description": "Use when setting up a RAUM location or scene in the Creator SDK project after its model: spawn point, floor and colliders, audio and voice zones, teleport targets, snap zones and the placement of the RAUM tools at their heights and distances (Location einrichten, Spawner, Voice-Zone, Audio, Teleportziel, Collider, Setup). Locations and scenes only. Not for: modelling, textures, light -> raum-model; buttons, doors, state -> raum-interaction; checking -> raum-verify; building or uploading bundles -> raum-build. Call raum first when the bundle type is unclear.",
+  "workflow_step": "router",
+  "exposed": true,
+  "reads": [
+    "shared-core",
+    "locations-setup"
+  ],
+  "entry": "content.md",
+  "display_name": "RAUM: Location-Setup",
+  "short_description": "Spawnpunkt, Collider, Voice- und Audio-Zonen, Teleport und Platzierung der RAUM-Tools"
+}

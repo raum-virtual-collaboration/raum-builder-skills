@@ -1,0 +1,12 @@
+{
+  "name": "shared-core",
+  "domain": "shared",
+  "description": "Project-wide RAUM contract, compatibility, dependencies and enforcement-level rules that every location/interactive-asset/verify skill assumes.",
+  "workflow_step": "core",
+  "exposed": false,
+  "reads": [],
+  "entry": "content.md",
+  "display_name": "Shared: Basis",
+  "short_description": "Modus-Datei, Checklisten und projektweite Regeln",
+  "scripts": ["scripts/gate_common.py", "scripts/sdk_update.py"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "locations-lookdev",
+  "domain": "locations",
+  "description": "Light baking, reflection probes, light probes and the material/light contract for a RAUM location, including which content may be statically batched.",
+  "workflow_step": "lookdev",
+  "exposed": false,
+  "reads": ["locations-architecture", "shared-core"],
+  "entry": "content.md",
+  "display_name": "Locations: Look Dev",
+  "short_description": "Licht, Material und Probe-Setup einer RAUM-Location",
+  "scripts": ["scripts/bake_params_diff.py"]
+}

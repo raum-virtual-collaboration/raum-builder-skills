@@ -1,0 +1,12 @@
+{
+  "name": "shared-delivery",
+  "domain": "shared",
+  "description": "Editor workflow for a running RAUM Unity session, plus testing, evidence and platform bundle delivery: two editors, simulator, actual device receipt, platform bundle delivery (Android and Windows required), version and film proof.",
+  "workflow_step": "delivery",
+  "exposed": false,
+  "reads": ["shared-core"],
+  "entry": "content.md",
+  "display_name": "Shared: Delivery",
+  "short_description": "Editor-Workflow, Tests, Nachweise und Bundle-Lieferung",
+  "scripts": ["scripts/delivery_rules.py", "scripts/delivery_layout_check.py", "scripts/version_gate.py", "scripts/unity_preflight.py"]
+}

@@ -1,0 +1,5 @@
+interface:
+  display_name: "RAUM: Location-Setup"
+  short_description: Spawnpunkt, Collider, Voice- und Audio-Zonen, Teleport und Platzierung der RAUM-Tools
+policy:
+  allow_implicit_invocation: true

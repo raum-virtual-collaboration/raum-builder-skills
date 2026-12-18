@@ -1,0 +1,5 @@
+interface:
+  display_name: RAUM (Master)
+  short_description: "Einstieg: fragt Typ, Plattformen und Ziel und führt an die Segmente weiter"
+policy:
+  allow_implicit_invocation: true

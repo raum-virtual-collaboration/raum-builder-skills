@@ -1,0 +1,20 @@
+{
+  "name": "locations-setup",
+  "domain": "locations",
+  "description": "Place and validate RAUM location tool spawners: purpose-driven positioning, audio/voice zones, spatial clearance, using tool purpose, actual spawn transforms and location geometry. Covers the RAUM Location SDK creator workflow (self-contained Unity project, fixed SDK components, no custom scripts).",
+  "workflow_step": "setup",
+  "exposed": false,
+  "reads": [
+    "locations-architecture",
+    "shared-core"
+  ],
+  "entry": "content.md",
+  "display_name": "Locations: Setup",
+  "short_description": "Tool-Placement und Audio-/Voice-Zonen einer RAUM-Location",
+  "scripts": [
+    "scripts/collider_audit_check.py",
+    "scripts/host_prereq_check.py",
+    "scripts/sdk_sync_check.py",
+    "scripts/sdk_capability_grep.py"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "raum-build",
+  "domain": "segments",
+  "description": "Use when the user explicitly asks for a build, bundle, version or upload in the current request (Build, Bundle bauen, Version 0.xx, ausliefern, hochladen, Upload-Ordner, build, deliver, export): version gate, flat Upload/Loc/Version folder with a Logs subfolder, platform bundles, upload list, upload via the RAUM Help Center. The user uploads manually; this skill prepares the folder and the upload list. Never start it on its own. Not for: building or changing models or rooms -> raum-model; vague requests such as fertig machen or finish it without build, bundle or version wording -> raum; setup -> raum-location-setup; interaction -> raum-interaction; checking -> raum-verify.",
+  "workflow_step": "router",
+  "exposed": true,
+  "reads": [
+    "shared-core",
+    "shared-delivery"
+  ],
+  "entry": "content.md",
+  "display_name": "RAUM: Build und Upload",
+  "short_description": "Version-Gate, Bundles für alle Plattformen, Upload-Ordner und Upload-Liste (nur auf Nutzeranfrage)"
+}

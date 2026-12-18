@@ -1,0 +1,12 @@
+{
+  "name": "locations-architecture",
+  "domain": "locations",
+  "description": "Read and record a RAUM location's architectural parameters: dimensions, grid, materials, geometry toggles and measured dossiers, before any tool or lighting work starts.",
+  "workflow_step": "architecture",
+  "exposed": false,
+  "reads": [],
+  "entry": "content.md",
+  "display_name": "Locations: Architecture",
+  "short_description": "Architektonische Parameter einer RAUM-Location erfassen",
+  "scripts": ["scripts/walkthrough_check.py", "scripts/mesh_qa.py"]
+}

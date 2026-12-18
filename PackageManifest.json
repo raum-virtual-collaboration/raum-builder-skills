@@ -1,0 +1,717 @@
+{
+  "schema": "raum-kb-package-manifest/1",
+  "version": "0.03",
+  "delivery_type": "documentation_package",
+  "files": [
+    {
+      "path": ".claude-plugin/marketplace.json",
+      "sha256": "ed8557a3b224450f4594800ead6a42a20b0324726efad78294011bd5e53ed3d5",
+      "bytes": 517
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "acdc0b8698fb1882e84d4c04f5b2f17b00cfc67b4acf45e3404985c024248784",
+      "bytes": 1572
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "7aa3ef7cd37b6834a885ab3998dfdf4005587508a694db6a376785268f30ae9a",
+      "bytes": 1430
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    {
+      "path": "README.md",
+      "sha256": "74f0a75ceb3b08a8a4a2b7fc4ecffa1c7002e6b6d81221f025154ba4afdbf0b7",
+      "bytes": 4871
+    },
+    {
+      "path": "build/package_scope.py",
+      "sha256": "a73c5de2e6e3b3692909b60f8b65c94fadfa428edff4618424c48e6415bac371",
+      "bytes": 764
+    },
+    {
+      "path": "build/profile.json",
+      "sha256": "84e3638f9ab8a2e6843b859ee792886f4b16b6b48f670195887fe2b15ca28255",
+      "bytes": 22
+    },
+    {
+      "path": "build/scripts/generate_adapters.py",
+      "sha256": "281167955558af18ae4a7b9abb0c1eb5f44b3038968898c0e9bd1b3484981943",
+      "bytes": 11616
+    },
+    {
+      "path": "build/scripts/generate_manifest.py",
+      "sha256": "08b4c431fb0439712321083cf663db83064c4f39ce23a9aa81b70a3d69782247",
+      "bytes": 1762
+    },
+    {
+      "path": "build/validate.py",
+      "sha256": "1c4ecee479327bbe2ed9c1a0dbae12f72f8e828fb978ff59994a55e2f6aab650",
+      "bytes": 18635
+    },
+    {
+      "path": "skill/.claude-plugin/plugin.json",
+      "sha256": "878b2664593aefdf9a4fbab0dd913029fee2eb2ac803266aad2e1cadd36c8b05",
+      "bytes": 497
+    },
+    {
+      "path": "skill/adapters/claude-code/skills/raum/SKILL.md",
+      "sha256": "157ccfc2b2e1627bbbd45f0b8cdb6d50cf8b9029a0e01f64293748ecef3988ff",
+      "bytes": 8649
+    },
+    {
+      "path": "skill/adapters/claude-code/skills/raum-build/SKILL.md",
+      "sha256": "fa84f5dc19999e1705480e79c4d4fbe59ee4cb705138f34ab5262656da01ef84",
+      "bytes": 9648
+    },
+    {
+      "path": "skill/adapters/claude-code/skills/raum-interaction/SKILL.md",
+      "sha256": "3c76934707e92b6d0100d374301d08a285536dd9210a314e40dee856814169db",
+      "bytes": 8797
+    },
+    {
+      "path": "skill/adapters/claude-code/skills/raum-location-setup/SKILL.md",
+      "sha256": "2486f6116321ec5c4cddabc762d06f8a252b7473480ec7c089604855b8baaae0",
+      "bytes": 9244
+    },
+    {
+      "path": "skill/adapters/claude-code/skills/raum-model/SKILL.md",
+      "sha256": "cad82877358bb7316e7e2951a9ac5f86584f0f1c4296ec8fd03376236d7b007a",
+      "bytes": 8217
+    },
+    {
+      "path": "skill/adapters/claude-code/skills/raum-verify/SKILL.md",
+      "sha256": "627fa5956902a30c2b9f38b6d990409743d2776f58b9eecb38ea3ca692122eb6",
+      "bytes": 6609
+    },
+    {
+      "path": "skill/adapters/codex/raum/SKILL.md",
+      "sha256": "f3d6bf159e8c04c7f25ac3aba65bea2f023f853baf4dd6d496f17ee23eee4d67",
+      "bytes": 9054
+    },
+    {
+      "path": "skill/adapters/codex/raum/agents/openai.yaml",
+      "sha256": "d2c24e872755e13285af96141e92943c0d6c55525dd5f3fed5087201c67c7931",
+      "bytes": 182
+    },
+    {
+      "path": "skill/adapters/codex/raum-build/SKILL.md",
+      "sha256": "2ffff5d5c7f9ba347599675074e0ecc994b2d4fc13baebb2d7cd2793ad1836b5",
+      "bytes": 10032
+    },
+    {
+      "path": "skill/adapters/codex/raum-build/agents/openai.yaml",
+      "sha256": "41897755fd0cd3dccb940ccc81eb740128a4bc553f3d58297871f11194419bc2",
+      "bytes": 215
+    },
+    {
+      "path": "skill/adapters/codex/raum-interaction/SKILL.md",
+      "sha256": "348712cdd732471bdd95f6a7459859ce220dd17d4769f72a6a3590ac924afa01",
+      "bytes": 9121
+    },
+    {
+      "path": "skill/adapters/codex/raum-interaction/agents/openai.yaml",
+      "sha256": "22659d84e64d764f28781e3aacdb6618ffabfb414fa4c558aba19ecbb0546d06",
+      "bytes": 179
+    },
+    {
+      "path": "skill/adapters/codex/raum-location-setup/SKILL.md",
+      "sha256": "edcac2270a1b92dd2faf02b9c1503513926bcfdea6529e0d13e44aac2a0e860f",
+      "bytes": 9592
+    },
+    {
+      "path": "skill/adapters/codex/raum-location-setup/agents/openai.yaml",
+      "sha256": "771136ed25734241d9a53a950a82fe67de6ab576994628a673e28fdea13185d7",
+      "bytes": 199
+    },
+    {
+      "path": "skill/adapters/codex/raum-model/SKILL.md",
+      "sha256": "548e88d80ee51d47a1ccb4a0e601fade508febf37acb0be4564bfc9e3bf98f5c",
+      "bytes": 8529
+    },
+    {
+      "path": "skill/adapters/codex/raum-model/agents/openai.yaml",
+      "sha256": "08650263ec862bfa73c6b79773a776d9db4b9b3f0b9e2313c00b2c2f37332aa8",
+      "bytes": 207
+    },
+    {
+      "path": "skill/adapters/codex/raum-verify/SKILL.md",
+      "sha256": "f7e180645ffae83857739cd21a0290dc49d400d7a40cf62b835b041026133a45",
+      "bytes": 7011
+    },
+    {
+      "path": "skill/adapters/codex/raum-verify/agents/openai.yaml",
+      "sha256": "3b4d579f14b9066f17451871f820f7586b23625b4942e2deb093e8432f69471f",
+      "bytes": 242
+    },
+    {
+      "path": "skill/sdk/README.md",
+      "sha256": "6b8c3fd0ac4406198fe9536cecb4f0a5e823a5d5bbb5417e1be965da013e7936",
+      "bytes": 869440
+    },
+    {
+      "path": "skill/skills/interactive-assets/interactions/reference/absicht-zu-baustein.sdk.md",
+      "sha256": "5a7d9bc5e6bb98175b57809ee7d9e4fb3ec7c9f7d3f5ff36644e9bbe4e0a9acf",
+      "bytes": 53212
+    },
+    {
+      "path": "skill/skills/interactive-assets/interactions/reference/anwendungsfaelle.sdk.md",
+      "sha256": "728ae9a75756814255ed746c0c434cd7305b26b26e56eb8c833313c2ca1506c5",
+      "bytes": 69861
+    },
+    {
+      "path": "skill/skills/interactive-assets/interactions/reference/bot-body-praxis.sdk.md",
+      "sha256": "430820744c46fef888db58f704e06732288cef0ca6b6d4e182935cb7740f5f78",
+      "bytes": 6885
+    },
+    {
+      "path": "skill/skills/interactive-assets/interactions/reference/erstes-interaktives-objekt.sdk.md",
+      "sha256": "a4b7f7cfec629793033d80deb64f4e7ffc1f9caeb6dd9a42a26c8d5ddba7da0c",
+      "bytes": 2212
+    },
+    {
+      "path": "skill/skills/interactive-assets/interactions/reference/interaction-components.sdk.md",
+      "sha256": "a8240d095d948f8dd9811366fe593eaa98725104834c350585d4747d6c2e0e9d",
+      "bytes": 2838
+    },
+    {
+      "path": "skill/skills/interactive-assets/interactions/reference/interaction-principles.md",
+      "sha256": "1c075181681e13b13e8311b1e3a3d380d6d2868e807dd8ef42cba814d7704c0f",
+      "bytes": 6528
+    },
+    {
+      "path": "skill/skills/interactive-assets/interactions/reference/rezepte/ablaeufe.sdk.md",
+      "sha256": "37849eb099b95fd3b6e7682629b8a690ad77d2455d1e9fd3823faaab48f38bce",
+      "bytes": 28290
+    },
+    {
+      "path": "skill/skills/interactive-assets/interactions/reference/rezepte/index.sdk.md",
+      "sha256": "034422c4242af717fb927fd39a93976895c8cc86edd9ec6fef2ba71d56485252",
+      "bytes": 6778
+    },
+    {
+      "path": "skill/skills/interactive-assets/interactions/reference/rezepte/punkte-und-teams.sdk.md",
+      "sha256": "ab46a0f556a8546417ea8ecbb05a02c50ea7f8b3546aa049e434f835589e591a",
+      "bytes": 42522
+    },
+    {
+      "path": "skill/skills/interactive-assets/interactions/reference/rezepte/quiz-und-abfragen.sdk.md",
+      "sha256": "210ff42d90fefd8bbdbaeb2e784db83272b5a112ec24d32ce7515db1ec90a650",
+      "bytes": 17631
+    },
+    {
+      "path": "skill/skills/interactive-assets/interactions/reference/rezepte/raum-ton-anzeige.sdk.md",
+      "sha256": "ae61040582936dd3d1692c25f06954f5d54660e03818d5b354d673c2ea2abec4",
+      "bytes": 11342
+    },
+    {
+      "path": "skill/skills/interactive-assets/interactions/reference/rezepte/steuerung.sdk.md",
+      "sha256": "30b402482cabb89aad6759c506c456189445b3ed1b14daba26b51e4e92473e58",
+      "bytes": 28569
+    },
+    {
+      "path": "skill/skills/layers.json",
+      "sha256": "c3870cf0a853a6af366bf23496d1944e3f3675db09eba46f5b96242168c2f779",
+      "bytes": 13673
+    },
+    {
+      "path": "skill/skills/locations/architecture/content.md",
+      "sha256": "194251fa234c1167fd41c3154e710d9c45ed370aa9a5598cd266c37e74787de5",
+      "bytes": 3551
+    },
+    {
+      "path": "skill/skills/locations/architecture/reference/dimensions.md",
+      "sha256": "d71a74c5321930475e6005fa2f2c2361ed7e8dd42ad18929d3962bec07bfafe1",
+      "bytes": 4675
+    },
+    {
+      "path": "skill/skills/locations/architecture/reference/location-requirements.md",
+      "sha256": "0db125a940ead1187e2cec4288a6f2dae5fe7b3d4a89ff401d80270ebc5aa717",
+      "bytes": 5870
+    },
+    {
+      "path": "skill/skills/locations/architecture/reference/location-rules.md",
+      "sha256": "a7b7d555472b4b4e0fb3d7df0e18a5eaae4c44c6752445655399bf09c830bf2e",
+      "bytes": 8577
+    },
+    {
+      "path": "skill/skills/locations/architecture/reference/model-qa-snippets.md",
+      "sha256": "3853c064be21e1baabc452fa9ed506871c53ca35c76de0b6b6ca16ae8c87c964",
+      "bytes": 11370
+    },
+    {
+      "path": "skill/skills/locations/architecture/reference/modelling.md",
+      "sha256": "e41f7e8cdab10db578884ff555e3abd87a46e9ddbf67fbf9870032707c5fdcdd",
+      "bytes": 11011
+    },
+    {
+      "path": "skill/skills/locations/architecture/reference/performance-optimizations.md",
+      "sha256": "3f097cc823f7c991946d3c57d7f3efb6dd843751f8977a2507fed2e90164fd7a",
+      "bytes": 8577
+    },
+    {
+      "path": "skill/skills/locations/architecture/reference/scene-audit-exporter.md",
+      "sha256": "35ae32927fc765f47987749367777378b4ecccc0136bc0fb61a605481e728566",
+      "bytes": 63804
+    },
+    {
+      "path": "skill/skills/locations/architecture/reference/scene-audit-exporter.sdk.md",
+      "sha256": "909ae5d12e2aaa8c02b15e519200f6830cd4953a259670423136d350a09cc6ab",
+      "bytes": 2479
+    },
+    {
+      "path": "skill/skills/locations/architecture/reference/scene-audit-schema.md",
+      "sha256": "fcffbe67dcd036ba6d9a3de6a8954e023bec6d0af03e034881d032636625d65e",
+      "bytes": 20373
+    },
+    {
+      "path": "skill/skills/locations/architecture/reference/scene-audit-schema.sdk.md",
+      "sha256": "6bcae87d0340ea3fa8e311241a138c0303329aae7ea55539355a123e4619ba60",
+      "bytes": 3489
+    },
+    {
+      "path": "skill/skills/locations/architecture/scripts/mesh_qa.py",
+      "sha256": "084c96d8178137540489e5c7bae67e4ddef315ba40b32fd740b49fdd216e3389",
+      "bytes": 56017
+    },
+    {
+      "path": "skill/skills/locations/architecture/scripts/walkthrough_check.py",
+      "sha256": "36dd0468323280206a979799102f48b8f1ff15c6a3a962309c2f4e570294def7",
+      "bytes": 12004
+    },
+    {
+      "path": "skill/skills/locations/architecture/skill.json",
+      "sha256": "1cb015db223042f07f3830db76956c04a7e3ece93ad22afbdd44b3b8a22681c6",
+      "bytes": 545
+    },
+    {
+      "path": "skill/skills/locations/lookdev/content.md",
+      "sha256": "f36b765794bab4141b67cb1c3409d9d9a97cb87b5a4372ae2271bcd05d1c1f22",
+      "bytes": 14471
+    },
+    {
+      "path": "skill/skills/locations/lookdev/reference/baking-switchable-parts.md",
+      "sha256": "1ad11df4283af2c0fc86e54f44d6fca89c265af548f4c3b8bf315d73e7775319",
+      "bytes": 5652
+    },
+    {
+      "path": "skill/skills/locations/lookdev/reference/licht-und-material.sdk.md",
+      "sha256": "6a026a7482c53d5b2751f85f2e341ebe3f598874ed0b37d40cefddc7865bc064",
+      "bytes": 2736
+    },
+    {
+      "path": "skill/skills/locations/lookdev/reference/material-light-geometry-rules.md",
+      "sha256": "1abe1828d0f77f560b18a18465b28bd0cec78e5e18eab6bb16892b539d0140a4",
+      "bytes": 1232
+    },
+    {
+      "path": "skill/skills/locations/lookdev/reference/material.md",
+      "sha256": "0fb47df3dd9d6ed8bc2ef864596b38d00e0e1114d78d035be2175915365499ec",
+      "bytes": 4549
+    },
+    {
+      "path": "skill/skills/locations/lookdev/reference/material.sdk.md",
+      "sha256": "df41937acaa1f3a3bd24a1934d44fba72a8614ea4320272a24a5c76c2c45455c",
+      "bytes": 2366
+    },
+    {
+      "path": "skill/skills/locations/lookdev/reference/model-modes.md",
+      "sha256": "93fea4e7eb50802b7beab406224afc46584b52e082f510710f6bc9d1eebb47b8",
+      "bytes": 4211
+    },
+    {
+      "path": "skill/skills/locations/lookdev/reference/visual-quality.md",
+      "sha256": "310b5695a3d4fff4f43e25ac1efc9aa92dfad7569473f90660e3fcba95f67798",
+      "bytes": 8516
+    },
+    {
+      "path": "skill/skills/locations/lookdev/scripts/bake_params_diff.py",
+      "sha256": "606f33f8c65486bbf178c96739acc3d29782f8adb8bc2f95c05e2cecd61d1834",
+      "bytes": 8636
+    },
+    {
+      "path": "skill/skills/locations/lookdev/skill.json",
+      "sha256": "55c370f2848a1ca73b85b7970c44725865ddd2c95d8038ed08fc567c64f70337",
+      "bytes": 523
+    },
+    {
+      "path": "skill/skills/locations/setup/content.md",
+      "sha256": "7168021b8d723cd181decca6ee025bb97e35330225ae6dc08c8b426c5fa38de3",
+      "bytes": 6462
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/audio-voice-zones.md",
+      "sha256": "06650bd0c9327ceebe2f74c25b28e2893c3fe00bd1fc74ba8cd5af0ede79fae5",
+      "bytes": 3406
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/audio-voice-zones.sdk.md",
+      "sha256": "491c9ac25bb878a9b8abd65a426d3d83c0c4e400005c889489c5b0127ff275a1",
+      "bytes": 3293
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/build-practice.sdk.md",
+      "sha256": "3585ef993b38b7acfdaab33a64662c51108687c51989cc3a40e0a139ce6dae1a",
+      "bytes": 10942
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/combining-blocks.sdk.md",
+      "sha256": "655a028fdef5658cfb6074d9066820d202e9b83b132d1677e8ada72f5df5378e",
+      "bytes": 33688
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/components-experience.sdk.md",
+      "sha256": "41c132e9f323fbf2c37f4bfeaf1e247fdf2a4128965f13a88e9da79a3fd42175",
+      "bytes": 18207
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/editor-audit-snippets.md",
+      "sha256": "a19a6351bf1295e5888da7a61fb727b8249ecbeb7122bd89f51b84057f734464",
+      "bytes": 3982
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/editor-audit-snippets.sdk.md",
+      "sha256": "56568a68d980e66200dcbf4fd7de5bd2e20009ed2f0ca3c053bfc1651c6f84b0",
+      "bytes": 2283
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/limits.sdk.md",
+      "sha256": "c51404bfa96fd032142fe28665db9b2ca6fdb371f4a22e451e9be7af834e07ce",
+      "bytes": 9645
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/model-import.sdk.md",
+      "sha256": "ba4e267be4be9eae5fd6c1892d88501ea52979936fb684f84990fbf3adeab2b2",
+      "bytes": 2090
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/object-assetbundle.sdk.md",
+      "sha256": "0ab1997ef05ca90094d32b4ac22537d34c4d93b4f8e9993a46998e225a7c2676",
+      "bytes": 10400
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/placeholders-and-zones.sdk.md",
+      "sha256": "9ff9fae6d96c6adde45b169c7ccbc242f8de9db9a3ccc45cfce9f2805191a734",
+      "bytes": 4161
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/placement-decision-rules.md",
+      "sha256": "324d05b2ac3547b11584add1c96e64676af6f98779a697cd9a7e0b2fde935fa3",
+      "bytes": 11682
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/recipes-formula-ranking-feedback.sdk.md",
+      "sha256": "a1fbe8ed9befc0ca04dfad7a9fff44836b5e303340489459ea5d33b8dec5f0d6",
+      "bytes": 21225
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/recipes-hits.sdk.md",
+      "sha256": "8915fa079fb6f2a205e51973c0582a280201b1845932076dd79e815822f6d658",
+      "bytes": 10401
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/recipes-per-person.sdk.md",
+      "sha256": "8e0c4a93c0af4261fcd54147145eff43ff8c5347dacaad26e84c212e7dcd70c6",
+      "bytes": 17871
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/recipes-persistence-teleport-snap-tags.sdk.md",
+      "sha256": "4907db7ad28754e158ba8d232ebf5c02dbecbeb38b11ba95eaecc5d3200937f2",
+      "bytes": 13953
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/recipes-wiring-scoring.sdk.md",
+      "sha256": "d7f88224c975d57465e432cb19df5ac0cbd0c3d8543c83fbf86f4c9e9a43e30f",
+      "bytes": 5612
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/sdk-beispielszene.sdk.md",
+      "sha256": "52eccfe9c5cd658951ff92acf313f73554c1379a2f71fd810f3aa3851ee4cc9e",
+      "bytes": 3396
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/sdk-doctor.sdk.md",
+      "sha256": "13a7dacbe0d42a5baf83f74ffde3b63767bd6aa1343b67194e230aebed0c299b",
+      "bytes": 7376
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/sdk-reference-index.sdk.md",
+      "sha256": "5b3ed17b047e4bd3e754d76b37011082464b07781de3a6a16a40c56c420833cb",
+      "bytes": 2926
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/sdk-source-update.sdk.md",
+      "sha256": "bae7a29356b1ef314f8aa98ab0c635b71e8e0ddaadb4c69362640f7f1d9fc785",
+      "bytes": 7181
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/sdk-working-rules.sdk.md",
+      "sha256": "15659bdd6c6938f3a3356a6a4aef353e177838e65038cf9a9be8202450d56fe5",
+      "bytes": 7407
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/setup-checklist.md",
+      "sha256": "ad7f2d86720f13b54ed574b1cb4de3109d5f23fc3eaca26967ff2b67e30d36cc",
+      "bytes": 7013
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/setup-checklist.sdk.md",
+      "sha256": "7310b72c56fab1264839c7c99b6446b04f0f4162688959fb7f771239c4c7ad10",
+      "bytes": 2868
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/tool-placement-and-behavior-rules.md",
+      "sha256": "922d62c60dec666db30b97ac80d7eec8a2c4df525951c10406602bedf85c0da2",
+      "bytes": 6737
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/tool-placement-and-behavior-rules.sdk.md",
+      "sha256": "ab80716154f2bc81b3a6f564aee5b3b4c9846a4415c46289f4f2d483c343c030",
+      "bytes": 2974
+    },
+    {
+      "path": "skill/skills/locations/setup/reference/unity-audit-snippets.sdk.md",
+      "sha256": "765a8cc1bfbdd97a737cdf66ba0f5c8a94886458c8c8c8d31b57bc4f88cb3ff3",
+      "bytes": 14979
+    },
+    {
+      "path": "skill/skills/locations/setup/scripts/collider_audit_check.py",
+      "sha256": "c4da240b2c96c8df8e12a533e56e62e78413d41acab1cb8d6108f9b9ec513ac6",
+      "bytes": 4377
+    },
+    {
+      "path": "skill/skills/locations/setup/scripts/host_prereq_check.py",
+      "sha256": "ad0d652e97421e9225fcd6718023276b0ad1c0476e1064e4e04369ddac4c5b3e",
+      "bytes": 11142
+    },
+    {
+      "path": "skill/skills/locations/setup/scripts/sdk_capability_grep.py",
+      "sha256": "5bb89bf38d8eef9865c681bb3803ae61ec66c759d52738fb261a22d92b512e9f",
+      "bytes": 5525
+    },
+    {
+      "path": "skill/skills/locations/setup/scripts/sdk_sync_check.py",
+      "sha256": "dd8cf8f8ae2a4491e72c3dd6ae24923a9229a092a621b723cd07ccffe8dee14b",
+      "bytes": 4718
+    },
+    {
+      "path": "skill/skills/locations/setup/skill.json",
+      "sha256": "9fd85fcd1e9a362d238beb2d0cfe8cc72d8dc865de270b6ae9116d3f37fcb389",
+      "bytes": 803
+    },
+    {
+      "path": "skill/skills/segments/raum/content.md",
+      "sha256": "d39e8ef42e7fd7b3a2d0bac1f3c8ae2df9472ef3b50034399893c6bd18d86a96",
+      "bytes": 7673
+    },
+    {
+      "path": "skill/skills/segments/raum/skill.json",
+      "sha256": "652e1326b56163cc3efb8c4bc722db3033655c7ad6dca6cb24d00cf35951cabd",
+      "bytes": 1102
+    },
+    {
+      "path": "skill/skills/segments/raum-build/content.md",
+      "sha256": "da1762853e6a7f4f50871e53ea5537a94ecd981608ca7b7d170b5725ef89c650",
+      "bytes": 8714
+    },
+    {
+      "path": "skill/skills/segments/raum-build/skill.json",
+      "sha256": "fda5208e8bc0acb0b1872c71d8ad26f3407ee2469e8b7ae4131f29a51a487a48",
+      "bytes": 1055
+    },
+    {
+      "path": "skill/skills/segments/raum-interaction/content.md",
+      "sha256": "35bac3d561882861cc1bf7ac5ea56e236be69b8b512ea74e813da330b818e5de",
+      "bytes": 7714
+    },
+    {
+      "path": "skill/skills/segments/raum-interaction/skill.json",
+      "sha256": "e7f6885a7c00f32ab0a3176a1a6b2519cec22c796e81bea498273b1501f7e9ea",
+      "bytes": 918
+    },
+    {
+      "path": "skill/skills/segments/raum-location-setup/content.md",
+      "sha256": "11c0ffd501fdbc47523ee729dcf9ea246a9d504219a99008dbbc3be102b57001",
+      "bytes": 8249
+    },
+    {
+      "path": "skill/skills/segments/raum-location-setup/skill.json",
+      "sha256": "c3455c2d05533e07ca8d2be58fae077f4665348bedd349fc39caec8ed5729316",
+      "bytes": 930
+    },
+    {
+      "path": "skill/skills/segments/raum-model/content.md",
+      "sha256": "03a52ea24d4d3bd82e05f0484696bbca18a84341ebdb302f6caee091650b28df",
+      "bytes": 7081
+    },
+    {
+      "path": "skill/skills/segments/raum-model/skill.json",
+      "sha256": "26d3fe25bf5ba9a79b095df22dec7dfb4acde3378f664d5198931b50e1c95978",
+      "bytes": 951
+    },
+    {
+      "path": "skill/skills/segments/raum-verify/content.md",
+      "sha256": "e7f2dd76e7216d1626bc2ec0ff430f191d67990b6ce337c96615cd1b586f2fab",
+      "bytes": 5796
+    },
+    {
+      "path": "skill/skills/segments/raum-verify/skill.json",
+      "sha256": "c82b1b3927ea565563e031af746890d10ab5fd795e4d8fbcea2390d43f215d47",
+      "bytes": 1023
+    },
+    {
+      "path": "skill/skills/shared/core/content.md",
+      "sha256": "0c1ee32d3c218d4087d882996e069a8bd1fb3c8568b880ad830d63a153090bb0",
+      "bytes": 5104
+    },
+    {
+      "path": "skill/skills/shared/core/reference/avatar-standard.md",
+      "sha256": "2003dc971728631bff8f678f905baa648b0c37a7e1dd1dc7b8c7e6b8aaae149c",
+      "bytes": 10521
+    },
+    {
+      "path": "skill/skills/shared/core/reference/content-guide.md",
+      "sha256": "184b890e7d30d78a196df3fc76d949f9fb4c60f577689a40ff1aa9146e6cc693",
+      "bytes": 13948
+    },
+    {
+      "path": "skill/skills/shared/core/reference/content-guide.sdk.md",
+      "sha256": "43d8be1c7957fd22e13946d88f42b5e804b7d5cef827a996e3d822b47f908ff3",
+      "bytes": 17001
+    },
+    {
+      "path": "skill/skills/shared/core/reference/feasibility-assessment.sdk.md",
+      "sha256": "4f7ca9407974ad6ce76c87f80126fbe627fa18749cbd136ac44f5f7c6abd11a0",
+      "bytes": 7157
+    },
+    {
+      "path": "skill/skills/shared/core/reference/mode-and-checklist.md",
+      "sha256": "ad156653d402021f81ba5629d60080572ed9b7cf1ce4e9c2d02a622fd2a00e84",
+      "bytes": 7713
+    },
+    {
+      "path": "skill/skills/shared/core/reference/mode-and-checklist.sdk.md",
+      "sha256": "b560fb5cd67b73a1e726d480f566aa6b8aa8070956f5a6da34e0808cda21c904",
+      "bytes": 2106
+    },
+    {
+      "path": "skill/skills/shared/core/reference/model-scene-rules.md",
+      "sha256": "0a9930e576edff63f39abe74c2c9a661023b22bea75a68429a38b32f70b3bbaa",
+      "bytes": 5739
+    },
+    {
+      "path": "skill/skills/shared/core/reference/model-scene-rules.sdk.md",
+      "sha256": "47e99fb2d97413decec6213195f96c4c7a6e3ac83f0c61ac18eacb27df789455",
+      "bytes": 5757
+    },
+    {
+      "path": "skill/skills/shared/core/reference/project-contract.md",
+      "sha256": "2db0ff9d64739f113d4339f2cf01426c42c726e7cc5ad947d727bd337f1114f2",
+      "bytes": 5041
+    },
+    {
+      "path": "skill/skills/shared/core/reference/raum-help-center.md",
+      "sha256": "8c16c6381eb7f557da88442444b1b075a7bf36aa5c5c7869c1c369c84216a6bc",
+      "bytes": 5511
+    },
+    {
+      "path": "skill/skills/shared/core/reference/sdk-source-and-level.sdk.md",
+      "sha256": "e741db53ab420309cac3c6043daab2630a6a113ca51c0884ee9139bf4f2801ea",
+      "bytes": 7267
+    },
+    {
+      "path": "skill/skills/shared/core/reference/ui-design-baseline.md",
+      "sha256": "1b6580a3e91491ae5c9675e10f66a76d79f048e5c3ac38a6cec54b75ee6a46be",
+      "bytes": 13104
+    },
+    {
+      "path": "skill/skills/shared/core/scripts/gate_common.py",
+      "sha256": "7907bba8a18616a8506b081cc99551f435cdab535b642be0a3cd19476b830618",
+      "bytes": 2699
+    },
+    {
+      "path": "skill/skills/shared/core/scripts/sdk_update.py",
+      "sha256": "89ae5303f131cedbcfb15b6f11280595e49b08399416d340e8f03663e43eeef4",
+      "bytes": 11616
+    },
+    {
+      "path": "skill/skills/shared/core/skill.json",
+      "sha256": "9b220bf7091e7c9490d27fbab1758569661760000ad11bf193105f2404b2f320",
+      "bytes": 477
+    },
+    {
+      "path": "skill/skills/shared/delivery/content.md",
+      "sha256": "2eb38b74dacee7181742869812ea1f54a3972318d7ef6ae828cebb38904acdd5",
+      "bytes": 9216
+    },
+    {
+      "path": "skill/skills/shared/delivery/reference/abnahme-vor-upload.sdk.md",
+      "sha256": "5aed1a85e0b2681201981a681a8c99bb26b53d49f0e8252b6d2fab887f9dc2bd",
+      "bytes": 7501
+    },
+    {
+      "path": "skill/skills/shared/delivery/reference/fehlersuche.sdk.md",
+      "sha256": "86bfbb0e3a20360287153268c9620009f4e3d2295054aa316a5cd8acdbd3e4ac",
+      "bytes": 3281
+    },
+    {
+      "path": "skill/skills/shared/delivery/reference/testing-and-delivery.sdk.md",
+      "sha256": "45a25f95939fc130d5f9766bb075fc585a825421623f9d3e94550d553c133f6b",
+      "bytes": 7406
+    },
+    {
+      "path": "skill/skills/shared/delivery/scripts/bundle_type_check.py",
+      "sha256": "a82804473e81c65d01f1d21abff104b7a338bb6cdeee6ff94752ad4ecb608a10",
+      "bytes": 5474
+    },
+    {
+      "path": "skill/skills/shared/delivery/scripts/delivery_layout_check.py",
+      "sha256": "7822aa185e14e027f0aea66e9155f8892bc72632eb7d97daad94fc1576cd884b",
+      "bytes": 11646
+    },
+    {
+      "path": "skill/skills/shared/delivery/scripts/delivery_rules.py",
+      "sha256": "1b7116812b2f78f8fc8b63bd3666966b9d21b22c134c23cda8b6ab4a105e1d0f",
+      "bytes": 2363
+    },
+    {
+      "path": "skill/skills/shared/delivery/scripts/shadergraph_refs_check.py",
+      "sha256": "2e587d180e2466404e6ec96bf8bc1addbf02b279de1d534503358ea4f48bf827",
+      "bytes": 5456
+    },
+    {
+      "path": "skill/skills/shared/delivery/scripts/unity_preflight.py",
+      "sha256": "aa2ff925eca1c1dc2e6dfc0744e16ec288927e56b01d7f167f608ef6d271d811",
+      "bytes": 3980
+    },
+    {
+      "path": "skill/skills/shared/delivery/scripts/version_gate.py",
+      "sha256": "21c5e0ebbec4333b9b9867ab2ae6f2c77d75712abb4053a6edda80e3fab8d65a",
+      "bytes": 5600
+    },
+    {
+      "path": "skill/skills/shared/delivery/skill.json",
+      "sha256": "a08cd050f6e339cc5756b9a0e48cc64cf5ccf6530e4611c55d3e3e20b1541ec6",
+      "bytes": 665
+    },
+    {
+      "path": "skill/skills/verify/content.md",
+      "sha256": "c832cd0286a5d855f150295447af6c8280ddded1baeaea97fadbc46ebe1124b9",
+      "bytes": 8339
+    },
+    {
+      "path": "skill/skills/verify/skill.json",
+      "sha256": "b502b5d92da99685ba59bce1353a0957d7a1aa6265a9a6f463d6d293a1d7ee50",
+      "bytes": 605
+    }
+  ],
+  "excluded_from_self_hash": [
+    "PackageManifest.json",
+    "VALIDATION.json"
+  ],
+  "integrity_note": "Generated by scripts/generate_manifest.py; validate with validate.py."
+}

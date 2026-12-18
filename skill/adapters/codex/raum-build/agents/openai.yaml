@@ -1,0 +1,5 @@
+interface:
+  display_name: "RAUM: Build und Upload"
+  short_description: Version-Gate, Bundles für alle Plattformen, Upload-Ordner und Upload-Liste (nur auf Nutzeranfrage)
+policy:
+  allow_implicit_invocation: true

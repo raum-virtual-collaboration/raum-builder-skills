@@ -1,0 +1,14 @@
+{
+  "name": "raum-interaction",
+  "domain": "segments",
+  "description": "Use when adding or changing interactive elements with Creator SDK components on a RAUM location, scene or model: buttons, doors, trigger displays, grabbing, snap zones, moving model parts, counters, score, rankings, teams, rounds, feedback, shared state, late join, bot bodies and 3D UI (Button, Tür, Greifen, Snap, Zustand, Multiplayer, interaktiv). Not for: placing spawners or audio zones -> raum-location-setup; models, textures, light -> raum-model; checking -> raum-verify; building or uploading bundles -> raum-build. Call raum first when the bundle type is unclear.",
+  "workflow_step": "router",
+  "exposed": true,
+  "reads": [
+    "shared-core",
+    "locations-setup"
+  ],
+  "entry": "content.md",
+  "display_name": "RAUM: Interaktion",
+  "short_description": "SDK-Bausteine, Rezepte und 3D-UI für interaktive Objekte und Szenen"
+}

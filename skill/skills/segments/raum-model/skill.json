@@ -1,0 +1,15 @@
+{
+  "name": "raum-model",
+  "domain": "segments",
+  "description": "Use when working on the geometry, models, UVs, lightmap UVs, PBR textures, materials, scale, light baking or reflection probes of a RAUM location, scene, model or symbol built with the Creator SDK (modellieren, Modell, Textur, Material, UV, Lightmap, Licht, Bake, Maßstab, Treppe einbauen, Wand, Boden). Not for: placing tool spawners, audio or voice zones -> raum-location-setup; buttons, doors, grabbing, state -> raum-interaction; checking -> raum-verify; building or uploading bundles -> raum-build. Call raum first when the bundle type is unclear.",
+  "workflow_step": "router",
+  "exposed": true,
+  "reads": [
+    "shared-core",
+    "locations-architecture",
+    "locations-lookdev"
+  ],
+  "entry": "content.md",
+  "display_name": "RAUM: Modell (Textur, Licht)",
+  "short_description": "Modelle, Texturen, Materialien, UVs, Licht und Bake für Locations, Szenen und Models"
+}

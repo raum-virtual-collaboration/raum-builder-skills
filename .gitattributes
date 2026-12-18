@@ -1,0 +1,2 @@
+# Preserve exact raw bytes across platforms so PackageManifest.json SHA-256 checks pass on Windows and macOS.
+* -text

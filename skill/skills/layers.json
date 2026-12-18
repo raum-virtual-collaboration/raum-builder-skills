@@ -1,0 +1,527 @@
+{
+ "naming": {
+  "summary": "Datei- und Ordnernamen englisch, klein, Wörter mit Bindestrich, ASCII. <thema>.md ist neutral, <thema>.<schicht>.md trägt eine Schicht (intern oder Creator SDK, Endung .sdk). Datenordner heißen <thema>-data und enthalten nur case-<n>. Scripts heißen snake_case.py. Texte bleiben deutsch. Ausnahme: die zwei Router-Quellen des Public-Pakets, content.public.md und skill.public.json (feste Namen, nur neben einem Router; der Release setzt sie im Public-Paket an die Stelle von content.md und skill.json). Jeder Eintrag trägt ausdrücklich visibility public oder intern; die Core-Schicht ist immer intern.",
+  "fixed_names": [
+   "content.md",
+   "skill.json",
+   "content.public.md",
+   "skill.public.json",
+   "obligations.json",
+   "README.md",
+   "layers.json"
+  ],
+  "dir": "^[a-z0-9]+(-[a-z0-9]+)*$",
+  "case_dir": "^case-\\d+$",
+  "data_dir_suffix": "-data",
+  "md": "^[a-z0-9]+(-[a-z0-9]+)*(\\.core|\\.sdk)?\\.md$",
+  "py": "^[a-z0-9]+(_[a-z0-9]+)*\\.py$",
+  "other": "^[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z]+)?\\.(json|txt|tsv|png|html|unitypackage|yaml|pdf)$"
+ },
+ "tokens": {
+  "core": [],
+  "sdk": [
+   "Interactive Button",
+   "Interactive Hinge",
+   "Interactive Slide",
+   "Grabbable Spawner",
+   "Synced Mover",
+   "Synced Animator",
+   "Synced Selector",
+   "Synced Value",
+   "Synced Timer",
+   "Synced Delay",
+   "Value Display",
+   "Timer Display",
+   "Record Store",
+   "Record Table",
+   "Motion Recorder",
+   "Snap Zone Group",
+   "Presence Zone",
+   "Event Gate",
+   "Speak Aloud Zone",
+   "Role Visibility",
+   "Player Badge",
+   "Group Value",
+   "Group Ranking",
+   "Position Value",
+   "Value Formula",
+   "Music Speaker Group",
+   "Step Sequence",
+   "Hit Target",
+   "Attach To Player",
+   "Keep On Reset",
+   "Ride Area",
+   "Spawner_",
+   "Assetbundle Definition",
+   "Building Blocks",
+   "SdkCheck"
+  ]
+ },
+ "terms": {
+  "legacy-product-name": {
+   "pattern": "Simple[\\W_]*Location",
+   "layers": []
+  },
+  "toolbauer": {
+   "pattern": "ToolBauer",
+   "layers": [
+    "core"
+   ],
+   "in_path_only": true
+  },
+  "showroom": {
+   "pattern": "Showroom",
+   "layers": [
+    "sdk",
+    "router"
+   ],
+   "anchors": [
+    "SDK Showroom",
+    "Build Showroom",
+    "#showroom",
+    "Generated/Showroom/Exhibits",
+    "AssetBundles/SdkShowroom",
+    "sdkshowroom"
+   ]
+  },
+  "lobby": {
+   "pattern": "(?<![A-Za-z])Lobby(?![A-Za-z])",
+   "layers": [
+    "neutral",
+    "core",
+    "sdk",
+    "router"
+   ],
+   "lines_with": [
+    "RAUM Home",
+    "/Lobby/"
+   ]
+  }
+ },
+ "files": {
+  "interactive-assets/interactions/reference/interaction-components.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "interactive-assets/interactions/reference/interaction-principles.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "interactive-assets/interactions/reference/absicht-zu-baustein.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "interactive-assets/interactions/reference/anwendungsfaelle.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "interactive-assets/interactions/reference/bot-body-praxis.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "interactive-assets/interactions/reference/erstes-interaktives-objekt.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "interactive-assets/interactions/reference/rezepte/**": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "layers.json": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/architecture/content.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/architecture/reference/dimensions.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/architecture/reference/performance-optimizations.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/architecture/reference/location-requirements.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/architecture/reference/model-qa-snippets.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/architecture/reference/modelling.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/architecture/reference/location-rules.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/architecture/reference/scene-audit-schema.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/architecture/reference/scene-audit-schema.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/architecture/reference/scene-audit-exporter.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/architecture/reference/scene-audit-exporter.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/architecture/scripts/mesh_qa.py": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/architecture/scripts/walkthrough_check.py": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/architecture/skill.json": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/lookdev/content.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/lookdev/reference/baking-switchable-parts.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/lookdev/reference/material-light-geometry-rules.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/lookdev/reference/material.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/lookdev/reference/material.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/lookdev/reference/model-modes.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/lookdev/reference/visual-quality.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/lookdev/reference/licht-und-material.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/lookdev/scripts/bake_params_diff.py": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/lookdev/skill.json": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/setup/content.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/setup/reference/sdk-reference-index.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/sdk-working-rules.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/sdk-source-update.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/components-experience.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/combining-blocks.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/recipes-wiring-scoring.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/recipes-per-person.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/recipes-hits.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/recipes-formula-ranking-feedback.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/recipes-persistence-teleport-snap-tags.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/placeholders-and-zones.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/limits.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/build-practice.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/object-assetbundle.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/sdk-doctor.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/model-import.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/audio-voice-zones.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/setup/reference/audio-voice-zones.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/editor-audit-snippets.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/setup/reference/editor-audit-snippets.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/placement-decision-rules.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/setup/reference/setup-checklist.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/setup/reference/setup-checklist.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/tool-placement-and-behavior-rules.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/setup/reference/tool-placement-and-behavior-rules.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/unity-audit-snippets.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/reference/sdk-beispielszene.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/scripts/collider_audit_check.py": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/setup/scripts/host_prereq_check.py": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "locations/setup/scripts/sdk_capability_grep.py": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/scripts/sdk_sync_check.py": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "locations/setup/skill.json": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "segments/raum-build/content.md": {
+   "layer": "router",
+   "visibility": "public"
+  },
+  "segments/raum-build/skill.json": {
+   "layer": "router",
+   "visibility": "public"
+  },
+  "segments/raum-interaction/content.md": {
+   "layer": "router",
+   "visibility": "public"
+  },
+  "segments/raum-interaction/skill.json": {
+   "layer": "router",
+   "visibility": "public"
+  },
+  "segments/raum-location-setup/content.md": {
+   "layer": "router",
+   "visibility": "public"
+  },
+  "segments/raum-location-setup/skill.json": {
+   "layer": "router",
+   "visibility": "public"
+  },
+  "segments/raum-model/content.md": {
+   "layer": "router",
+   "visibility": "public"
+  },
+  "segments/raum-model/skill.json": {
+   "layer": "router",
+   "visibility": "public"
+  },
+  "segments/raum-verify/content.md": {
+   "layer": "router",
+   "visibility": "public"
+  },
+  "segments/raum-verify/skill.json": {
+   "layer": "router",
+   "visibility": "public"
+  },
+  "segments/raum/content.md": {
+   "layer": "router",
+   "visibility": "public"
+  },
+  "segments/raum/skill.json": {
+   "layer": "router",
+   "visibility": "public"
+  },
+  "shared/core/content.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/core/reference/avatar-standard.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/core/reference/content-guide.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/core/reference/content-guide.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "shared/core/reference/ui-design-baseline.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/core/reference/feasibility-assessment.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "shared/core/reference/mode-and-checklist.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/core/reference/mode-and-checklist.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "shared/core/reference/model-scene-rules.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/core/reference/model-scene-rules.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "shared/core/reference/project-contract.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/core/reference/sdk-source-and-level.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "shared/core/reference/raum-help-center.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/core/scripts/gate_common.py": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/core/scripts/sdk_update.py": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "shared/core/skill.json": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/delivery/content.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/delivery/reference/abnahme-vor-upload.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "shared/delivery/reference/testing-and-delivery.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "shared/delivery/reference/fehlersuche.sdk.md": {
+   "layer": "sdk",
+   "visibility": "public"
+  },
+  "shared/delivery/scripts/bundle_type_check.py": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/delivery/scripts/shadergraph_refs_check.py": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/delivery/scripts/delivery_layout_check.py": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/delivery/scripts/delivery_rules.py": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/delivery/scripts/unity_preflight.py": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/delivery/scripts/version_gate.py": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "shared/delivery/skill.json": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "verify/content.md": {
+   "layer": "neutral",
+   "visibility": "public"
+  },
+  "verify/skill.json": {
+   "layer": "neutral",
+   "visibility": "public"
+  }
+ }
+}

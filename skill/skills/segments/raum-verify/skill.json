@@ -1,0 +1,15 @@
+{
+  "name": "raum-verify",
+  "domain": "segments",
+  "description": "Use when checking a Location, Display Scene, Model or Symbol in the editor and before the upload (prüfen, abnehmen, kontrollieren, Abnahme, vor dem Upload, review, audit): the editor check before the export, then the five-point acceptance of the exported bundles before the upload, plus the asset check for flipped faces, Z-fighting and the triangle budget, each with evidence. Produces evidence; it does not repair or build. Not for: fixing models or light -> raum-model; setup -> raum-location-setup; interaction -> raum-interaction; building or uploading bundles -> raum-build; unclear requests -> raum.",
+  "workflow_step": "router",
+  "exposed": true,
+  "reads": [
+    "shared-core",
+    "shared-delivery",
+    "verify"
+  ],
+  "entry": "content.md",
+  "display_name": "RAUM: Abnahme vor dem Upload",
+  "short_description": "Editor-Prüfung, Abnahme der exportierten Bundles vor dem Upload und Asset-Prüfung (Faces, Z-Fighting, Dreiecks-Budget)"
+}

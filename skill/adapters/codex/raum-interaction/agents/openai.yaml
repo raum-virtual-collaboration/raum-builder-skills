@@ -1,0 +1,5 @@
+interface:
+  display_name: "RAUM: Interaktion"
+  short_description: SDK-Bausteine, Rezepte und 3D-UI für interaktive Objekte und Szenen
+policy:
+  allow_implicit_invocation: true

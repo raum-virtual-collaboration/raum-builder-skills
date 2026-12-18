@@ -1,0 +1,5 @@
+interface:
+  display_name: "RAUM: Modell (Textur, Licht)"
+  short_description: Modelle, Texturen, Materialien, UVs, Licht und Bake für Locations, Szenen und Models
+policy:
+  allow_implicit_invocation: true
